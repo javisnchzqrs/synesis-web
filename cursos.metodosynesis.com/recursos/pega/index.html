@@ -388,6 +388,10 @@ function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage
 var mem = { caja: store('pk-caja') || {}, det: store('pk-det'), sims: store('pk-sims') || [], semana: store('pk-semana') };
 function save() { store('pk-caja', mem.caja); store('pk-det', mem.det); store('pk-sims', mem.sims); store('pk-semana', mem.semana); }
 function tool(id) { return TOOLS.filter(function (t) { return t.id === id; })[0]; }
+function irSemana(curso) {
+  try { if (window.top !== window && window.top.location.host === location.host) { window.top.location.hash = '#/curso/' + curso + '/evolucion'; return true; } } catch (e) {}
+  return false;
+}
 function lvl(id) { return mem.caja[id] || 0; }
 function inBox() { return TOOLS.filter(function (t) { return lvl(t.id) >= 1; }).length; }
 function stars() { return TOOLS.filter(function (t) { return lvl(t.id) === 2; }).length; }
@@ -427,7 +431,7 @@ function renderHome() {
     [1, 'search', 'Entender su golpe', det ? MOTIVOS[det.motivo].nombre : '5 preguntas rápidas', 'detector', !!det],
     [2, 'package', 'Llenar su caja', inBox() ? inBox() + ' herramientas practicadas' : 'Juegos de 5 minutos, en calma', 'caja', inBox() > 0],
     [3, 'theater', 'Practicar una escena', mem.sims.length ? mem.sims.length + ' de ' + SIM.length + ' practicadas' : 'Decide qué harías, en frío', 'escenas', mem.sims.length > 0],
-    [4, 'calendar-check', 'Mirar tu semana', mem.semana ? 'Última vez: ' + mem.semana : 'Cada domingo, 2 minutos', 'semana', !!mem.semana]
+    [4, 'calendar-check', 'Mirar tu semana', 'Cada domingo, en Tu evolución', 'semana', false]
   ];
   var mini = TOOLS.map(function (t) { var l = lvl(t.id); return '<span class="' + (l === 2 ? 'star' : l ? 'in' : '') + '">' + icon(t.icon) + '</span>'; }).join('');
   app.innerHTML = header() +
@@ -440,7 +444,7 @@ function renderHome() {
   app.querySelectorAll('[data-act]').forEach(function (b) {
     b.onclick = function () {
       var a = b.getAttribute('data-act');
-      if (a === 'detector') openDetector(); else if (a === 'semana') openSemana(); else go(a);
+      if (a === 'detector') openDetector(); else if (a === 'semana') { if (!irSemana('pega')) openSemana(); } else go(a);
     };
   });
 }

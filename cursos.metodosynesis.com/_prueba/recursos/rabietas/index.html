@@ -833,8 +833,21 @@ var MOM_LABEL = {}; MOMENTS.forEach(function (m) { MOM_LABEL[m.id] = m.label; })
 
 /* ================= ESTADO ================= */
 function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
-var mem = { tipo: store('rk-tipo'), sims: store('rk-sims') || [], semana: store('rk-semana'), moms: store('rk-moms') || [] };
-function save() { store('rk-tipo', mem.tipo); store('rk-sims', mem.sims); store('rk-semana', mem.semana); store('rk-moms', mem.moms); }
+var mem = { tipo: store('rk-tipo'), sims: store('rk-sims') || [], semana: store('rk-semana'), moms: store('rk-moms') || [], reg: store('rk-rabietas') || [] };
+if (mem.tipo && !mem.reg.length) mem.reg = [{ f: null, t: mem.tipo }]; // las que ya hicieron el test antes del registro
+function save() { store('rk-tipo', mem.tipo); store('rk-sims', mem.sims); store('rk-semana', mem.semana); store('rk-moms', mem.moms); store('rk-rabietas', mem.reg); }
+// Tipo más frecuente: solo con 3 rabietas registradas o más
+function frecuente() {
+  if (mem.reg.length < 3) return null;
+  var n = {}; mem.reg.forEach(function (r) { n[r.t] = (n[r.t] || 0) + 1; });
+  var ultimo = mem.reg[mem.reg.length - 1].t;
+  return Object.keys(n).sort(function (a, b) { return (n[b] - n[a]) || (a === ultimo ? -1 : b === ultimo ? 1 : 0); })[0];
+}
+function irSemana(curso) {
+  try { if (window.top !== window && window.top.location.host === location.host) { window.top.location.hash = '#/curso/' + curso + '/evolucion'; return true; } } catch (e) {}
+  return false;
+}
+
 function icon(n) { return '<svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[n] || '') + '</svg>'; }
 function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 function sc(id) { return SCENARIOS.filter(function (s) { return s.id === id; })[0]; }
@@ -854,17 +867,17 @@ function render() { renderNav(); ({ inicio: renderHome, frases: renderFrases, mo
 function header() { return '<div class="top"><div class="brand">' + LOGO + 'Método Synesis</div><span class="pill">Rabietas</span></div>'; }
 
 /* ================= INICIO ================= */
-function nextStep() { if (!mem.tipo) return 1; if (!mem.moms.length) return 2; if (!mem.sims.length) return 3; return 4; }
+function nextStep() { if (!mem.reg.length) return 1; if (!mem.moms.length) return 2; if (!mem.sims.length) return 3; return 4; }
 function renderHome() {
-  var app = document.getElementById('app'), nx = nextStep(), T = mem.tipo ? TYPES[mem.tipo] : null;
-  var hero = T
-    ? '<div class="hero"><p class="k">Sus rabietas suelen ser de tipo</p><h2>' + T.nombre + '</h2><div class="meta"><button class="btn" data-act="frases-tipo">Ver frases para este tipo</button></div></div>'
-    : '<div class="hero"><p class="k">Empieza aquí</p><h2>¿Qué tipo de rabieta es la de tu peque?</h2><div class="meta"><button class="btn" data-act="test">Descubrirlo ' + icon('arrow-right') + '</button><span>1 minuto</span></div></div>';
+  var app = document.getElementById('app'), nx = nextStep(), fr = frecuente(), T = fr ? TYPES[fr] : null, nreg = mem.reg.length;
+  var hero = '<div class="hero"><p class="k">' + (nreg ? 'Cada rabieta es distinta' : 'Empieza aquí') + '</p><h2>¿Qué ha pasado en esta rabieta?</h2><div class="meta"><button class="btn" data-act="test">Entenderla ' + icon('arrow-right') + '</button><span>1 minuto</span></div></div>' +
+    (T ? '<div class="big-card" style="margin-top:14px"><p class="k" style="color:var(--sage-deep)">Sus rabietas · ' + nreg + ' registradas</p><p style="font-size:17px;margin:0">Lo más frecuente: <b>' + T.nombre + '</b></p><button class="link" data-act="frases-tipo">Ver frases para este tipo</button></div>'
+      : nreg ? '<p class="screen-sub" style="margin-top:10px;text-align:center">' + nreg + (nreg === 1 ? ' rabieta registrada' : ' rabietas registradas') + '. Con 3 verás qué se repite.</p>' : '');
   var steps = [
-    [1, 'search', 'Entender qué tipo es', T ? T.nombre : '4 preguntas rápidas', 'test', !!T],
+    [1, 'search', 'Entender qué le pasa', nreg ? (nreg === 1 ? '1 rabieta registrada' : nreg + ' rabietas registradas') : '4 preguntas rápidas', 'test', nreg > 0],
     [2, 'clock', 'Preparar sus momentos difíciles', mem.moms.length ? mem.moms.length + ' momentos vistos' : 'Antes, durante y si estalla', 'momentos', mem.moms.length > 0],
     [3, 'theater', 'Practicar una escena', mem.sims.length ? mem.sims.length + ' de ' + SIM.length + ' practicadas' : 'Decide qué harías, en frío', 'practicar', mem.sims.length > 0],
-    [4, 'calendar-check', 'Mirar tu semana', mem.semana ? 'Última vez: ' + mem.semana : 'Cada domingo, 2 minutos', 'semana', !!mem.semana]
+    [4, 'calendar-check', 'Mirar tu semana', 'Cada domingo, en Tu evolución', 'semana', false]
   ];
   app.innerHTML = header() +
     '<h1 class="screen-title">Hola. Estamos contigo.</h1><p class="screen-sub">Para el momento difícil y para prepararte antes de que llegue.</p>' +
@@ -879,8 +892,8 @@ function renderHome() {
       var a = b.getAttribute('data-act');
       if (a === 'ahora') openFrases('ahora');
       else if (a === 'test') openTest();
-      else if (a === 'frases-tipo') openFrases(TYPES[mem.tipo].escenario);
-      else if (a === 'semana') openSemana();
+      else if (a === 'frases-tipo') openFrases(TYPES[frecuente() || mem.tipo].escenario);
+      else if (a === 'semana') { if (!irSemana('rabietas')) openSemana(); }
       else if (a === 'pausa') openPausa();
       else go(a);
     };
@@ -1023,12 +1036,12 @@ function openTest() {
     draw: function () {
       if (!st.res) {
         var Q = QUESTIONS[st.i];
-        paint((st.i + 1) / TOTAL, '<p class="q-kicker">Pregunta ' + (st.i + 1) + ' de ' + QUESTIONS.length + '</p><h2 class="q">' + Q.q + '</h2><p class="q-help">Piensa en la última rabieta, o en la que más se repite.</p>' + optsHtml(Q.o.map(function (o, k) { return { id: String(k), t: o.t }; }), null), '', st.i > 0);
+        paint((st.i + 1) / TOTAL, '<p class="q-kicker">Pregunta ' + (st.i + 1) + ' de ' + QUESTIONS.length + '</p><h2 class="q">' + Q.q + '</h2><p class="q-help">Piensa en esta rabieta, o en la última que hubo.</p>' + optsHtml(Q.o.map(function (o, k) { return { id: String(k), t: o.t }; }), null), '', st.i > 0);
         document.querySelectorAll('#f-in .opt').forEach(function (b) {
           b.onclick = function () {
             b.setAttribute('aria-pressed', 'true');
             st.picks.push(Q.o[Number(b.getAttribute('data-id'))]);
-            setTimeout(function () { if (st.i < QUESTIONS.length - 1) st.i++; else { st.res = compute(); st.page = 0; mem.tipo = st.res.main; save(); } F.draw(); }, 160);
+            setTimeout(function () { if (st.i < QUESTIONS.length - 1) st.i++; else { st.res = compute(); st.page = 0; mem.tipo = st.res.main; mem.reg.push({ f: new Date().toISOString().slice(0, 10), t: st.res.main }); if (mem.reg.length > 200) mem.reg = mem.reg.slice(-200); save(); } F.draw(); }, 160);
           };
         });
         return;
