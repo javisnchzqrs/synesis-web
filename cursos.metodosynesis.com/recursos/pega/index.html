@@ -302,7 +302,7 @@ var TOOLS = [
 var MOTIVO_TXT = { rabia: 'Para la rabia', impulso: 'Para el cuerpo a mil', nosabe: 'Para decirlo con palabras', conexion: 'Para llamarte', mordiscos: 'Para los mordiscos', cansancio: 'Para cuando no puede más' };
 
 var D_STEPS = [
-  { key: 'accion', q: 'Piensa en la última vez. ¿Qué hizo?', opts: [{ id: 'pega', t: 'Pegó, empujó o arañó', i: 'hand' }, { id: 'muerde', t: 'Mordió', i: 'circle-dot' }] },
+  { key: 'accion', q: 'Piensa en este golpe o mordisco, o en el último. ¿Qué hizo?', opts: [{ id: 'pega', t: 'Pegó, empujó o arañó', i: 'hand' }, { id: 'muerde', t: 'Mordió', i: 'circle-dot' }] },
   { key: 'quien', q: '¿A quién?', opts: [{ id: 'nino', t: 'A otro niño o niña', i: 'users', s: { nosabe: 1 } }, { id: 'hermano', t: 'A su hermano o hermana', i: 'baby', s: { conexion: 1 } }, { id: 'adulto', t: 'A mí o a otro adulto de casa', i: 'home', s: { rabia: 1 } }] },
   { key: 'antes', q: '¿Qué pasó justo antes?', opts: [
     { id: 'quitaron', t: 'Le quitaron algo o no le dejaban hacer lo que quería', i: 'puzzle', s: { nosabe: 2, rabia: 1 } },
@@ -386,7 +386,18 @@ var NO_FUE = {
 /* ================= ESTADO ================= */
 function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 var mem = { caja: store('pk-caja') || {}, det: store('pk-det'), sims: store('pk-sims') || [], semana: store('pk-semana') };
-function save() { store('pk-caja', mem.caja); store('pk-det', mem.det); store('pk-sims', mem.sims); store('pk-semana', mem.semana); }
+mem.reg = store('pk-golpes') || [];
+if (mem.det && !mem.reg.length) mem.reg = [{ f: null, m: mem.det.motivo, a: mem.det.accion }]; // los que ya usaron el detector antes del registro
+function save() { store('pk-caja', mem.caja); store('pk-det', mem.det); store('pk-sims', mem.sims); store('pk-semana', mem.semana); store('pk-golpes', mem.reg); }
+// Motivo más frecuente: solo con 3 golpes o mordiscos registrados o más
+function frecuente() {
+  if (mem.reg.length < 3) return null;
+  var n = {}, acc = {}; mem.reg.forEach(function (r) { n[r.m] = (n[r.m] || 0) + 1; acc[r.m + '|' + r.a] = (acc[r.m + '|' + r.a] || 0) + 1; });
+  var ult = mem.reg[mem.reg.length - 1].m;
+  var m = Object.keys(n).sort(function (a, b) { return (n[b] - n[a]) || (a === ult ? -1 : b === ult ? 1 : 0); })[0];
+  return { motivo: m, accion: (acc[m + '|muerde'] || 0) > (acc[m + '|pega'] || 0) ? 'muerde' : 'pega', veces: n[m] };
+}
+function detBase() { return frecuente() || mem.det; }
 function tool(id) { return TOOLS.filter(function (t) { return t.id === id; })[0]; }
 function irSemana(curso) {
   try { if (window.top !== window && window.top.location.host === location.host) { window.top.location.hash = '#/curso/' + curso + '/evolucion'; return true; } } catch (e) {}
@@ -399,7 +410,8 @@ var ICONS = {"arrow-left":"<path d=\"m12 19-7-7 7-7\" /> <path d=\"M19 12H5\" />
 function icon(n) { return '<svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[n] || '') + '</svg>'; }
 function drawIcons() {}
 function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-function recTools() { if (!mem.det) return []; var t = MOTIVOS[mem.det.motivo].tools.slice(); if (mem.det.accion === 'muerde' && t.indexOf('mordedor') === -1) t.unshift('mordedor'); return t.slice(0, 3); }
+function recToolsDe(d) { if (!d) return []; var t = MOTIVOS[d.motivo].tools.slice(); if (d.accion === 'muerde' && t.indexOf('mordedor') === -1) t.unshift('mordedor'); return t.slice(0, 3); }
+function recTools() { return recToolsDe(detBase()); }
 
 /* ================= NAVEGACIÓN PRINCIPAL ================= */
 var tab = 'inicio';
@@ -417,18 +429,18 @@ function header() { return '<div class="top"><div class="brand">' + LOGO + 'Mét
 
 /* ================= INICIO ================= */
 function nextStep() {
-  if (!mem.det) return 1;
+  if (!mem.reg.length) return 1;
   if (inBox() === 0) return 2;
   if (!mem.sims.length) return 3;
   return 4;
 }
 function renderHome() {
-  var app = document.getElementById('app'), det = mem.det, nx = nextStep();
-  var hero = det
-    ? '<div class="hero"><p class="k">Su golpe te está diciendo</p><blockquote>«' + MOTIVOS[det.motivo][det.accion] + '»</blockquote><div class="meta"><button class="btn" data-act="detector">Hacerlo con otra situación</button></div></div>'
-    : '<div class="hero"><p class="k">Empieza aquí</p><h2>¿Qué te está diciendo con su golpe o su mordisco?</h2><div class="meta"><button class="btn" data-act="detector">Descubrirlo ' + icon('arrow-right') + '</button><span>2 minutos</span></div></div>';
+  var app = document.getElementById('app'), det = mem.det, nx = nextStep(), fr = frecuente(), nreg = mem.reg.length;
+  var hero = '<div class="hero"><p class="k">' + (nreg ? 'Cada golpe cuenta algo distinto' : 'Empieza aquí') + '</p><h2>¿Qué te está diciendo con este golpe o mordisco?</h2><div class="meta"><button class="btn" data-act="detector">Entenderlo ' + icon('arrow-right') + '</button><span>2 minutos</span></div></div>' +
+    (fr ? '<div class="card" style="margin-top:14px"><p class="k" style="color:var(--sage-deep);font-size:13px;font-weight:600;margin:0">Sus golpes y mordiscos · ' + nreg + ' registrados</p><p style="font-size:17px;margin:4px 0 0">Lo más frecuente: <b>' + MOTIVOS[fr.motivo].nombre + '</b></p><p style="color:var(--muted);margin:6px 0 0">«' + MOTIVOS[fr.motivo][fr.accion] + '»</p></div>'
+      : nreg ? '<p class="screen-sub" style="margin-top:10px;text-align:center">' + nreg + (nreg === 1 ? ' registrado' : ' registrados') + '. Con 3 verás qué se repite.</p>' : '');
   var steps = [
-    [1, 'search', 'Entender su golpe', det ? MOTIVOS[det.motivo].nombre : '5 preguntas rápidas', 'detector', !!det],
+    [1, 'search', 'Entender su golpe', nreg ? (nreg === 1 ? '1 registrado' : nreg + ' registrados') : '5 preguntas rápidas', 'detector', nreg > 0],
     [2, 'package', 'Llenar su caja', inBox() ? inBox() + ' herramientas practicadas' : 'Juegos de 5 minutos, en calma', 'caja', inBox() > 0],
     [3, 'theater', 'Practicar una escena', mem.sims.length ? mem.sims.length + ' de ' + SIM.length + ' practicadas' : 'Decide qué harías, en frío', 'escenas', mem.sims.length > 0],
     [4, 'calendar-check', 'Mirar tu semana', 'Cada domingo, en Tu evolución', 'semana', false]
@@ -464,7 +476,7 @@ function renderCaja() {
         '<span class="ti">' + icon(t.icon) + '</span><span>' + t.nombre + '</span></button>';
     }).join('') + '</div></div>' +
     '<div class="legend"><span><i style="background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--sage)"></i>Practicada</span><span><i style="background:var(--sage)"></i>La usa por su cuenta</span>' + (rec.length ? '<span><i style="background:var(--terra)"></i>Recomendada</span>' : '') + '</div>' +
-    (mem.det ? '' : '<div class="card" style="margin-top:18px;display:flex;gap:14px;align-items:center"><span style="flex:1"><b>¿No sabes por cuál empezar?</b><br><span style="color:var(--muted);font-size:14.5px">Descubre qué le dice su golpe y te las marcamos.</span></span><button class="btn sage" data-act="detector">Descubrir</button></div>');
+    (mem.reg.length ? '' : '<div class="card" style="margin-top:18px;display:flex;gap:14px;align-items:center"><span style="flex:1"><b>¿No sabes por cuál empezar?</b><br><span style="color:var(--muted);font-size:14.5px">Descubre qué le dice su golpe y te las marcamos.</span></span><button class="btn sage" data-act="detector">Descubrir</button></div>');
   app.querySelectorAll('[data-tool]').forEach(function (b) { b.onclick = function () { openTool(b.getAttribute('data-tool')); }; });
   var d = app.querySelector('[data-act="detector"]'); if (d) d.onclick = openDetector;
 }
@@ -555,14 +567,14 @@ function openDetector() {
             st.a[S.key] = b.getAttribute('data-id'); b.setAttribute('aria-pressed', 'true');
             setTimeout(function () {
               if (st.i < D_STEPS.length - 1) st.i++;
-              else { st.res = { motivo: score(), accion: st.a.accion }; st.page = 0; mem.det = st.res; save(); }
+              else { st.res = { motivo: score(), accion: st.a.accion }; st.page = 0; mem.det = st.res; mem.reg.push({ f: new Date().toISOString().slice(0, 10), m: st.res.motivo, a: st.res.accion }); if (mem.reg.length > 200) mem.reg = mem.reg.slice(-200); save(); }
               F.draw();
             }, 160);
           };
         });
         return;
       }
-      var M = MOTIVOS[st.res.motivo], acc = st.res.accion, verbo = acc === 'muerde' ? 'morder' : 'pegar', rec = recTools();
+      var M = MOTIVOS[st.res.motivo], acc = st.res.accion, verbo = acc === 'muerde' ? 'morder' : 'pegar', rec = recToolsDe(st.res);
       var pages = [
         '<div class="big-card sage"><p class="k">Cuando ' + (acc === 'muerde' ? 'muerde' : 'pega') + ' así, en realidad te está diciendo</p><p class="quote">«' + M[acc] + '»</p><span class="chip">' + icon(M.icon) + M.nombre + '</span></div>',
         '<div class="big-card"><h3>Qué le pasa por dentro</h3><p>' + M.dentro + '</p><div class="soft-note">' + (acc === 'muerde' ? 'Morder' : 'Pegar') + ' a esta edad es frecuente. No significa que sea agresivo: su caja de herramientas todavía tiene pocas.</div></div>',
