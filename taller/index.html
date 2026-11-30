@@ -3,6 +3,8 @@
   Landing de compra del taller (37 €; internamente, minicurso) · para quien no puede invertir ahora en el acompañamiento.
   Enlace: /taller/?id=<id de su auditoría>  → personaliza con el nombre del peque y su escena (lee /auditoria/datos/<id>.json).
           /taller/?m=rabietas | ?m=pega      → sin personalizar.  ?demo=1 → datos de ejemplo.
+          #e=<email>  → se rellena en Stripe y en Reservar llamada (va en el fragmento: no llega a GA4 ni al servidor).
+          &o=<origen> → p. ej. wa2 (WhatsApp del taller a leads sin auditoría, OPT-20). Va en el evento synesis_minicurso_vista.
 -->
 <html lang="es">
 <head>
@@ -454,6 +456,11 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
   var q = new URLSearchParams(location.search);
   var id = (q.get('id') || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
   var curso = ({ rabietas: 'rabietas', pega: 'pega' })[q.get('m')] || null;
+  var origen = (q.get('o') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20);
+  // Email del lead en el fragmento (#e=): no se envía al servidor ni a GA4. Sirve para que la compra caiga en su ficha.
+  var email = '';
+  try { email = (new URLSearchParams(location.hash.slice(1)).get('e') || '').trim().toLowerCase(); } catch (e) {}
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120) email = '';
   var datos = {};
 
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -463,6 +470,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
   function enlacePago() {
     var u = new URL(CURSOS[curso].stripe);
     if (id) u.searchParams.set('client_reference_id', id); // une la compra a su auditoría (sin datos personales en la URL)
+    if (email) u.searchParams.set('prefilled_email', email); // cursos_alta une la compra al lead por email
     return u.toString();
   }
   /* Vitrina del kit: pestañas y deslizar el móvil con el dedo */
@@ -535,7 +543,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
     poner('fija', esc(c.nombre));
     ['portada', 'precio', 'final'].forEach(function (z) { document.querySelector('[data-zona="compra-' + z + '"]').innerHTML = botonCompra(z); });
     document.querySelector('#fija .cta').setAttribute('href', enlacePago());
-    try { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: 'synesis_minicurso_vista', curso: curso, personalizada: !!datos.nombre_hijo }); } catch (e) {}
+    try { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: 'synesis_minicurso_vista', curso: curso, personalizada: !!datos.nombre_hijo, origen: origen || 'directo' }); } catch (e) {}
   }
 
   /* El gráfico de evolución se dibuja al verlo */
@@ -554,6 +562,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
   /* Personalización con su auditoría (?id=) o datos de ejemplo (?demo=1) */
   function arrancar(d) {
     datos = d || {};
+    if (email) { var r = document.getElementById('cta-minicurso-reserva'); if (r) r.setAttribute('href', '/reserva/?email=' + encodeURIComponent(email)); }
     if (!curso && (datos.angulo === 'rabietas' || datos.angulo === 'pega')) curso = datos.angulo;
     pintar();
   }
