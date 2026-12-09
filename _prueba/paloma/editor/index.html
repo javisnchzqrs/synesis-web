@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Editor · Candidatura de Paloma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400&family=DM+Sans:opsz,wght@9..40,400..700&display=swap" rel="stylesheet">
+<style>
+:root{--papel:#F5EFE6;--papel-2:#EDE4D6;--blanco:#FFFDF9;--tinta:#2B2723;--tinta-2:#5C544B;--suave:#8A8076;--linea:rgba(43,39,35,.12);--terra:#C2603F;--terra-2:#A84E30;--oliva:#6F7D4E;--limon:#E8C35A;--ease:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"DM Sans",system-ui,sans-serif;color:var(--tinta);background:var(--papel-2);font-size:14.5px;line-height:1.45;-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:440px 1fr;height:100vh}
+
+/* barra lateral */
+.lateral{display:flex;flex-direction:column;background:var(--blanco);border-right:1px solid var(--linea);min-height:0}
+.cab{padding:18px 20px 14px;border-bottom:1px solid var(--linea)}
+.cab-fila{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cab h1{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:22px;letter-spacing:-.02em;line-height:1.1}
+.cab h1 em{color:var(--terra)}
+.estado{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--suave);margin-top:6px}
+.estado i{width:8px;height:8px;border-radius:50%;background:#58B266}
+.estado.sucio i{background:var(--limon);box-shadow:0 0 0 3px rgba(232,195,90,.3)}
+.estado.error i{background:#D9534F}
+.guardar{display:inline-flex;align-items:center;gap:8px;border:0;background:var(--terra);color:#fff;font-weight:700;padding:12px 18px;border-radius:999px;cursor:pointer;box-shadow:0 10px 22px -10px rgba(194,96,63,.9);transition:transform .2s var(--ease),background .2s,opacity .2s;white-space:nowrap}
+.guardar:hover{background:var(--terra-2);transform:translateY(-1px)}
+.guardar:disabled{opacity:.45;cursor:default;transform:none;box-shadow:none}
+.guardar svg{width:16px}
+.buscar{margin-top:14px;position:relative}
+.buscar input{width:100%;padding:10px 12px 10px 36px;border:1px solid var(--linea);border-radius:12px;background:var(--papel);outline:none}
+.buscar input:focus{border-color:var(--terra);background:#fff}
+.buscar svg{position:absolute;left:11px;top:50%;translate:0 -50%;width:16px;color:var(--suave)}
+.cuerpo{flex:1;overflow:auto;padding:10px 12px 60px;scroll-behavior:smooth}
+
+.ayuda{margin:6px 8px 12px;background:#FBF3DC;border-radius:14px;padding:12px 14px;font-size:13px;color:var(--tinta-2)}
+.ayuda summary{cursor:pointer;font-weight:700;color:var(--tinta);list-style:none;display:flex;justify-content:space-between}
+.ayuda summary::after{content:"+";font-weight:400}
+.ayuda[open] summary::after{content:"–"}
+.ayuda ul{margin:10px 0 2px 16px;display:grid;gap:5px}
+.ayuda code{background:#fff;border-radius:5px;padding:1px 6px;font-size:12.5px}
+
+details.sec{border-radius:16px;margin-bottom:8px;background:var(--blanco);border:1px solid var(--linea);overflow:hidden}
+details.sec>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:14px 16px;font-weight:700;font-size:15px}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary .n{margin-left:auto;font-weight:500;font-size:12px;color:var(--suave);background:var(--papel);border-radius:999px;padding:2px 9px}
+details.sec>summary .fl{transition:rotate .25s;color:var(--suave)}
+details.sec[open]>summary .fl{rotate:90deg}
+details.sec[open]>summary{border-bottom:1px solid var(--linea);background:var(--papel)}
+.campos{padding:6px 16px 16px}
+.campo{padding:12px 0 4px;border-bottom:1px dashed var(--linea)}
+.campo:last-child{border-bottom:0}
+.campo label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--suave);margin-bottom:6px}
+.campo.cambiado label{color:var(--terra)}
+.campo.cambiado label::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--terra);margin-right:-2px}
+.campo label span{flex:1}
+.reset{border:0;background:none;color:var(--suave);font-size:12px;cursor:pointer;text-transform:none;letter-spacing:0;font-weight:600;padding:2px 6px;border-radius:6px;display:none}
+.campo.cambiado .reset{display:inline}
+.reset:hover{background:var(--papel);color:var(--tinta)}
+.campo textarea,.campo input{width:100%;border:1px solid var(--linea);border-radius:10px;padding:9px 11px;background:#fff;outline:none;resize:none;line-height:1.45;transition:border-color .15s,box-shadow .15s}
+.campo textarea:focus,.campo input:focus{border-color:var(--terra);box-shadow:0 0 0 3px rgba(194,96,63,.14)}
+.campo.flash textarea,.campo.flash input{animation:flash 1.2s var(--ease)}
+@keyframes flash{0%{box-shadow:0 0 0 6px rgba(232,195,90,.7)}100%{box-shadow:0 0 0 0 rgba(232,195,90,0)}}
+.tarjeta{border:1px solid var(--linea);border-radius:14px;margin-top:12px;overflow:hidden;background:#fff}
+.tarjeta>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:10px 12px;font-weight:600}
+.tarjeta>summary::-webkit-details-marker{display:none}
+.tarjeta>summary img{width:38px;height:38px;border-radius:9px;object-fit:cover;background:var(--papel)}
+.tarjeta .campos{padding:0 12px 12px}
+.sub{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--terra);margin:18px 0 0}
+
+.escuela{display:grid;grid-template-columns:1fr 1fr;gap:8px;border:1px solid var(--linea);border-radius:14px;padding:12px;margin-top:10px;background:#fff}
+.escuela .campo{padding:0;border:0}
+.escuela .acc{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.escuela .url{grid-column:1/-1;font-size:12px;color:var(--suave);word-break:break-all;background:var(--papel);border-radius:8px;padding:6px 9px}
+.mini{border:1px solid var(--linea);background:var(--blanco);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer;transition:background .15s}
+.mini:hover{background:var(--papel)}
+.mini.peligro{color:#B0413E}
+.mini.prim{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.anadir{width:100%;margin-top:10px;border:1.5px dashed rgba(43,39,35,.25);background:none;border-radius:14px;padding:12px;font-weight:700;color:var(--tinta-2);cursor:pointer}
+.anadir:hover{border-color:var(--terra);color:var(--terra)}
+.oculto{display:none!important}
+
+/* vista previa */
+.vista{display:flex;flex-direction:column;min-width:0;min-height:0}
+.barra{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--linea);background:var(--papel)}
+.barra label{font-size:12.5px;color:var(--suave);font-weight:600}
+.barra select{border:1px solid var(--linea);border-radius:10px;padding:7px 10px;background:#fff}
+.seg{display:inline-flex;background:#fff;border:1px solid var(--linea);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;border-radius:999px;padding:6px 12px;font-weight:600;font-size:13px;cursor:pointer;color:var(--tinta-2)}
+.seg button.on{background:var(--tinta);color:#fff}
+.barra .der{margin-left:auto;display:flex;gap:8px;align-items:center}
+.barra a{font-size:13px;font-weight:600;color:var(--tinta-2)}
+.marco{flex:1;display:grid;place-items:center;padding:16px;min-height:0;overflow:auto}
+.marco iframe{width:100%;height:100%;border:0;border-radius:14px;background:#fff;box-shadow:0 20px 50px -24px rgba(43,39,35,.4);transition:width .4s var(--ease)}
+.marco.movil iframe{width:390px;height:min(844px,100%);border-radius:36px;border:10px solid #1E1B18}
+.pista{font-size:12.5px;color:var(--suave)}
+
+/* login */
+dialog{border:0;border-radius:24px;padding:28px;width:min(400px,92vw);box-shadow:0 40px 90px rgba(0,0,0,.35);margin:auto}
+dialog::backdrop{background:rgba(25,20,16,.55);backdrop-filter:blur(4px)}
+dialog h2{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:24px;margin-bottom:6px}
+dialog p{color:var(--tinta-2);margin-bottom:16px}
+dialog .campo{border:0;padding:0 0 12px}
+dialog .fila{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.err{color:#B0413E;font-size:13px;min-height:18px}
+
+.toast{position:fixed;left:50%;bottom:24px;translate:-50% 140%;background:var(--tinta);color:#fff;padding:12px 18px;border-radius:999px;font-weight:600;box-shadow:0 14px 34px -10px rgba(0,0,0,.5);transition:translate .4s var(--ease);z-index:50}
+.toast.on{translate:-50% 0}
+
+@media (max-width:900px){
+  body{overflow:auto}
+  .app{grid-template-columns:1fr;height:auto}
+  .vista{height:80vh;order:-1}
+  .lateral{min-height:100vh}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="lateral">
+    <div class="cab">
+      <div class="cab-fila">
+        <div>
+          <h1>Editor de tu <em>candidatura</em></h1>
+          <div class="estado" id="estado"><i></i><span>Cargando…</span></div>
+        </div>
+        <button class="guardar" id="guardar" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5 10 17 19 7"/></svg>Guardar</button>
+      </div>
+      <div class="buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="buscar" placeholder="Buscar un texto…"></div>
+    </div>
+    <div class="cuerpo" id="cuerpo">
+      <details class="ayuda">
+        <summary>Cómo dar formato</summary>
+        <ul>
+          <li><code>*palabras*</code> → cursiva en color (en títulos)</li>
+          <li><code>**palabras**</code> → negrita</li>
+          <li><code>|</code> → salto de línea</li>
+          <li><code>{escuela}</code> → nombre de la escuela del enlace (o «vuestra escuela»)</li>
+          <li><code>{equipo}</code> → saludo al equipo (o «equipo»)</li>
+          <li><code>{telefono}</code> → tu teléfono</li>
+        </ul>
+        <p style="margin-top:8px">Truco: haz clic en cualquier texto de la vista previa y te llevo a su casilla.</p>
+      </details>
+      <div id="secciones"></div>
+    </div>
+  </aside>
+
+  <main class="vista">
+    <div class="barra">
+      <label for="ver-escuela">Ver como</label>
+      <select id="ver-escuela"></select>
+      <div class="seg" id="disp"><button class="on" data-d="pc">Escritorio</button><button data-d="movil">Móvil</button></div>
+      <div class="der"><span class="pista" id="usuario"></span><a id="abrir" href="../" target="_blank" rel="noopener">Abrir página ↗</a></div>
+    </div>
+    <div class="marco" id="marco"><iframe id="vista" src="../?editor=1" title="Vista previa"></iframe></div>
+  </main>
+</div>
+
+<dialog id="login">
+  <h2>Entra para guardar</h2>
+  <p>Usa el mismo acceso que en el panel de Synesis.</p>
+  <form id="form-login">
+    <div class="campo"><label for="l-email">Email</label><input id="l-email" type="email" autocomplete="username" value="palomarobles.crianza@gmail.com" required></div>
+    <div class="campo"><label for="l-pass">Contraseña</label><input id="l-pass" type="password" autocomplete="current-password" required></div>
+    <div class="err" id="l-err"></div>
+    <div class="fila"><button type="button" class="mini" id="l-cancel">Cancelar</button><button type="submit" class="guardar">Entrar y guardar</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const SB_URL = "https://oggfczwarbznrtzloivk.supabase.co";
+const SB_KEY = "sb_publishable_LSk6Pp0nj-xM-tZ-DJaJOw_GKGknq2p";
+const sb = createClient(SB_URL, SB_KEY);
+
+const $ = (s, r = document) => r.querySelector(s);
+const iframe = $("#vista");
+let P, DEF, CAMPOS, E, guardadoJSON = "", sucio = false, escuelaVista = "";
+
+const copia = o => JSON.parse(JSON.stringify(o));
+const esc = t => String(t ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const slug = t => String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const BASE = new URL("../", location.href).href;
+
+// ---------- estado ----------
+function contenidoParaGuardar(){
+  const textos = {};
+  for (const k in E.textos) if (E.textos[k] !== DEF.textos[k]) textos[k] = E.textos[k];
+  return { textos, contacto: E.contacto, escuelas: E.escuelas, fotos: E.fotos, historias: E.historias };
+}
+function marcarEstado(){
+  const ahora = JSON.stringify(contenidoParaGuardar());
+  sucio = ahora !== guardadoJSON;
+  $("#guardar").disabled = !sucio;
+  const est = $("#estado");
+  est.classList.toggle("sucio", sucio); est.classList.remove("error");
+  if (sucio) est.querySelector("span").textContent = "Cambios sin guardar";
+}
+let tPint;
+function pintar(){ clearTimeout(tPint); tPint = setTimeout(() => P.aplicar(E, escuelaVista), 120); marcarEstado(); }
+
+// ---------- campos ----------
+function autoAlto(t){ t.style.height = "auto"; t.style.height = (t.scrollHeight + 2) + "px"; }
+function campoTexto({ id, etiqueta, valor, defecto, alCambiar, corto }){
+  const div = document.createElement("div");
+  div.className = "campo"; div.dataset.clave = id; div.dataset.busqueda = (etiqueta + " " + valor).toLowerCase();
+  div.innerHTML = `<label for="c-${esc(id)}"><span>${esc(etiqueta)}</span><button type="button" class="reset" title="Volver al texto original">↺ original</button></label>`;
+  const inp = document.createElement(corto ? "input" : "textarea");
+  inp.id = "c-" + id; inp.value = valor ?? ""; if (!corto) inp.rows = 1;
+  div.appendChild(inp);
+  const actualizar = () => { div.classList.toggle("cambiado", defecto !== undefined && inp.value !== defecto); div.dataset.busqueda = (etiqueta + " " + inp.value).toLowerCase(); };
+  inp.addEventListener("input", () => { if (!corto) autoAlto(inp); alCambiar(inp.value); actualizar(); });
+  inp.addEventListener("focus", () => P && P.resaltar(id));
+  div.querySelector(".reset").addEventListener("click", () => { inp.value = defecto; if (!corto) autoAlto(inp); alCambiar(defecto); actualizar(); inp.focus(); });
+  actualizar();
+  if (!corto) requestAnimationFrame(() => autoAlto(inp));
+  return div;
+}
+function seccion(titulo, n, abierta){
+  const d = document.createElement("details"); d.className = "sec"; if (abierta) d.open = true;
+  d.innerHTML = `<summary><span class="fl">▸</span>${esc(titulo)}<span class="n">${n}</span></summary><div class="campos"></div>`;
+  d.addEventListener("toggle", () => { if (d.open) d.querySelectorAll("textarea").forEach(autoAlto); });
+  return d;
+}
+
+function construir(){
+  const cont = $("#secciones"); cont.innerHTML = "";
+
+  // Escuelas
+  const sEsc = seccion("Escuelas y enlaces", E.escuelas.length, true);
+  const cEsc = sEsc.querySelector(".campos");
+  const pintarEscuelas = () => {
+    cEsc.innerHTML = `<p class="pista" style="padding-top:8px">Cada escuela tiene su enlace. Al abrirlo, la página la saluda por su nombre.</p>`;
+    E.escuelas.forEach((e, i) => {
+      const box = document.createElement("div"); box.className = "escuela";
+      box.appendChild(campoTexto({ id:`escuelas.${i}.escuela`, etiqueta:"Nombre corto", valor:e.escuela, corto:true, alCambiar:v => { e.escuela = v; if (!e._fija) { e.clave = slug(v); url.textContent = BASE + "?e=" + e.clave; } refrescarSelector(); pintar(); } }));
+      box.appendChild(campoTexto({ id:`escuelas.${i}.equipo`, etiqueta:"Cómo saludar", valor:e.equipo, corto:true, alCambiar:v => { e.equipo = v; pintar(); } }));
+      const url = document.createElement("div"); url.className = "url"; url.textContent = BASE + "?e=" + e.clave; box.appendChild(url);
+      const acc = document.createElement("div"); acc.className = "acc";
+      acc.innerHTML = `<button class="mini prim" data-a="copiar">Copiar enlace</button><button class="mini" data-a="ver">Ver así</button><button class="mini peligro" data-a="quitar">Quitar</button>`;
+      acc.addEventListener("click", ev => {
+        const a = ev.target.dataset.a; if (!a) return;
+        if (a === "copiar") { navigator.clipboard.writeText(BASE + "?e=" + e.clave).then(() => aviso("Enlace copiado")); }
+        if (a === "ver") { $("#ver-escuela").value = e.clave; cambiarVista(e.clave); }
+        if (a === "quitar" && confirm("¿Quitar " + (e.escuela || "esta escuela") + "? Su enlace dejará de saludarla por su nombre.")) { E.escuelas.splice(i,1); pintarEscuelas(); refrescarSelector(); pintar(); }
+      });
+      box.appendChild(acc);
+      cEsc.appendChild(box);
+    });
+    const add = document.createElement("button"); add.className = "anadir"; add.textContent = "+ Añadir escuela";
+    add.addEventListener("click", () => { E.escuelas.push({ clave:"", escuela:"", equipo:"" }); pintarEscuelas(); refrescarSelector(); marcarEstado(); const ult = cEsc.querySelectorAll(".escuela"); ult[ult.length-1].querySelector("input").focus(); });
+    cEsc.appendChild(add);
+    sEsc.querySelector(".n").textContent = E.escuelas.length;
+  };
+  E.escuelas.forEach(e => { e._fija = !!e.clave && e.clave !== slug(e.escuela); });
+  pintarEscuelas();
+  cont.appendChild(sEsc);
+
+  // Contacto
+  const sCon = seccion("Contacto", 3);
+  const cCon = sCon.querySelector(".campos");
+  [["telefono","Teléfono",true],["email","Email",true],["whatsapp","Mensaje de WhatsApp que les sale escrito",false]].forEach(([k,et,corto]) => {
+    cCon.appendChild(campoTexto({ id:`contacto.${k}`, etiqueta:et, valor:E.contacto[k], defecto:DEF.contacto[k], corto, alCambiar:v => { E.contacto[k] = v; pintar(); } }));
+  });
+  cont.appendChild(sCon);
+
+  // Textos por sección (en el orden de la página)
+  const grupos = [];
+  CAMPOS.forEach(c => { let g = grupos.find(x => x.t === c.seccion); if (!g) grupos.push(g = { t:c.seccion, c:[] }); g.c.push(c); });
+  grupos.forEach(g => {
+    const extra = g.t === "Galería" ? E.fotos.length : g.t === "Momentos reales" ? E.historias.length : 0;
+    const s = seccion(g.t, g.c.length + extra);
+    const cs = s.querySelector(".campos");
+    g.c.forEach(c => {
+      const def = DEF.textos[c.clave];
+      const val = (c.clave in E.textos) ? E.textos[c.clave] : def;
+      cs.appendChild(campoTexto({ id:c.clave, etiqueta:c.etiqueta, valor:val, defecto:def, corto: def.length < 34 && !def.includes("|"), alCambiar:v => { E.textos[c.clave] = v; pintar(); } }));
+    });
+    if (g.t === "Galería") listaFotos(cs);
+    if (g.t === "Momentos reales") listaHistorias(cs);
+    cont.appendChild(s);
+  });
+}
+
+function listaFotos(cs){
+  const h = document.createElement("div"); h.className = "sub"; h.textContent = "Fotos"; cs.appendChild(h);
+  const etiquetas = { tit:"Título", edad:"Edad", lin:"Frase corta", int:"Qué buscaba", obs:"Lo que pasó" };
+  E.fotos.forEach((f, i) => {
+    const d = document.createElement("details"); d.className = "tarjeta"; d.dataset.clave = "fotos." + i;
+    d.innerHTML = `<summary><img src="../img/${esc(f.img)}.webp" alt=""><span>${esc(f.tit)}</span></summary><div class="campos"></div>`;
+    const c = d.querySelector(".campos");
+    Object.keys(etiquetas).forEach(k => c.appendChild(campoTexto({ id:`fotos.${i}.${k}`, etiqueta:etiquetas[k], valor:f[k], defecto:DEF.fotos[i] && DEF.fotos[i][k], corto: k==="edad"||k==="tit", alCambiar:v => { f[k] = v; if (k==="tit") d.querySelector("summary span").textContent = v; pintar(); } })));
+    d.addEventListener("toggle", () => { if (d.open) { d.querySelectorAll("textarea").forEach(autoAlto); P.resaltar("fotos." + i); } });
+    cs.appendChild(d);
+  });
+}
+function listaHistorias(cs){
+  const h = document.createElement("div"); h.className = "sub"; h.textContent = "Historias"; cs.appendChild(h);
+  const etiquetas = { tit:"Título", antes:"Antes (tormenta)", despues:"Después (sol)", hice:"Lo que hice (parte de atrás)", dato:"Cifra destacada", datoTxt:"Texto de la cifra", moraleja:"Frase final" };
+  E.historias.forEach((x, i) => {
+    const d = document.createElement("details"); d.className = "tarjeta"; d.dataset.clave = "historias." + i;
+    d.innerHTML = `<summary><img src="../img/3d/${esc(x.ico)}.webp" alt="" style="object-fit:contain;padding:4px"><span>${esc(x.tit)}</span></summary><div class="campos"></div>`;
+    const c = d.querySelector(".campos");
+    Object.keys(etiquetas).forEach(k => c.appendChild(campoTexto({ id:`historias.${i}.${k}`, etiqueta:etiquetas[k], valor:x[k], defecto:DEF.historias[i] && DEF.historias[i][k], corto: k==="dato"||k==="tit", alCambiar:v => { x[k] = v; if (k==="tit") d.querySelector("summary span").textContent = v; pintar(); } })));
+    d.addEventListener("toggle", () => { if (d.open) { d.querySelectorAll("textarea").forEach(autoAlto); P.resaltar("historias." + i); } });
+    cs.appendChild(d);
+  });
+}
+
+// ---------- vista previa ----------
+function refrescarSelector(){
+  const sel = $("#ver-escuela"), actual = sel.value;
+  sel.innerHTML = `<option value="">Sin escuela (genérica)</option>` + E.escuelas.filter(e => e.clave).map(e => `<option value="${esc(e.clave)}">${esc(e.escuela || e.clave)}</option>`).join("");
+  sel.value = [...sel.options].some(o => o.value === actual) ? actual : (escuelaVista || "");
+}
+function cambiarVista(clave){ escuelaVista = clave; P.aplicar(E, clave); $("#abrir").href = "../" + (clave ? "?e=" + clave : ""); }
+$("#ver-escuela").addEventListener("change", ev => cambiarVista(ev.target.value));
+$("#disp").addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  $("#disp").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  $("#marco").classList.toggle("movil", b.dataset.d === "movil");
+});
+
+// clic en la vista previa → casilla
+window.addEventListener("message", ev => {
+  if (ev.origin !== location.origin) return;
+  const m = ev.data || {};
+  if (m.tipo === "listo" && !P) iniciar();
+  if (m.tipo === "foco") enfocar(m.clave);
+});
+function enfocar(clave){
+  let campo = document.querySelector(`.campo[data-clave="${CSS.escape(clave)}"]`);
+  let tarjeta = null;
+  if (!campo) { tarjeta = document.querySelector(`.tarjeta[data-clave="${CSS.escape(clave)}"]`); if (tarjeta) { tarjeta.open = true; campo = tarjeta.querySelector(".campo"); } }
+  if (!campo) return;
+  const sec = campo.closest("details.sec"); if (sec) sec.open = true;
+  const t = campo.closest("details.tarjeta"); if (t) t.open = true;
+  $("#buscar").value = ""; filtrar("");
+  setTimeout(() => {
+    campo.scrollIntoView({ behavior:"smooth", block:"center" });
+    const i = campo.querySelector("textarea,input"); i.focus({ preventScroll:true });
+    campo.classList.remove("flash"); void campo.offsetWidth; campo.classList.add("flash");
+  }, 60);
+}
+
+// búsqueda
+function filtrar(q){
+  q = q.trim().toLowerCase();
+  document.querySelectorAll("details.sec").forEach(sec => {
+    let hay = 0;
+    sec.querySelectorAll(".campo").forEach(c => { const ok = !q || c.dataset.busqueda.includes(q); c.classList.toggle("oculto", !ok); if (ok) hay++; });
+    sec.querySelectorAll("details.tarjeta").forEach(t => { const ok = !q || [...t.querySelectorAll(".campo")].some(c => !c.classList.contains("oculto")); t.classList.toggle("oculto", !ok); if (q && ok) t.open = true; });
+    sec.classList.toggle("oculto", !!q && !hay);
+    if (q && hay) sec.open = true;
+  });
+}
+$("#buscar").addEventListener("input", ev => filtrar(ev.target.value));
+
+// ---------- guardar ----------
+async function guardar(){
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { $("#login").showModal(); $("#l-pass").focus(); return; }
+  $("#guardar").disabled = true;
+  const est = $("#estado"); est.querySelector("span").textContent = "Guardando…";
+  E.escuelas = E.escuelas.filter(e => e.escuela || e.equipo).map(e => { if (!e.clave) e.clave = slug(e.escuela); return e; });
+  const contenido = contenidoParaGuardar();
+  const limpio = JSON.parse(JSON.stringify(contenido, (k, v) => k === "_fija" ? undefined : v));
+  const { error } = await sb.from("candidatura_textos").upsert({ pagina: "paloma", contenido: limpio });
+  if (error) {
+    est.classList.add("error"); est.querySelector("span").textContent = "No se pudo guardar: " + error.message;
+    $("#guardar").disabled = false; return;
+  }
+  guardadoJSON = JSON.stringify(contenidoParaGuardar());
+  marcarEstado();
+  est.querySelector("span").textContent = "Guardado · " + new Date().toLocaleTimeString("es-ES", { hour:"2-digit", minute:"2-digit" }) + " · ya está en la web";
+  aviso("Guardado. Las escuelas ya ven los cambios.");
+}
+$("#guardar").addEventListener("click", guardar);
+addEventListener("keydown", ev => { if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === "s") { ev.preventDefault(); if (sucio) guardar(); } });
+addEventListener("beforeunload", ev => { if (sucio) { ev.preventDefault(); ev.returnValue = ""; } });
+
+$("#form-login").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  $("#l-err").textContent = "";
+  const { error } = await sb.auth.signInWithPassword({ email: $("#l-email").value.trim(), password: $("#l-pass").value });
+  if (error) { $("#l-err").textContent = "Email o contraseña incorrectos."; return; }
+  $("#login").close(); $("#l-pass").value = "";
+  mostrarUsuario(); guardar();
+});
+$("#l-cancel").addEventListener("click", () => $("#login").close());
+async function mostrarUsuario(){
+  const { data: { session } } = await sb.auth.getSession();
+  $("#usuario").textContent = session ? "Conectada" : "";
+}
+
+let toastT;
+function aviso(t){ const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 2600); }
+
+// ---------- arranque ----------
+function iniciar(){
+  P = iframe.contentWindow.PAGINA;
+  DEF = P.defecto(); CAMPOS = P.campos(); E = P.estado();
+  guardadoJSON = JSON.stringify(contenidoParaGuardar());
+  construir(); refrescarSelector(); marcarEstado();
+  $("#estado span").textContent = "Todo guardado";
+  mostrarUsuario();
+}
+iframe.addEventListener("load", () => { try { if (iframe.contentWindow.PAGINA && !P) setTimeout(() => { if (!P && iframe.contentWindow.document.documentElement.classList.contains("cargando") === false) iniciar(); }, 300); } catch(e) {} });
+</script>
+</body>
+</html>

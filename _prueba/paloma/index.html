@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="cargando">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -378,7 +378,7 @@ dialog.marco-rec iframe{width:100%;height:100%;border:0;display:block}
 }
 @media (max-width:620px){
   body{font-size:16px}
-  .top a.tel span{display:none}
+  .top a.tel span:first-of-type{display:none}
   .mirada-grid{grid-template-columns:1fr}
   .m{min-height:250px}
   .fila,.contraste .cab{grid-template-columns:1fr;gap:6px}
@@ -398,6 +398,14 @@ dialog.marco-rec iframe{width:100%;height:100%;border:0;display:block}
   .clima .fl{rotate:90deg;height:14px}
   .personaje{height:150px}.personaje .ico3d{width:108px}
 }
+
+html.cargando .hero-grid,html.cargando .top{opacity:0}
+.hero-grid,.top{transition:opacity .5s}
+html.editando .rv{opacity:1!important;translate:none!important}
+html.editando [data-t]{cursor:text;transition:outline-color .15s,background .15s;outline:2px dashed transparent;outline-offset:3px}
+html.editando [data-t]:hover{outline-color:rgba(194,96,63,.7);background:rgba(232,195,90,.12)}
+html.editando [data-t].resalta{outline:2px solid var(--terra);background:rgba(232,195,90,.25)}
+html.editando .borrador,html.editando .nav,html.editando .progreso,html.editando .fija{display:none!important}
 </style>
 </head>
 <body>
@@ -411,28 +419,28 @@ dialog.marco-rec iframe{width:100%;height:100%;border:0;display:block}
 <div class="borrador"><b>Propuesta visual</b> · textos provisionales · personalización: <a href="?e=canadian">?e=canadian</a></div>
 
 <!-- ============ HERO ============ -->
-<header class="hero">
+<header class="hero" data-s="Portada">
   <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
   <div class="wrap">
     <div class="top">
-      <div class="firma">Paloma Robles<small>Educadora infantil 0–3</small></div>
-      <a class="tel cta" href="tel:+34605140647" data-ev="llamar_top"><i></i><span>Disponible · </span>605 140 647</a>
+      <div class="firma"><span data-t="hero.nombre" data-l="Tu nombre">Paloma Robles</span><small data-t="hero.puesto" data-l="Puesto">Educadora infantil 0–3</small></div>
+      <a class="tel cta" href="tel:+34605140647" data-ev="llamar_top"><i></i><span data-t="hero.disponible" data-l="Texto junto al teléfono">Disponible · </span><span data-t="hero.telefono" data-l="Teléfono (arriba)">{telefono}</span></a>
     </div>
     <div class="hero-grid">
       <div>
-        <div class="para rv"><img src="img/3d/wave.webp" alt=""><span>Hola, <b data-k="nombre">equipo</b></span></div>
-        <h1 id="titular"><span class="w">Aulas</span> <span class="w">que</span> <em class="w">invitan.</em><br><span class="w">Familias</span> <span class="w">que</span> <em class="w">confían.</em></h1>
-        <p class="sub rv">Soy Paloma, educadora infantil 0–3. En un minuto te enseño <b>cómo trabajo</b> y por qué quiero hacerlo en <span data-k="corto">vuestra escuela</span>.</p>
+        <div class="para rv"><img src="img/3d/wave.webp" alt=""><span data-t="hero.saludo" data-l="Saludo">Hola, **{equipo}**</span></div>
+        <h1 id="titular" data-t="hero.titulo" data-l="Titular" data-tipo="palabras">Aulas que *invitan.*|Familias que *confían.*</h1>
+        <p class="sub rv" data-t="hero.sub" data-l="Texto bajo el titular">Soy Paloma, educadora infantil 0–3. En un minuto te enseño **cómo trabajo** y por qué quiero hacerlo en {escuela}.</p>
         <div class="btns rv">
-          <a class="btn btn-1 cta" href="tel:+34605140647" data-ev="llamar_hero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/></svg>Llamar a Paloma</a>
+          <a class="btn btn-1 cta" href="tel:+34605140647" data-ev="llamar_hero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/></svg><span data-t="hero.boton" data-l="Botón principal">Llamar a Paloma</span></a>
           <a class="btn btn-2 cta wa" href="#" data-ev="whatsapp_hero"><svg viewBox="0 0 24 24" fill="#25D366"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.8 14.1c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.2-1.6-1.2-3s.8-2.2 1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.3 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.4.1.1.1.6-.1 1.3Z"/></svg>WhatsApp</a>
-          <a class="btn btn-3" href="#trabajo">Ver mi trabajo ↓</a>
+          <a class="btn btn-3" href="#trabajo" data-t="hero.verTrabajo" data-l="Enlace a la galería">Ver mi trabajo ↓</a>
         </div>
         <div class="datos rv">
-          <span><b>+4 años</b> en 0–3</span>
-          <span>Tutora de <b>2–3 años</b></span>
-          <span><b>Gestión</b> de centro</span>
-          <span><b>Reggio</b> · Trauma · IE</span>
+          <span data-t="hero.dato1" data-l="Dato 1">**+4 años** en 0–3</span>
+          <span data-t="hero.dato2" data-l="Dato 2">Tutora de **2–3 años**</span>
+          <span data-t="hero.dato3" data-l="Dato 3">**Gestión** de centro</span>
+          <span data-t="hero.dato4" data-l="Dato 4">**Reggio** · Trauma · IE</span>
         </div>
       </div>
       <div class="escena rv" id="escena">
@@ -440,44 +448,41 @@ dialog.marco-rec iframe{width:100%;height:100%;border:0;display:block}
           <div class="tarjeta-video" role="button" tabindex="0" aria-label="Ver vídeo de presentación">
             <img src="/media/fotos/paloma-recurso.jpg" alt="Paloma Robles">
             <span class="play"><svg viewBox="0 0 24 24"><path d="M6 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 6 4.5Z"/></svg></span>
-            <div class="video-pie"><div class="mano">Hola, <span data-k="saludo">equipo</span></div><small>60 segundos · vídeo pendiente de grabar</small></div>
+            <div class="video-pie"><div class="mano" data-t="hero.videoTitulo" data-l="Texto sobre el vídeo">Hola, {equipo}</div><small data-t="hero.videoPie" data-l="Pie del vídeo">60 segundos · vídeo pendiente de grabar</small></div>
             <span class="brillo"></span>
           </div>
           <span class="flota f-1"><img src="img/3d/seedling.webp" alt=""></span>
           <span class="flota f-2"><img src="img/3d/sparkles.webp" alt=""></span>
           <span class="flota f-3"><img src="img/3d/heart.webp" alt=""></span>
           <span class="flota f-4"><img src="img/3d/palette.webp" alt=""></span>
-          <div class="nota">¡dale al play!<br>solo 1 minuto</div>
+          <div class="nota" data-t="hero.nota" data-l="Nota junto al vídeo">¡dale al play!|solo 1 minuto</div>
         </div>
       </div>
     </div>
   </div>
-  <div class="marquesina" aria-hidden="true"><div class="pista">
-    <span>Ritmo propio</span><span>Vínculo seguro</span><span>Ambientes que invitan</span><span>Familias acompañadas</span><span>Juego libre</span><span>Mirada Reggio</span><span>Escuela sensible al trauma</span>
-    <span>Ritmo propio</span><span>Vínculo seguro</span><span>Ambientes que invitan</span><span>Familias acompañadas</span><span>Juego libre</span><span>Mirada Reggio</span><span>Escuela sensible al trauma</span>
-  </div></div>
+  <div class="marquesina" aria-hidden="true"><div class="pista" data-t="hero.marquesina" data-l="Palabras de la cinta (separadas por ·)" data-tipo="cinta">Ritmo propio · Vínculo seguro · Ambientes que invitan · Familias acompañadas · Juego libre · Mirada Reggio · Escuela sensible al trauma</div></div>
 </header>
 
 <!-- ============ LO QUE APORTO ============ -->
-<section class="sumo">
+<section class="sumo" data-s="Lo que aporto">
   <div class="wrap">
-    <div class="etiqueta rv">Lo que aporto al equipo</div>
-    <h2 class="rv">Llego para <em>sumar</em> a lo que ya hacéis bien.</h2>
-    <p class="intro rv">Tres cosas que pongo sobre la mesa desde el primer día.</p>
+    <div class="etiqueta rv" data-t="sumo.etiqueta" data-l="Etiqueta">Lo que aporto al equipo</div>
+    <h2 class="rv" data-t="sumo.titulo" data-l="Título">Llego para *sumar* a lo que ya hacéis bien.</h2>
+    <p class="intro rv" data-t="sumo.intro" data-l="Entradilla">Tres cosas que pongo sobre la mesa desde el primer día.</p>
     <div class="tres">
-      <div class="b rv" data-tilt><img class="ico3d" src="img/3d/palette.webp" alt=""><h3>Ambientes con intención</h3><p>Diseño propuestas sensoriales que invitan a explorar. Las tienes justo aquí abajo.</p></div>
-      <div class="b rv" data-tilt><img class="ico3d" src="img/3d/handshake.webp" alt=""><h3>Puentes con las familias</h3><p>Escucho, acompaño y ayudo a que lo que pasa en el aula continúe en casa.</p></div>
-      <div class="b rv" data-tilt><img class="ico3d" src="img/3d/dividers.webp" alt=""><h3>Visión de centro</h3><p>He llevado funciones de gestión: horarios, matrículas y equipo. Entiendo la escuela por dentro.</p></div>
+      <div class="b rv" data-tilt><img class="ico3d" src="img/3d/palette.webp" alt=""><h3 data-t="sumo.t1" data-l="Tarjeta 1 · título">Ambientes con intención</h3><p data-t="sumo.p1" data-l="Tarjeta 1 · texto">Diseño propuestas sensoriales que invitan a explorar. Las tienes justo aquí abajo.</p></div>
+      <div class="b rv" data-tilt><img class="ico3d" src="img/3d/handshake.webp" alt=""><h3 data-t="sumo.t2" data-l="Tarjeta 2 · título">Puentes con las familias</h3><p data-t="sumo.p2" data-l="Tarjeta 2 · texto">Escucho, acompaño y ayudo a que lo que pasa en el aula continúe en casa.</p></div>
+      <div class="b rv" data-tilt><img class="ico3d" src="img/3d/dividers.webp" alt=""><h3 data-t="sumo.t3" data-l="Tarjeta 3 · título">Visión de centro</h3><p data-t="sumo.p3" data-l="Tarjeta 3 · texto">He llevado funciones de gestión: horarios, matrículas y equipo. Entiendo la escuela por dentro.</p></div>
     </div>
   </div>
 </section>
 
 <!-- ============ GALERÍA ============ -->
-<section class="galeria" id="trabajo">
+<section class="galeria" id="trabajo" data-s="Galería">
   <div class="wrap">
     <div class="galeria-cab">
-      <div><div class="etiqueta rv">Documentación de aula</div><h2 class="rv">Así preparo <em>el aula</em>.</h2></div>
-      <p class="rv">Ambientes reales que he diseñado. Toca cualquiera para ver qué buscaba y qué pasó.</p>
+      <div><div class="etiqueta rv" data-t="galeria.etiqueta" data-l="Etiqueta">Documentación de aula</div><h2 class="rv" data-t="galeria.titulo" data-l="Título">Así preparo *el aula*.</h2></div>
+      <p class="rv" data-t="galeria.intro" data-l="Entradilla">Ambientes reales que he diseñado. Toca cualquiera para ver qué buscaba y qué pasó.</p>
     </div>
     <div class="bento" id="bento"></div>
   </div>
@@ -496,40 +501,40 @@ dialog.marco-rec iframe{width:100%;height:100%;border:0;display:block}
 </dialog>
 
 <!-- ============ CONTRASTE ============ -->
-<section class="contraste">
+<section class="contraste" data-s="Contraste">
   <div class="wrap">
-    <div class="etiqueta rv">Mi forma de trabajar</div>
-    <h2 class="rv">Un paso <em>más allá</em> de lo de siempre.</h2>
-    <div class="cab"><span>Lo habitual</span><span></span><span>Lo que hago yo</span></div>
+    <div class="etiqueta rv" data-t="contraste.etiqueta" data-l="Etiqueta">Mi forma de trabajar</div>
+    <h2 class="rv" data-t="contraste.titulo" data-l="Título">Un paso *más allá* de lo de siempre.</h2>
+    <div class="cab"><span data-t="contraste.col1" data-l="Cabecera izquierda">Lo habitual</span><span></span><span data-t="contraste.col2" data-l="Cabecera derecha">Lo que hago yo</span></div>
     <div class="filas">
-      <div class="fila rv"><div class="no"><s>Decorar el aula para una fecha</s></div><div class="flecha">→</div><div class="si">Preparar un ambiente que invita a explorar</div></div>
-      <div class="fila rv"><div class="no"><s>Contener la rabieta</s></div><div class="flecha">→</div><div class="si">Entender qué hay detrás y acompañarla desde el vínculo</div></div>
-      <div class="fila rv"><div class="no"><s>Informar a las familias</s></div><div class="flecha">→</div><div class="si">Escucharlas y caminar a su lado</div></div>
-      <div class="fila rv"><div class="no"><s>Seguir la programación</s></div><div class="flecha">→</div><div class="si">Observar y ajustarme al ritmo de cada niño y niña</div></div>
+      <div class="fila rv"><div class="no"><s data-t="contraste.no1" data-l="Fila 1 · lo habitual">Decorar el aula para una fecha</s></div><div class="flecha">→</div><div class="si" data-t="contraste.si1" data-l="Fila 1 · lo que hago yo">Preparar un ambiente que invita a explorar</div></div>
+      <div class="fila rv"><div class="no"><s data-t="contraste.no2" data-l="Fila 2 · lo habitual">Contener la rabieta</s></div><div class="flecha">→</div><div class="si" data-t="contraste.si2" data-l="Fila 2 · lo que hago yo">Entender qué hay detrás y acompañarla desde el vínculo</div></div>
+      <div class="fila rv"><div class="no"><s data-t="contraste.no3" data-l="Fila 3 · lo habitual">Informar a las familias</s></div><div class="flecha">→</div><div class="si" data-t="contraste.si3" data-l="Fila 3 · lo que hago yo">Escucharlas y caminar a su lado</div></div>
+      <div class="fila rv"><div class="no"><s data-t="contraste.no4" data-l="Fila 4 · lo habitual">Seguir la programación</s></div><div class="flecha">→</div><div class="si" data-t="contraste.si4" data-l="Fila 4 · lo que hago yo">Observar y ajustarme al ritmo de cada niño y niña</div></div>
     </div>
   </div>
 </section>
 
 <!-- ============ MIRADA ============ -->
-<section class="mirada">
+<section class="mirada" data-s="Mi mirada">
   <div class="wrap">
-    <div class="etiqueta rv">Mi mirada</div>
-    <h2 class="rv">Cuatro ideas que <em>no negocio</em>.</h2>
+    <div class="etiqueta rv" data-t="mirada.etiqueta" data-l="Etiqueta">Mi mirada</div>
+    <h2 class="rv" data-t="mirada.titulo" data-l="Título">Cuatro ideas que *no negocio*.</h2>
     <div class="mirada-grid">
-      <div class="m rv" data-tilt><img class="ico3d" src="img/3d/snail.webp" alt=""><span class="n">01</span><h3>Ritmo</h3><p>Cada niño y niña aprende a su tiempo. Lo respeto.</p></div>
-      <div class="m rv" data-tilt><img class="ico3d" src="img/3d/ice.webp" alt=""><span class="n">02</span><h3>Iceberg</h3><p>La conducta es solo la punta. Yo miro lo que hay debajo.</p></div>
-      <div class="m rv" data-tilt><img class="ico3d" src="img/3d/seedling.webp" alt=""><span class="n">03</span><h3>Potencial</h3><p>Educo al niño entero y busco lo que ya brilla en él.</p></div>
-      <div class="m rv" data-tilt><img class="ico3d" src="img/3d/bulb.webp" alt=""><span class="n">04</span><h3>Maestros</h3><p>Ellos son mis verdaderos maestros. Con ellos aprendo cada día.</p></div>
+      <div class="m rv" data-tilt><img class="ico3d" src="img/3d/snail.webp" alt=""><span class="n">01</span><h3 data-t="mirada.t1" data-l="Idea 1 · título">Ritmo</h3><p data-t="mirada.p1" data-l="Idea 1 · texto">Cada niño y niña aprende a su tiempo. Lo respeto.</p></div>
+      <div class="m rv" data-tilt><img class="ico3d" src="img/3d/ice.webp" alt=""><span class="n">02</span><h3 data-t="mirada.t2" data-l="Idea 2 · título">Iceberg</h3><p data-t="mirada.p2" data-l="Idea 2 · texto">La conducta es solo la punta. Yo miro lo que hay debajo.</p></div>
+      <div class="m rv" data-tilt><img class="ico3d" src="img/3d/seedling.webp" alt=""><span class="n">03</span><h3 data-t="mirada.t3" data-l="Idea 3 · título">Potencial</h3><p data-t="mirada.p3" data-l="Idea 3 · texto">Educo al niño entero y busco lo que ya brilla en él.</p></div>
+      <div class="m rv" data-tilt><img class="ico3d" src="img/3d/bulb.webp" alt=""><span class="n">04</span><h3 data-t="mirada.t4" data-l="Idea 4 · título">Maestros</h3><p data-t="mirada.p4" data-l="Idea 4 · texto">Ellos son mis verdaderos maestros. Con ellos aprendo cada día.</p></div>
     </div>
   </div>
 </section>
 
 <!-- ============ MOMENTOS REALES ============ -->
-<section class="momentos">
+<section class="momentos" data-s="Momentos reales">
   <div class="wrap">
     <div class="cabecera">
-      <div><div class="etiqueta rv">Momentos reales</div><h2 class="rv">Tres historias<br>que <em>me marcaron</em>.</h2></div>
-      <p class="rv">De la tormenta a la calma. <b>Toca cada tarjeta</b> para ver qué hice.</p>
+      <div><div class="etiqueta rv" data-t="momentos.etiqueta" data-l="Etiqueta">Momentos reales</div><h2 class="rv" data-t="momentos.titulo" data-l="Título">Tres historias|que *me marcaron*.</h2></div>
+      <p class="rv" data-t="momentos.intro" data-l="Entradilla">De la tormenta a la calma. **Toca cada tarjeta** para ver qué hice.</p>
     </div>
     <div class="escenas" id="escenas"></div>
     <div class="puntos" id="puntos"><i class="on"></i><i></i><i></i></div>
@@ -538,17 +543,17 @@ dialog.marco-rec iframe{width:100%;height:100%;border:0;display:block}
 
 <!-- ============ FAMILIAS ============ -->
 <div class="wrap">
-<section class="familias">
+<section class="familias" data-s="Familias">
   <div class="fam-top">
     <div>
-      <div class="etiqueta rv">Más allá del aula · Método Synesis</div>
-      <h2 class="rv">Las familias son <em>mi especialidad</em>.</h2>
-      <p class="fam-lead rv">Acompaño a familias con peques de <b>2 a 6 años</b>. Mi objetivo: que lleven a casa una mirada respetuosa y vuelvan a <b>sentir que tienen el control</b>. Todo eso vuelve a <span data-k="corto">vuestra escuela</span> en tutorías, adaptaciones y reuniones.</p>
-      <div class="cita-adulto rv">“El cambio empieza en el adulto.”</div>
+      <div class="etiqueta rv" data-t="familias.etiqueta" data-l="Etiqueta">Más allá del aula · Método Synesis</div>
+      <h2 class="rv" data-t="familias.titulo" data-l="Título">Las familias son *mi especialidad*.</h2>
+      <p class="fam-lead rv" data-t="familias.texto" data-l="Texto">Acompaño a familias con peques de **2 a 6 años**. Mi objetivo: que lleven a casa una mirada respetuosa y vuelvan a **sentir que tienen el control**. Todo eso vuelve a {escuela} en tutorías, adaptaciones y reuniones.</p>
+      <div class="cita-adulto rv" data-t="familias.cita" data-l="Frase manuscrita">“El cambio empieza en el adulto.”</div>
     </div>
     <div class="llamada rv">
       <div class="ventana">
-        <div class="barra-v"><i></i><i></i><i></i><span>Sesión real 1:1 · videollamada</span></div>
+        <div class="barra-v"><i></i><i></i><i></i><span data-t="familias.video" data-l="Rótulo del vídeo">Sesión real 1:1 · videollamada</span></div>
         <video data-src="https://app.metodosynesis.com/media/videos/sesiones-1a1.mov" muted loop playsinline preload="none" aria-label="Sesión real de acompañamiento por videollamada"></video>
         <div class="ctrl"><b><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></b><b><svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="m16 11 5-3v8l-5-3"/></svg></b><b><svg viewBox="0 0 24 24"><path d="M3 12c4.5-4 13.5-4 18 0l-3 3-3-2v-2a10 10 0 0 0-6 0v2l-3 2Z"/></svg></b></div>
       </div>
@@ -557,32 +562,32 @@ dialog.marco-rec iframe{width:100%;height:100%;border:0;display:block}
 
   <div class="pasos">
     <svg class="camino" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M 170 90 C 300 90, 380 170, 500 170 C 620 170, 700 90, 830 90"/></svg>
-    <div class="paso rv"><svg class="chin" viewBox="0 0 24 24" fill="var(--terra)"><path d="M16 3a1 1 0 0 1 .1 2v4.8l1.9 3.8.1.4v2a1 1 0 0 1-1 1h-4v4a1 1 0 0 1-2 0v-4H7a1 1 0 0 1-1-1v-2l.1-.4L8 9.8V5a1 1 0 0 1 0-2h8z"/></svg><div class="dentro" style="background:#FBEDE6"><span class="num" style="color:var(--terra)">01</span><h4>Entender</h4><p>Qué le pasa a su hijo y qué les pasa a ellos cuando todo desborda.</p></div></div>
-    <div class="paso rv"><svg class="chin" viewBox="0 0 24 24" fill="var(--azul)"><path d="M16 3a1 1 0 0 1 .1 2v4.8l1.9 3.8.1.4v2a1 1 0 0 1-1 1h-4v4a1 1 0 0 1-2 0v-4H7a1 1 0 0 1-1-1v-2l.1-.4L8 9.8V5a1 1 0 0 1 0-2h8z"/></svg><div class="dentro" style="background:#E7EFF5"><span class="num" style="color:var(--azul)">02</span><h4>Integrar</h4><p>Las pedagogías respetuosas en el día a día de casa.</p></div></div>
-    <div class="paso rv"><svg class="chin" viewBox="0 0 24 24" fill="var(--oliva)"><path d="M16 3a1 1 0 0 1 .1 2v4.8l1.9 3.8.1.4v2a1 1 0 0 1-1 1h-4v4a1 1 0 0 1-2 0v-4H7a1 1 0 0 1-1-1v-2l.1-.4L8 9.8V5a1 1 0 0 1 0-2h8z"/></svg><div class="dentro" style="background:#EEF1E6"><span class="num" style="color:var(--oliva)">03</span><h4>Recuperar el control</h4><p>Sentirse capaces en las situaciones que antes les superaban.</p></div></div>
+    <div class="paso rv"><svg class="chin" viewBox="0 0 24 24" fill="var(--terra)"><path d="M16 3a1 1 0 0 1 .1 2v4.8l1.9 3.8.1.4v2a1 1 0 0 1-1 1h-4v4a1 1 0 0 1-2 0v-4H7a1 1 0 0 1-1-1v-2l.1-.4L8 9.8V5a1 1 0 0 1 0-2h8z"/></svg><div class="dentro" style="background:#FBEDE6"><span class="num" style="color:var(--terra)">01</span><h4 data-t="familias.o1t" data-l="Objetivo 1 · título">Entender</h4><p data-t="familias.o1p" data-l="Objetivo 1 · texto">Qué le pasa a su hijo y qué les pasa a ellos cuando todo desborda.</p></div></div>
+    <div class="paso rv"><svg class="chin" viewBox="0 0 24 24" fill="var(--azul)"><path d="M16 3a1 1 0 0 1 .1 2v4.8l1.9 3.8.1.4v2a1 1 0 0 1-1 1h-4v4a1 1 0 0 1-2 0v-4H7a1 1 0 0 1-1-1v-2l.1-.4L8 9.8V5a1 1 0 0 1 0-2h8z"/></svg><div class="dentro" style="background:#E7EFF5"><span class="num" style="color:var(--azul)">02</span><h4 data-t="familias.o2t" data-l="Objetivo 2 · título">Integrar</h4><p data-t="familias.o2p" data-l="Objetivo 2 · texto">Las pedagogías respetuosas en el día a día de casa.</p></div></div>
+    <div class="paso rv"><svg class="chin" viewBox="0 0 24 24" fill="var(--oliva)"><path d="M16 3a1 1 0 0 1 .1 2v4.8l1.9 3.8.1.4v2a1 1 0 0 1-1 1h-4v4a1 1 0 0 1-2 0v-4H7a1 1 0 0 1-1-1v-2l.1-.4L8 9.8V5a1 1 0 0 1 0-2h8z"/></svg><div class="dentro" style="background:#EEF1E6"><span class="num" style="color:var(--oliva)">03</span><h4 data-t="familias.o3t" data-l="Objetivo 3 · título">Recuperar el control</h4><p data-t="familias.o3p" data-l="Objetivo 3 · texto">Sentirse capaces en las situaciones que antes les superaban.</p></div></div>
   </div>
 
   <div class="kpi rv">
     <div>
-      <span class="k">Lo que mido</span>
-      <h3>Cuánto control siente el adulto en la situación que le desborda.</h3>
-      <p>Del 0 al 10, al empezar y a lo largo del acompañamiento. Si ese número sube, el niño también lo nota.</p>
+      <span class="k" data-t="familias.kpiEtiqueta" data-l="Indicador · etiqueta">Lo que mido</span>
+      <h3 data-t="familias.kpiTitulo" data-l="Indicador · título">Cuánto control siente el adulto en la situación que le desborda.</h3>
+      <p data-t="familias.kpiTexto" data-l="Indicador · texto">Del 0 al 10, al empezar y a lo largo del acompañamiento. Si ese número sube, el niño también lo nota.</p>
     </div>
     <div class="escala" id="escala">
       <div class="barra"><span class="relleno"></span><span class="marca"></span></div>
-      <div class="extremos"><span><img src="img/3d/storm.webp" alt="">0 · Me desborda</span><span>10 · Tengo el control<img src="img/3d/sun.webp" alt=""></span></div>
+      <div class="extremos"><span><img src="img/3d/storm.webp" alt=""><span data-t="familias.kpiMin" data-l="Indicador · extremo 0">0 · Me desborda</span></span><span><span data-t="familias.kpiMax" data-l="Indicador · extremo 10">10 · Tengo el control</span><img src="img/3d/sun.webp" alt=""></span></div>
     </div>
   </div>
 
-  <div class="pilares rv"><span>4 pilares</span><span class="pilar">El adulto</span><span class="pilar">El niño</span><span class="pilar">La relación</span><span class="pilar">Situaciones reales</span></div>
+  <div class="pilares rv"><span>4 pilares</span><span class="pilar" data-t="familias.pilar1" data-l="Pilar 1">El adulto</span><span class="pilar" data-t="familias.pilar2" data-l="Pilar 2">El niño</span><span class="pilar" data-t="familias.pilar3" data-l="Pilar 3">La relación</span><span class="pilar" data-t="familias.pilar4" data-l="Pilar 4">Situaciones reales</span></div>
 
   <div class="recursos">
-    <h3 class="rv">Herramientas que he creado</h3>
-    <p class="rv">Interactivas, para familias y equipos. Pruébalas aquí mismo.</p>
+    <h3 class="rv" data-t="familias.herramientas" data-l="Herramientas · título">Herramientas que he creado</h3>
+    <p class="rv" data-t="familias.herramientasIntro" data-l="Herramientas · texto">Interactivas, para familias y equipos. Pruébalas aquí mismo.</p>
     <div class="rec-grid">
-      <button class="rec rv" data-rec="https://metodosynesis.com/semaforo-emocional/"><img src="img/3d/traffic.webp" alt=""><span><b>Semáforo emocional</b><small>Leer en qué estado está el niño</small></span><span class="ir">Probar →</span></button>
-      <button class="rec rv" data-rec="https://metodosynesis.com/reloj-del-nino/"><img src="img/3d/clock.webp" alt=""><span><b>Reloj del niño</b><small>Su día, a su ritmo</small></span><span class="ir">Probar →</span></button>
-      <button class="rec rv" data-rec="recursos/anticipacion/"><img src="img/3d/compass.webp" alt=""><span><b>Anticipación y cuidado</b><small>Plan de regulación del adulto</small></span><span class="ir">Probar →</span></button>
+      <button class="rec rv" data-rec="https://metodosynesis.com/semaforo-emocional/"><img src="img/3d/traffic.webp" alt=""><span><b data-t="familias.h1t" data-l="Herramienta 1 · nombre">Semáforo emocional</b><small data-t="familias.h1p" data-l="Herramienta 1 · descripción">Leer en qué estado está el niño</small></span><span class="ir">Probar →</span></button>
+      <button class="rec rv" data-rec="https://metodosynesis.com/reloj-del-nino/"><img src="img/3d/clock.webp" alt=""><span><b data-t="familias.h2t" data-l="Herramienta 2 · nombre">Reloj del niño</b><small data-t="familias.h2p" data-l="Herramienta 2 · descripción">Su día, a su ritmo</small></span><span class="ir">Probar →</span></button>
+      <button class="rec rv" data-rec="recursos/anticipacion/"><img src="img/3d/compass.webp" alt=""><span><b data-t="familias.h3t" data-l="Herramienta 3 · nombre">Anticipación y cuidado</b><small data-t="familias.h3p" data-l="Herramienta 3 · descripción">Plan de regulación del adulto</small></span><span class="ir">Probar →</span></button>
     </div>
   </div>
 </section>
@@ -591,62 +596,62 @@ dialog.marco-rec iframe{width:100%;height:100%;border:0;display:block}
 <dialog class="marco-rec" id="rec-dlg"><button class="cerrar" aria-label="Cerrar">×</button><iframe title="Recurso interactivo"></iframe></dialog>
 
 <!-- ============ TRAYECTORIA ============ -->
-<section class="trayectoria">
+<section class="trayectoria" data-s="Trayectoria">
   <div class="wrap">
-    <div class="etiqueta rv">Trayectoria</div>
-    <h2 class="rv">De dónde <em>vengo</em>.</h2>
+    <div class="etiqueta rv" data-t="trayectoria.etiqueta" data-l="Etiqueta">Trayectoria</div>
+    <h2 class="rv" data-t="trayectoria.titulo" data-l="Título">De dónde *vengo*.</h2>
     <div class="linea">
-      <div class="hito rv"><div class="ic"><img src="img/3d/tent.webp" alt=""></div><div><div class="a">2015–22</div><b>Voluntaria en las Colonias de la Hdad. del Prendimiento</b><span>15 días de campamento en El Rocío para niños sin recursos</span></div></div>
-      <div class="hito rv"><div class="ic"><img src="img/3d/bulb.webp" alt=""></div><div><div class="a">2019–21</div><b>Técnico Superior en Educación Infantil</b><span>Colegio Antonio Gala</span></div></div>
-      <div class="hito rv"><div class="ic"><img src="img/3d/grad.webp" alt=""></div><div><div class="a">2021–hoy</div><b>Grado en Educación Infantil</b><span>UNED (iniciado en la UCA)</span><br><span class="pill">Solo me falta el TFG</span></div></div>
-      <div class="hito rv"><div class="ic"><img src="img/3d/teddy.webp" alt=""></div><div><div class="a">2022–25</div><b>Tutora de 2–3 años</b><span>Escuela Infantil CreSer, con funciones de gestión. Y talleres en CIDE.</span></div></div>
-      <div class="hito ahora rv"><div class="ic"><img src="img/3d/rainbow.webp" alt=""></div><div><div class="a">Ahora</div><b>Educadora infantil</b><span>Escuela Infantil Mama Natura, con funciones de gestión</span></div></div>
+      <div class="hito rv"><div class="ic"><img src="img/3d/tent.webp" alt=""></div><div><div class="a" data-t="tray.h1a" data-l="Etapa 1 · fecha">2015–22</div><b data-t="tray.h1t" data-l="Etapa 1 · título">Voluntaria en las Colonias de la Hdad. del Prendimiento</b><span data-t="tray.h1p" data-l="Etapa 1 · detalle">15 días de campamento en El Rocío para niños sin recursos</span></div></div>
+      <div class="hito rv"><div class="ic"><img src="img/3d/bulb.webp" alt=""></div><div><div class="a" data-t="tray.h2a" data-l="Etapa 2 · fecha">2019–21</div><b data-t="tray.h2t" data-l="Etapa 2 · título">Técnico Superior en Educación Infantil</b><span data-t="tray.h2p" data-l="Etapa 2 · detalle">Colegio Antonio Gala</span></div></div>
+      <div class="hito rv"><div class="ic"><img src="img/3d/grad.webp" alt=""></div><div><div class="a" data-t="tray.h3a" data-l="Etapa 3 · fecha">2021–hoy</div><b data-t="tray.h3t" data-l="Etapa 3 · título">Grado en Educación Infantil</b><span data-t="tray.h3p" data-l="Etapa 3 · detalle">UNED (iniciado en la UCA)</span><br><span class="pill" data-t="tray.pill" data-l="Etapa 3 · etiqueta amarilla">Solo me falta el TFG</span></div></div>
+      <div class="hito rv"><div class="ic"><img src="img/3d/teddy.webp" alt=""></div><div><div class="a" data-t="tray.h4a" data-l="Etapa 4 · fecha">2022–25</div><b data-t="tray.h4t" data-l="Etapa 4 · título">Tutora de 2–3 años</b><span data-t="tray.h4p" data-l="Etapa 4 · detalle">Escuela Infantil CreSer, con funciones de gestión. Y talleres en CIDE.</span></div></div>
+      <div class="hito ahora rv"><div class="ic"><img src="img/3d/rainbow.webp" alt=""></div><div><div class="a" data-t="tray.h5a" data-l="Etapa 5 · fecha">Ahora</div><b data-t="tray.h5t" data-l="Etapa 5 · título">Educadora infantil</b><span data-t="tray.h5p" data-l="Etapa 5 · detalle">Escuela Infantil Mama Natura, con funciones de gestión</span></div></div>
     </div>
   </div>
 </section>
 
 <!-- ============ FORMACIÓN ============ -->
-<section class="formacion">
+<section class="formacion" data-s="Formación">
   <div class="wrap">
-    <div class="etiqueta rv">Formación continua</div>
-    <h2 class="rv">Aprendo de <em>los mejores</em>.</h2>
-    <p class="intro rv">No se puede acompañar bien sin seguir formándose. Esto es lo que me llevo de cada mentor al aula.</p>
+    <div class="etiqueta rv" data-t="formacion.etiqueta" data-l="Etiqueta">Formación continua</div>
+    <h2 class="rv" data-t="formacion.titulo" data-l="Título">Aprendo de *los mejores*.</h2>
+    <p class="intro rv" data-t="formacion.intro" data-l="Entradilla">No se puede acompañar bien sin seguir formándose. Esto es lo que me llevo de cada mentor al aula.</p>
     <div class="sellos">
       <div class="sello rv" data-tilt>
         <div class="retrato" style="--g:linear-gradient(140deg,#D27B5C,#A84E30)"><img class="foto" src="img/mentores/alma-serra.webp" alt="Alma Serra" loading="lazy"></div>
         <svg class="disco" viewBox="0 0 100 100"><defs><path id="c1" d="M50 50 m-38 0 a38 38 0 1 1 76 0 a38 38 0 1 1 -76 0"/></defs><circle cx="50" cy="50" r="49" fill="var(--terra)"/><circle cx="50" cy="50" r="27" fill="var(--papel)"/><text fill="#fff"><textPath href="#c1">Trauma · Vínculo · Seguridad ·</textPath></text><text x="50" y="57" text-anchor="middle" style="font-size:20px;letter-spacing:0" fill="var(--terra)">♥</text></svg>
-        <div class="cuerpo"><h3>Escuelas sensibles al trauma</h3><div class="quien">con Alma Serra</div>
-        <div class="llevo"><small>Lo que me llevo al aula</small>Ver la conducta como un mensaje, no como un problema.</div></div>
+        <div class="cuerpo"><h3 data-t="formacion.f1t" data-l="Formación 1 · título">Escuelas sensibles al trauma</h3><div class="quien" data-t="formacion.f1q" data-l="Formación 1 · mentor">con Alma Serra</div>
+        <div class="llevo"><small data-t="formacion.llevo" data-l="Rótulo «lo que me llevo»">Lo que me llevo al aula</small><span data-t="formacion.f1l" data-l="Formación 1 · lo que me llevo">Ver la conducta como un mensaje, no como un problema.</span></div></div>
       </div>
       <div class="sello rv" data-tilt>
         <div class="retrato" style="--g:linear-gradient(140deg,#8B9A64,#5D6A40)"><img class="foto" src="img/mentores/alberto-ortega.webp" alt="Alberto Ortega" loading="lazy"></div>
         <svg class="disco" viewBox="0 0 100 100"><defs><path id="c2" d="M50 50 m-38 0 a38 38 0 1 1 76 0 a38 38 0 1 1 -76 0"/></defs><circle cx="50" cy="50" r="49" fill="var(--oliva)"/><circle cx="50" cy="50" r="27" fill="var(--papel)"/><text fill="#fff"><textPath href="#c2">Emociones · Calma · Palabra ·</textPath></text><text x="50" y="57" text-anchor="middle" style="font-size:20px;letter-spacing:0" fill="var(--oliva)">☀</text></svg>
-        <div class="cuerpo"><h3>Inteligencia emocional (PIE)</h3><div class="quien">con Alberto Ortega</div>
-        <div class="llevo"><small>Lo que me llevo al aula</small>Nombrar y acompañar emociones, empezando por las mías.</div></div>
+        <div class="cuerpo"><h3 data-t="formacion.f2t" data-l="Formación 2 · título">Inteligencia emocional (PIE)</h3><div class="quien" data-t="formacion.f2q" data-l="Formación 2 · mentor">con Alberto Ortega</div>
+        <div class="llevo"><small data-t="formacion.llevo" data-l="Rótulo «lo que me llevo»">Lo que me llevo al aula</small><span data-t="formacion.f2l" data-l="Formación 2 · lo que me llevo">Nombrar y acompañar emociones, empezando por las mías.</span></div></div>
       </div>
       <div class="sello rv" data-tilt>
         <div class="retrato" style="--g:linear-gradient(140deg,#5C8BAD,#2F5873)"><img class="foto" src="img/mentores/sandra-gonzalez.webp" alt="Sandra González Barrera" loading="lazy"></div>
         <svg class="disco" viewBox="0 0 100 100"><defs><path id="c3" d="M50 50 m-38 0 a38 38 0 1 1 76 0 a38 38 0 1 1 -76 0"/></defs><circle cx="50" cy="50" r="49" fill="var(--azul)"/><circle cx="50" cy="50" r="27" fill="var(--papel)"/><text fill="#fff"><textPath href="#c3">Reggio · Ambiente · Escucha ·</textPath></text><text x="50" y="57" text-anchor="middle" style="font-size:20px;letter-spacing:0" fill="var(--azul)">✿</text></svg>
-        <div class="cuerpo"><h3>Reggio Emilia y pedagogías activas</h3><div class="quien">con Sandra González Barrera</div>
-        <div class="llevo"><small>Lo que me llevo al aula</small>El ambiente como tercer educador.</div></div>
+        <div class="cuerpo"><h3 data-t="formacion.f3t" data-l="Formación 3 · título">Reggio Emilia y pedagogías activas</h3><div class="quien" data-t="formacion.f3q" data-l="Formación 3 · mentor">con Sandra González Barrera</div>
+        <div class="llevo"><small data-t="formacion.llevo" data-l="Rótulo «lo que me llevo»">Lo que me llevo al aula</small><span data-t="formacion.f3l" data-l="Formación 3 · lo que me llevo">El ambiente como tercer educador.</span></div></div>
       </div>
     </div>
   </div>
 </section>
 
 <!-- ============ FINAL ============ -->
-<section class="final">
+<section class="final" data-s="Cierre">
   <span class="halo"></span>
   <div class="wrap">
     <div class="retratos rv"><img class="avatar" src="/media/fotos/paloma-recurso.jpg" alt="Paloma Robles"><img class="tel3d" src="img/3d/phone.webp" alt=""><img class="ola" src="img/3d/wave.webp" alt=""></div>
-    <h2 class="rv">¿Hablamos <em>15 minutos</em>?</h2>
-    <p class="rv">Me encantaría conocer <span data-k="corto">vuestra escuela</span> por dentro y contaros en persona cómo puedo sumar.</p>
+    <h2 class="rv" data-t="final.titulo" data-l="Título">¿Hablamos *15 minutos*?</h2>
+    <p class="rv" data-t="final.texto" data-l="Texto">Me encantaría conocer {escuela} por dentro y contaros en persona cómo puedo sumar.</p>
     <div class="btns rv">
-      <a class="btn btn-1 cta" href="tel:+34605140647" data-ev="llamar_final"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/></svg>Llamar · 605 140 647</a>
+      <a class="btn btn-1 cta" href="tel:+34605140647" data-ev="llamar_final"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/></svg><span data-t="final.boton" data-l="Botón de llamar">Llamar · {telefono}</span></a>
       <a class="btn btn-2 cta wa" href="#" data-ev="whatsapp_final">WhatsApp</a>
-      <a class="btn btn-2 cta" href="mailto:palomarobles1997@gmail.com" data-ev="email_final">Escribir un email</a>
+      <a class="btn btn-2 cta" href="mailto:palomarobles1997@gmail.com" data-ev="email_final" data-t="final.email" data-l="Botón de email">Escribir un email</a>
     </div>
-    <div class="tiny"><a href="#" data-ev="cv">Descargar CV en PDF</a> · Dos Hermanas, Sevilla</div>
+    <div class="tiny"><a href="#" data-ev="cv" data-t="final.cv" data-l="Enlace al CV">Descargar CV en PDF</a> · <span data-t="final.lugar" data-l="Ubicación">Dos Hermanas, Sevilla</span></div>
   </div>
 </section>
 
@@ -656,67 +661,111 @@ dialog.marco-rec iframe{width:100%;height:100%;border:0;display:block}
 </div>
 
 <script>
-var ESCUELAS = {
-  canadian: { nombre: "equipo Canadian", corto: "Canadian", saludo: "equipo Canadian" }
+// ================= CONTENIDO POR DEFECTO =================
+// Los textos de la página viven en el HTML (atributos data-t). Lo guardado desde el editor
+// se lee de Supabase (tabla candidatura_textos) y se aplica encima.
+var SB_URL = "https://oggfczwarbznrtzloivk.supabase.co";
+var SB_KEY = "sb_publishable_LSk6Pp0nj-xM-tZ-DJaJOw_GKGknq2p";
+var PAGINA_ID = "paloma";
+
+var DEF = {
+  textos: {},
+  contacto: { telefono: "605 140 647", email: "palomarobles1997@gmail.com", whatsapp: "Hola Paloma, hemos visto tu candidatura y nos gustaría hablar contigo." },
+  escuelas: [ { clave: "canadian", equipo: "equipo Canadian", escuela: "Canadian" } ],
+  fotos: [
+    {img:"azul",clase:"g1",tit:"Explorar el azul",edad:"1–2 años",lin:"Luz, reflejo y transparencia en un solo color.",int:"Texto provisional: que descubrieran cómo cambia un mismo color con la luz, el espejo y la transparencia.",obs:"Texto provisional: una niña pasó veinte minutos mirándose en el espejo a través de un vaso azul."},
+    {img:"olivo",clase:"g2",tit:"A la sombra del olivo",edad:"2–3 años",lin:"Día de Andalucía con los cinco sentidos.",int:"Texto provisional: celebrar el Día de Andalucía desde lo que se toca, se huele y se saborea.",obs:"Texto provisional: el aceite en probetas fue un éxito; lo olían como si fuera perfume."},
+    {img:"pan",clase:"g3",tit:"De la harina al pan",edad:"2–3 años",lin:"Amasar con las manos lo que comemos cada día.",int:"Texto provisional: entender de dónde viene algo cotidiano, con las manos en la masa.",obs:"Texto provisional: alguien preguntó si el pan también nace en los árboles, como los limones."},
+    {img:"paracaidas",clase:"g4",tit:"Fiesta en el paracaídas",edad:"1–3 años",lin:"Movimiento, ritmo y juego compartido.",int:"Texto provisional: moverse juntos y descubrir el ritmo con tambores de lata.",obs:"Texto provisional: el confeti volando fue el momento más esperado del día."},
+    {img:"reyes",clase:"g5",tit:"¿Qué hay dentro?",edad:"1–2 años",lin:"Cajas, agujeros y la espera de los Reyes.",int:"Texto provisional: vivir la ilusión de la espera explorando cajas y escondites.",obs:"Texto provisional: metían la mano por los agujeros con una mezcla de miedo y emoción."},
+    {img:"arena",clase:"g7",tit:"Arena que brilla",edad:"1–3 años",lin:"Trazos, contraste y calma con luz ultravioleta.",int:"Texto provisional: trabajar el trazo y la atención con un contraste que atrapa la mirada.",obs:"Texto provisional: el grupo más inquieto se quedó en silencio al encender la luz."}
+  ],
+  historias: [
+    {ico:"teddy",fondo:"#FBEDE6",tit:"La adaptación imposible",antes:"Año y medio. Lloraba, gritaba y pegaba al separarse de mamá.",despues:"Hoy se queda segura, esté yo o no.",hice:"La cogí en brazos, la mecí y le canté hasta que su cuerpo se calmaba. Fui su base segura y me fui alejando poco a poco mientras jugaba a mi lado.",dato:"4",datoTxt:"semanas hasta que se quedó tranquila conmigo",moraleja:"La seguridad no se exige: se construye."},
+    {ico:"hug",fondo:"#EDE4F4",tit:"Una mamá al límite",antes:"Llegó agotada y su peque no quería soltarla.",despues:"Se fue a trabajar más ligera. Y la peque, tranquila.",hice:"Dejé a la peque en clase y me quedé fuera con su madre. La escuché y, en un abrazo, se rompió. La sostuve hasta que pudo respirar.",dato:"1",datoTxt:"abrazo a tiempo",moraleja:"Cuidar a la familia también es educar."},
+    {ico:"wave",fondo:"#FBF3DC",tit:"Del castigo al saludo",antes:"Pasaba los días castigado por pegar.",despues:"Se convirtió en el más sociable de la clase.",hice:"No le faltaban ganas, le faltaban herramientas. Practicamos juntos cómo saludar y cómo acercarse a los amigos.",dato:"0",datoTxt:"castigos: solo habilidades nuevas",moraleja:"Detrás de cada conducta hay una necesidad."}
+  ]
 };
-var FOTOS = [
-  {img:"azul",clase:"g1",tit:"Explorar el azul",edad:"1–2 años",lin:"Luz, reflejo y transparencia en un solo color.",int:"Texto provisional: que descubrieran cómo cambia un mismo color con la luz, el espejo y la transparencia.",obs:"Texto provisional: una niña pasó veinte minutos mirándose en el espejo a través de un vaso azul."},
-  {img:"olivo",clase:"g2",tit:"A la sombra del olivo",edad:"2–3 años",lin:"Día de Andalucía con los cinco sentidos.",int:"Texto provisional: celebrar el Día de Andalucía desde lo que se toca, se huele y se saborea.",obs:"Texto provisional: el aceite en probetas fue un éxito; lo olían como si fuera perfume."},
-  {img:"pan",clase:"g3",tit:"De la harina al pan",edad:"2–3 años",lin:"Amasar con las manos lo que comemos cada día.",int:"Texto provisional: entender de dónde viene algo cotidiano, con las manos en la masa.",obs:"Texto provisional: alguien preguntó si el pan también nace en los árboles, como los limones."},
-  {img:"paracaidas",clase:"g4",tit:"Fiesta en el paracaídas",edad:"1–3 años",lin:"Movimiento, ritmo y juego compartido.",int:"Texto provisional: moverse juntos y descubrir el ritmo con tambores de lata.",obs:"Texto provisional: el confeti volando fue el momento más esperado del día."},
-  {img:"reyes",clase:"g5",tit:"¿Qué hay dentro?",edad:"1–2 años",lin:"Cajas, agujeros y la espera de los Reyes.",int:"Texto provisional: vivir la ilusión de la espera explorando cajas y escondites.",obs:"Texto provisional: metían la mano por los agujeros con una mezcla de miedo y emoción."},
-  {img:"arena",clase:"g7",tit:"Arena que brilla",edad:"1–3 años",lin:"Trazos, contraste y calma con luz ultravioleta.",int:"Texto provisional: trabajar el trazo y la atención con un contraste que atrapa la mirada.",obs:"Texto provisional: el grupo más inquieto se quedó en silencio al encender la luz."}
-];
-var HIST = [
-  {ico:"teddy",fondo:"#FBEDE6",tit:"La adaptación imposible",
-   antes:"Año y medio. Lloraba, gritaba y pegaba al separarse de mamá.",
-   despues:"Hoy se queda segura, esté yo o no.",
-   hice:"La cogí en brazos, la mecí y le canté hasta que su cuerpo se calmaba. Fui su base segura y me fui alejando poco a poco mientras jugaba a mi lado.",
-   dato:"4", datoTxt:"semanas hasta que se quedó tranquila conmigo",
-   moraleja:"La seguridad no se exige: se construye."},
-  {ico:"hug",fondo:"#EDE4F4",tit:"Una mamá al límite",
-   antes:"Llegó agotada y su peque no quería soltarla.",
-   despues:"Se fue a trabajar más ligera. Y la peque, tranquila.",
-   hice:"Dejé a la peque en clase y me quedé fuera con su madre. La escuché y, en un abrazo, se rompió. La sostuve hasta que pudo respirar.",
-   dato:"1", datoTxt:"abrazo a tiempo",
-   moraleja:"Cuidar a la familia también es educar."},
-  {ico:"wave",fondo:"#FBF3DC",tit:"Del castigo al saludo",
-   antes:"Pasaba los días castigado por pegar.",
-   despues:"Se convirtió en el más sociable de la clase.",
-   hice:"No le faltaban ganas, le faltaban herramientas. Practicamos juntos cómo saludar y cómo acercarse a los amigos.",
-   dato:"0", datoTxt:"castigos: solo habilidades nuevas",
-   moraleja:"Detrás de cada conducta hay una necesidad."}
-];
 
 (function(){
+  var raiz = document.documentElement;
+  var q = new URLSearchParams(location.search);
+  var EDITOR = q.get("editor") === "1";
   var fino = matchMedia("(pointer:fine)").matches;
-  var quieto = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  var quieto = EDITOR || matchMedia("(prefers-reduced-motion:reduce)").matches;
+  if (EDITOR) raiz.classList.add("editando");
 
-  var p = new URLSearchParams(location.search);
-  var e = ESCUELAS[(p.get("e")||"").toLowerCase()];
-  if (e) {
-    document.querySelectorAll("[data-k]").forEach(function(el){ var v = e[el.getAttribute("data-k")]; if (v) el.textContent = v; });
-    document.title = "Paloma Robles · para " + e.corto;
-  }
-  var msg = "Hola Paloma, hemos visto tu candidatura" + (e ? " para " + e.corto : "") + " y nos gustaría hablar contigo.";
-  document.querySelectorAll(".wa").forEach(function(a){ a.href = "https://wa.me/34605140647?text=" + encodeURIComponent(msg); a.target="_blank"; a.rel="noopener"; });
-
-  var t = document.getElementById("titular");
-  t.querySelectorAll(".w").forEach(function(w,i){ w.style.transitionDelay = (120 + i*90) + "ms"; });
-  setTimeout(function(){ t.classList.add("on"); }, 60);
-
-  // Galería
-  var bento = document.getElementById("bento");
-  FOTOS.forEach(function(f,i){
-    var b = document.createElement("button");
-    b.className = "f rv " + f.clase; b.setAttribute("data-tilt","");
-    b.innerHTML = '<img src="img/'+f.img+'.webp" alt="'+f.tit+'" loading="lazy"><span class="edad">'+f.edad+'</span><span class="mas">+</span><span class="t"><b>'+f.tit+'</b><span>'+f.lin+'</span></span>';
-    b.addEventListener("click", function(){ abrir(i); });
-    bento.appendChild(b);
+  // Textos por defecto: lo que trae el HTML
+  var CAMPOS = [];
+  document.querySelectorAll("[data-t]").forEach(function(el){
+    var k = el.getAttribute("data-t");
+    if (!(k in DEF.textos)) {
+      DEF.textos[k] = el.textContent;
+      var sec = el.closest("[data-s]");
+      CAMPOS.push({ clave: k, etiqueta: el.getAttribute("data-l") || k, seccion: sec ? sec.getAttribute("data-s") : "Otros" });
+    }
   });
+
+  var copia = function(o){ return JSON.parse(JSON.stringify(o)); };
+  var E = { textos: {}, contacto: copia(DEF.contacto), escuelas: copia(DEF.escuelas), fotos: copia(DEF.fotos), historias: copia(DEF.historias) };
+  var escuelaClave = (q.get("e") || "").toLowerCase();
+
+  // ---------- formato ----------
+  function esc(t){ return String(t == null ? "" : t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function escuelaActual(){ for (var i=0;i<E.escuelas.length;i++) if ((E.escuelas[i].clave||"").toLowerCase() === escuelaClave) return E.escuelas[i]; return null; }
+  function fichas(t){
+    var e = escuelaActual();
+    return String(t)
+      .replace(/\{escuela\}/g, e && e.escuela ? e.escuela : "vuestra escuela")
+      .replace(/\{equipo\}/g, e && e.equipo ? e.equipo : "equipo")
+      .replace(/\{telefono\}/g, E.contacto.telefono || "");
+  }
+  function md(t){
+    return esc(fichas(t)).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\*(.+?)\*/g,"<em>$1</em>").replace(/\s*\|\s*/g,"<br>");
+  }
+  function texto(k){ return (k in E.textos) ? E.textos[k] : DEF.textos[k]; }
+
+  function pintarTextos(){
+    document.querySelectorAll("[data-t]").forEach(function(el){
+      var k = el.getAttribute("data-t"), v = texto(k), tipo = el.getAttribute("data-tipo");
+      if (tipo === "palabras") {
+        var html = fichas(v).split("|").map(function(linea){
+          var out = [], re = /\*([^*]+)\*|([^*]+)/g, m;
+          while ((m = re.exec(linea))) {
+            var em = m[1] != null, trozo = em ? m[1] : m[2];
+            trozo.trim().split(/\s+/).filter(Boolean).forEach(function(w){ out.push(em ? '<em class="w">'+esc(w)+'</em>' : '<span class="w">'+esc(w)+'</span>'); });
+          }
+          return out.join(" ");
+        }).join("<br>");
+        el.innerHTML = html;
+        el.querySelectorAll(".w").forEach(function(w,i){ w.style.transitionDelay = (EDITOR ? 0 : 120 + i*90) + "ms"; });
+        if (EDITOR || el.classList.contains("on")) el.classList.add("on");
+      } else if (tipo === "cinta") {
+        var items = fichas(v).split("·").map(function(x){ return x.trim(); }).filter(Boolean);
+        var una = items.map(function(x){ return "<span>"+esc(x)+"</span>"; }).join("");
+        el.innerHTML = una + una;
+      } else {
+        el.innerHTML = md(v);
+      }
+    });
+    var e = escuelaActual();
+    document.title = "Paloma Robles" + (e ? " · para " + e.escuela : " · Educadora infantil 0–3");
+  }
+
+  function pintarContacto(){
+    var tel = (E.contacto.telefono || "").replace(/\D/g,"");
+    if (tel.length === 9) tel = "34" + tel;
+    document.querySelectorAll('a[href^="tel:"]').forEach(function(a){ a.href = "tel:+" + tel; });
+    document.querySelectorAll('a[href^="mailto:"]').forEach(function(a){ a.href = "mailto:" + (E.contacto.email || ""); });
+    var e = escuelaActual();
+    var msg = fichas(E.contacto.whatsapp || "");
+    document.querySelectorAll(".wa").forEach(function(a){ a.href = "https://wa.me/" + tel + "?text=" + encodeURIComponent(msg); a.target = "_blank"; a.rel = "noopener"; });
+  }
+
+  // ---------- galería ----------
   var lb = document.getElementById("lb");
   function abrir(i){
-    var f = FOTOS[i], im = document.getElementById("lb-img");
+    var f = E.fotos[i], im = document.getElementById("lb-img");
     im.src = "img/"+f.img+".webp"; im.alt = f.tit;
     document.getElementById("lb-edad").textContent = f.edad;
     document.getElementById("lb-tit").textContent = f.tit;
@@ -726,42 +775,60 @@ var HIST = [
   }
   lb.querySelector(".cerrar").addEventListener("click", function(){ lb.close(); });
   lb.addEventListener("click", function(ev){ if (ev.target === lb) lb.close(); });
+  function pintarGaleria(){
+    var bento = document.getElementById("bento"); bento.innerHTML = "";
+    E.fotos.forEach(function(f,i){
+      var b = document.createElement("button");
+      b.className = "f rv " + (EDITOR ? "on " : "") + f.clase; b.setAttribute("data-tilt","");
+      b.innerHTML = '<img src="img/'+esc(f.img)+'.webp" alt="'+esc(f.tit)+'" loading="lazy"><span class="edad">'+esc(f.edad)+'</span><span class="mas">+</span><span class="t"><b>'+esc(f.tit)+'</b><span>'+esc(f.lin)+'</span></span>';
+      b.addEventListener("click", function(){ if (EDITOR) avisar({tipo:"foco", clave:"fotos."+i}); else abrir(i); });
+      bento.appendChild(b);
+    });
+  }
 
-  // Momentos: tarjetas que giran
-  var esc = document.getElementById("escenas");
+  // ---------- historias ----------
   var icoGiro = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg>';
-  HIST.forEach(function(h,i){
-    var d = document.createElement("div");
-    d.className = "escena-h rv"; d.tabIndex = 0; d.setAttribute("role","button"); d.setAttribute("aria-label", h.tit + ". Toca para ver qué hice");
-    d.innerHTML =
-      '<div class="giro">' +
-        '<div class="cara frente">' +
-          '<span class="num">0'+(i+1)+'</span>' +
-          '<div class="personaje" style="--fondo:'+h.fondo+'"><img class="ico3d" src="img/3d/'+h.ico+'.webp" alt=""></div>' +
-          '<h3>'+h.tit+'</h3>' +
-          '<div class="clima"><div class="a"><img src="img/3d/storm.webp" alt="Antes">'+h.antes+'</div><span class="fl">→</span><div class="d"><img src="img/3d/sun.webp" alt="Después">'+h.despues+'</div></div>' +
-          '<span class="girar">'+icoGiro+'Ver qué hice</span>' +
-        '</div>' +
-        '<div class="cara dorso">' +
-          '<span class="num">0'+(i+1)+' · '+h.tit+'</span>' +
-          '<div class="k">Lo que hice</div><p>'+h.hice+'</p>' +
-          '<div class="dato"><b>'+h.dato+'</b><span>'+h.datoTxt+'</span></div>' +
-          '<div class="moraleja">'+h.moraleja+'</div>' +
-          '<span class="girar">'+icoGiro+'Volver</span>' +
-        '</div>' +
-      '</div>';
-    function voltear(){ d.classList.toggle("vuelta"); }
-    d.addEventListener("click", voltear);
-    d.addEventListener("keydown", function(ev){ if (ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); voltear(); } });
-    esc.appendChild(d);
-  });
-  var puntos = document.querySelectorAll("#puntos i");
-  esc.addEventListener("scroll", function(){
-    var i = Math.round(esc.scrollLeft / (esc.firstChild.offsetWidth + 14));
+  function pintarHistorias(){
+    var cont = document.getElementById("escenas");
+    var vueltas = [].map.call(cont.children, function(c){ return c.classList.contains("vuelta"); });
+    cont.innerHTML = "";
+    E.historias.forEach(function(h,i){
+      var d = document.createElement("div");
+      d.className = "escena-h rv" + (EDITOR ? " on" : "") + (vueltas[i] ? " vuelta" : "");
+      d.tabIndex = 0; d.setAttribute("role","button"); d.setAttribute("aria-label", h.tit + ". Toca para ver qué hice");
+      d.innerHTML =
+        '<div class="giro">' +
+          '<div class="cara frente">' +
+            '<span class="num">0'+(i+1)+'</span>' +
+            '<div class="personaje" style="--fondo:'+esc(h.fondo)+'"><img class="ico3d" src="img/3d/'+esc(h.ico)+'.webp" alt=""></div>' +
+            '<h3>'+esc(h.tit)+'</h3>' +
+            '<div class="clima"><div class="a"><img src="img/3d/storm.webp" alt="Antes">'+esc(h.antes)+'</div><span class="fl">→</span><div class="d"><img src="img/3d/sun.webp" alt="Después">'+esc(h.despues)+'</div></div>' +
+            '<span class="girar">'+icoGiro+'Ver qué hice</span>' +
+          '</div>' +
+          '<div class="cara dorso">' +
+            '<span class="num">0'+(i+1)+' · '+esc(h.tit)+'</span>' +
+            '<div class="k">Lo que hice</div><p>'+esc(h.hice)+'</p>' +
+            (h.dato ? '<div class="dato"><b>'+esc(h.dato)+'</b><span>'+esc(h.datoTxt)+'</span></div>' : '') +
+            '<div class="moraleja">'+esc(h.moraleja)+'</div>' +
+            '<span class="girar">'+icoGiro+'Volver</span>' +
+          '</div>' +
+        '</div>';
+      function voltear(){ d.classList.toggle("vuelta"); if (EDITOR) avisar({tipo:"foco", clave:"historias."+i}); }
+      d.addEventListener("click", voltear);
+      d.addEventListener("keydown", function(ev){ if (ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); voltear(); } });
+      cont.appendChild(d);
+    });
+  }
+  var cont = document.getElementById("escenas"), puntos = document.querySelectorAll("#puntos i");
+  cont.addEventListener("scroll", function(){
+    if (!cont.firstChild) return;
+    var i = Math.round(cont.scrollLeft / (cont.firstChild.offsetWidth + 14));
     puntos.forEach(function(pt,j){ pt.classList.toggle("on", j===i); });
   }, {passive:true});
 
-  // Vídeo de la sesión
+  function pintarTodo(){ pintarTextos(); pintarContacto(); pintarGaleria(); pintarHistorias(); activarTilt(); observar(); }
+
+  // ---------- comportamiento ----------
   var v = document.querySelector(".ventana video");
   new IntersectionObserver(function(es){
     es.forEach(function(x){
@@ -770,26 +837,23 @@ var HIST = [
     });
   },{threshold:.35}).observe(v);
 
-  // Escala
   var escala = document.getElementById("escala");
-  new IntersectionObserver(function(es,o){ es.forEach(function(x){ if(x.isIntersecting){ escala.classList.add("on"); o.disconnect(); } }); },{threshold:.6}).observe(escala);
+  if (EDITOR) escala.classList.add("on");
+  else new IntersectionObserver(function(es,o){ es.forEach(function(x){ if(x.isIntersecting){ escala.classList.add("on"); o.disconnect(); } }); },{threshold:.6}).observe(escala);
 
-  // Recursos
   var rd = document.getElementById("rec-dlg"), rf = rd.querySelector("iframe");
   document.querySelectorAll("[data-rec]").forEach(function(btn){
-    btn.addEventListener("click", function(){ rf.src = btn.getAttribute("data-rec"); rd.showModal(); });
+    btn.addEventListener("click", function(){ if (EDITOR) return; rf.src = btn.getAttribute("data-rec"); rd.showModal(); });
   });
   rd.querySelector(".cerrar").addEventListener("click", function(){ rd.close(); });
   rd.addEventListener("close", function(){ rf.src = "about:blank"; });
   rd.addEventListener("click", function(ev){ if (ev.target === rd) rd.close(); });
 
-  // Vídeo de presentación (pendiente)
   var vc = document.querySelector(".tarjeta-video");
-  function vid(){ vc.querySelector("small").textContent = "Aquí irá tu vídeo de 60 segundos"; }
+  function vid(){ if (EDITOR) return; vc.querySelector("small").textContent = "Aquí irá tu vídeo de 60 segundos"; }
   vc.addEventListener("click", vid);
   vc.addEventListener("keydown", function(ev){ if (ev.key==="Enter") vid(); });
 
-  // Escena 3D del hero
   var escena = document.getElementById("escena"), capa = document.getElementById("capa"), brillo = vc.querySelector(".brillo");
   if (fino && !quieto){
     escena.addEventListener("pointermove", function(ev){
@@ -798,9 +862,11 @@ var HIST = [
       brillo.style.setProperty("--mx", (x+.5)*100 + "%"); brillo.style.setProperty("--my", (y+.5)*100 + "%");
     });
     escena.addEventListener("pointerleave", function(){ capa.style.transform = ""; });
-
-    // Inclinación 3D de tarjetas
-    document.querySelectorAll("[data-tilt]").forEach(function(el){
+  }
+  function activarTilt(){
+    if (!fino || quieto) return;
+    document.querySelectorAll("[data-tilt]:not([data-tilt-on])").forEach(function(el){
+      el.setAttribute("data-tilt-on","");
       el.addEventListener("pointermove", function(ev){
         var r = el.getBoundingClientRect(), x = (ev.clientX - r.left)/r.width, y = (ev.clientY - r.top)/r.height;
         el.style.transform = "perspective(900px) rotateY(" + ((x-.5)*10) + "deg) rotateX(" + (-(y-.5)*10) + "deg) translateY(-4px)";
@@ -810,13 +876,18 @@ var HIST = [
     });
   }
 
-  // Aparición
   var io = new IntersectionObserver(function(es){
     es.forEach(function(x){ if (x.isIntersecting){ x.target.classList.add("on"); io.unobserve(x.target); } });
   },{threshold:.12,rootMargin:"0px 0px -40px 0px"});
-  document.querySelectorAll(".rv").forEach(function(el,i){ el.style.transitionDelay = (i%4*80)+"ms, "+(i%4*80)+"ms, 0ms"; io.observe(el); });
+  function observar(){
+    document.querySelectorAll(".rv:not(.on):not([data-obs])").forEach(function(el,i){
+      el.setAttribute("data-obs","");
+      if (EDITOR) { el.classList.add("on"); return; }
+      el.style.transitionDelay = (i%4*80)+"ms, "+(i%4*80)+"ms, 0ms";
+      io.observe(el);
+    });
+  }
 
-  // Progreso, nav, barra móvil
   var prog = document.getElementById("progreso"), nav = document.getElementById("nav"), fija = document.getElementById("fija"),
       hero = document.querySelector(".hero"), fin = document.querySelector(".final");
   function onScroll(){
@@ -826,8 +897,62 @@ var HIST = [
     nav.classList.toggle("on", pasado && !enFinal);
     fija.classList.toggle("on", pasado && !enFinal);
   }
-  addEventListener("scroll", onScroll, {passive:true}); onScroll();
+  addEventListener("scroll", onScroll, {passive:true});
+
+  // ---------- puente con el editor ----------
+  function avisar(m){ if (EDITOR && parent !== window) parent.postMessage(m, location.origin); }
+  if (EDITOR) {
+    document.addEventListener("click", function(ev){
+      var el = ev.target.closest("[data-t]");
+      if (el) { ev.preventDefault(); ev.stopPropagation(); avisar({tipo:"foco", clave: el.getAttribute("data-t")}); return; }
+      var a = ev.target.closest("a"); if (a) ev.preventDefault();
+    }, true);
+  }
+  window.PAGINA = {
+    campos: function(){ return copia(CAMPOS); },
+    defecto: function(){ return copia(DEF); },
+    estado: function(){ return copia(E); },
+    aplicar: function(nuevo, clave){
+      if (clave != null) escuelaClave = String(clave).toLowerCase();
+      E = { textos: copia(nuevo.textos || {}), contacto: copia(nuevo.contacto || DEF.contacto), escuelas: copia(nuevo.escuelas || DEF.escuelas), fotos: copia(nuevo.fotos || DEF.fotos), historias: copia(nuevo.historias || DEF.historias) };
+      pintarTodo();
+    },
+    resaltar: function(k){
+      document.querySelectorAll(".resalta").forEach(function(x){ x.classList.remove("resalta"); });
+      var el = document.querySelector('[data-t="'+k+'"]');
+      if (el) { el.classList.add("resalta"); el.scrollIntoView({behavior:"smooth", block:"center"}); }
+      var m = /^(fotos|historias)\.(\d+)/.exec(k);
+      if (m) { var c = document.getElementById(m[1]==="fotos" ? "bento" : "escenas").children[+m[2]]; if (c) c.scrollIntoView({behavior:"smooth", block:"center"}); }
+    }
+  };
+
+  // ---------- arranque: lee lo guardado y pinta ----------
+  var listo = false;
+  function arrancar(guardado){
+    if (listo) return; listo = true;
+    if (guardado) {
+      E.textos = guardado.textos || {};
+      if (guardado.contacto) E.contacto = Object.assign(copia(DEF.contacto), guardado.contacto);
+      if (guardado.escuelas) E.escuelas = guardado.escuelas;
+      if (guardado.fotos) E.fotos = guardado.fotos;
+      if (guardado.historias) E.historias = guardado.historias;
+    }
+    pintarTodo();
+    raiz.classList.remove("cargando");
+    var t = document.getElementById("titular");
+    setTimeout(function(){ t.classList.add("on"); }, 60);
+    onScroll();
+    avisar({tipo:"listo"});
+  }
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  setTimeout(function(){ if (ctrl) ctrl.abort(); arrancar(null); }, 2500);
+  fetch(SB_URL + "/rest/v1/candidatura_textos?pagina=eq." + PAGINA_ID + "&select=contenido", {
+    headers: { apikey: SB_KEY }, signal: ctrl ? ctrl.signal : undefined, cache: "no-store"
+  }).then(function(r){ return r.ok ? r.json() : []; })
+    .then(function(filas){ arrancar(filas && filas[0] ? filas[0].contenido : null); })
+    .catch(function(){ arrancar(null); });
 })();
+
 </script>
 </body>
 </html>
