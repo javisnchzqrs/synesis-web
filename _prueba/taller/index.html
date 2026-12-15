@@ -1,0 +1,697 @@
+<!doctype html>
+<!--
+  Landing de compra del taller V2 (beneficio antes que producto) · 37 €; internamente, minicurso · para quien no puede invertir ahora en el acompañamiento.
+  Enlace: /taller/?id=<id de su auditoría>  → personaliza con el nombre del peque y su escena (lee /auditoria/datos/<id>.json).
+          /taller/?m=rabietas | ?m=pega      → sin personalizar.  ?demo=1 → datos de ejemplo.
+          #e=<email>  → se rellena en Stripe y en Reservar llamada (va en el fragmento: no llega a GA4 ni al servidor).
+          &o=<origen> → p. ej. wa2 (WhatsApp del taller a leads sin auditoría, OPT-20). Va en el evento synesis_minicurso_vista.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Empieza esta noche · Método Synesis</title>
+<meta name="theme-color" content="#3A3A3A">
+<link rel="icon" href="/media/fotos/isotipo-192.png">
+<link rel="apple-touch-icon" href="/media/fotos/isotipo-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&display=swap">
+<style>
+:root{--salvia:#8FAF9A;--salvia-d:#6d9278;--beige:#F3EDE4;--antracita:#3A3A3A;--terra:#D08770;--claro:#E4EFE8;
+  --suave:rgba(58,58,58,.66);--linea:rgba(58,58,58,.12)}
+@property --giro{syntax:'<angle>';inherits:false;initial-value:0deg}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;background:var(--antracita);scroll-behavior:smooth}
+body{font-family:'DM Sans',system-ui,sans-serif;color:var(--antracita);line-height:1.5;background:var(--antracita)}
+.dentro{max-width:600px;margin:0 auto}
+.pend{background:rgba(208,135,112,.16);color:inherit;border-radius:4px;padding:0 3px;outline:1px dashed rgba(208,135,112,.6)}
+
+/* ── Botón de compra ── */
+.cta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border:0;border-radius:16px;
+  background:var(--terra);color:#fff;font:700 18px/1.2 'DM Sans',sans-serif;letter-spacing:-.01em;text-decoration:none;cursor:pointer;
+  box-shadow:0 10px 28px -10px rgba(208,135,112,.75);transition:transform .15s,background .2s}
+.cta:active{transform:scale(.98)}
+.cta:hover{background:#c4785f}
+.cta span{font-weight:400;opacity:.9}
+.garantias{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin-top:12px;font-size:13px}
+.garantias span{display:inline-flex;align-items:center;gap:6px}
+.garantias svg{width:15px;height:15px;stroke:currentColor}
+
+/* ── 1. Portada (principio + egocentrismo) ── */
+.portada{position:relative;overflow:hidden;color:var(--beige);padding:20px 20px 60px;isolation:isolate}
+.portada::before{content:"";position:absolute;inset:-25% -30% auto;height:560px;z-index:-1;filter:blur(64px);opacity:.5;
+  background:radial-gradient(40% 50% at 20% 35%,var(--salvia) 0,transparent 70%),radial-gradient(35% 45% at 85% 25%,var(--terra) 0,transparent 70%)}
+.logo{display:block;height:22px;width:auto;filter:brightness(0) invert(.94)}
+.para{display:inline-flex;align-items:center;gap:8px;margin:28px 0 14px;padding:6px 12px 6px 6px;border-radius:99px;background:rgba(243,237,228,.1);font-size:13.5px;color:rgba(243,237,228,.85)}
+.para img{width:26px;height:26px;border-radius:50%;object-fit:cover;object-position:top}
+h1{font-size:clamp(30px,8.4vw,46px);font-weight:700;line-height:1.06;letter-spacing:-.035em}
+h1 em{display:block;font-style:italic;font-weight:400;color:var(--terra);margin-top:8px;letter-spacing:-.02em}
+.sub{margin:16px 0 24px;font-size:17px;line-height:1.45;color:rgba(243,237,228,.82);max-width:36ch}
+.portada .garantias{color:rgba(243,237,228,.72)}
+.selector{display:grid;gap:10px;margin-bottom:6px}
+.selector button{display:flex;align-items:center;gap:12px;width:100%;padding:16px;border-radius:16px;border:1px solid rgba(243,237,228,.2);background:rgba(243,237,228,.06);color:var(--beige);font:500 17px 'DM Sans',sans-serif;text-align:left;cursor:pointer}
+.selector button small{display:block;font-size:13.5px;font-weight:400;color:rgba(243,237,228,.65)}
+.selector svg{flex:none;width:20px;height:20px;stroke:var(--salvia);margin-left:auto}
+
+/* ── Hoja clara ── */
+.hoja{position:relative;background:var(--beige);border-radius:28px 28px 0 0;margin-top:-28px;padding:34px 20px calc(110px + env(safe-area-inset-bottom))}
+.hoja>section+section{margin-top:44px}
+h2{font-size:clamp(23px,6.4vw,30px);font-weight:700;line-height:1.12;letter-spacing:-.03em;margin-bottom:16px}
+h2 em{font-style:italic;font-weight:400;color:var(--terra)}
+.intro{font-size:16.5px;color:var(--suave);margin:-6px 0 18px}
+
+/* ── 2. Contraste: ahora / después ── */
+.contraste{display:grid;gap:10px}
+.lado{border-radius:20px;padding:18px 18px 16px}
+.lado h3{font-size:13px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.lado p{font-size:17px;line-height:1.42}
+.ahora{background:#fff;border:1px solid var(--linea)}
+.ahora h3{color:var(--terra)}
+.despues{background:var(--antracita);color:var(--beige)}
+.despues h3{color:var(--salvia)}
+.flecha{display:grid;place-items:center;height:18px;margin:-4px 0}
+.flecha svg{width:22px;height:22px;stroke:var(--salvia-d)}
+.cita{font-style:italic}
+
+/* ── 3. Qué hay dentro (tangible) ── */
+.videos{list-style:none;background:#fff;border:1px solid var(--linea);border-radius:20px;overflow:hidden}
+.videos li{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:13px 16px;border-top:1px solid var(--linea)}
+.videos li:first-child{border-top:0}
+.videos .n{width:40px;height:40px;border-radius:12px;background:var(--claro);color:var(--salvia-d);display:grid;place-items:center;font-weight:700}
+.videos b{display:block;font-size:15.5px;font-weight:500;line-height:1.3}
+.videos small{font-size:13px;color:var(--suave)}
+.videos .min{font-size:13px;color:var(--suave);white-space:nowrap}
+/* ── Bloques de «Qué tienes al entrar» ── */
+.bloque{margin-top:26px}
+.cab{display:grid;grid-template-columns:30px 1fr;gap:12px;margin-bottom:12px}
+.cab .num{width:30px;height:30px;border-radius:50%;background:var(--antracita);color:var(--beige);display:grid;place-items:center;font-weight:700;font-size:14px;margin-top:2px}
+.cab h3{font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.25}
+.cab p{font-size:15.5px;color:var(--suave);margin-top:2px}
+.preview{position:relative;border-radius:18px;overflow:hidden;background:#2b2b2b;aspect-ratio:16/9;margin-bottom:10px;box-shadow:0 18px 40px -20px rgba(58,58,58,.5)}
+.preview video{display:block;width:100%;height:100%;object-fit:cover}
+.preview figcaption{position:absolute;left:10px;bottom:10px;font-size:12px;color:#fff;background:rgba(58,58,58,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:4px 10px;border-radius:99px}
+
+/* Vitrina del kit: un móvil de verdad con 3 pantallas; se ve qué hace, no las respuestas */
+.vitrina{background:linear-gradient(180deg,var(--claro) 0,rgba(228,239,232,0) 85%);border-radius:26px;padding:14px 12px 4px;margin:0 -6px}
+.pestanas{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:rgba(255,255,255,.7);border:1px solid var(--linea);border-radius:14px;padding:4px}
+.pestanas button{border:0;background:none;border-radius:10px;padding:9px 4px;font:500 12.5px/1.2 'DM Sans',sans-serif;color:var(--suave);cursor:pointer;transition:background .25s,color .25s}
+.pestanas button[aria-selected="true"]{background:var(--antracita);color:var(--beige)}
+.escenario{display:grid;place-items:center;padding:22px 0 8px;position:relative}
+.escenario::before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;top:60px;background:radial-gradient(rgba(208,135,112,.28),transparent 70%);filter:blur(10px)}
+.disp{position:relative;width:272px;border-radius:44px;padding:9px;background:linear-gradient(145deg,#4a4a4a,#2c2c2c);box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 40px 70px -30px rgba(58,58,58,.7),0 14px 30px -12px rgba(58,58,58,.35);user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.disp-in{position:relative;border-radius:36px;overflow:hidden;background:linear-gradient(180deg,#fbf8f3 0,var(--beige) 100%);height:540px;color:var(--antracita)}
+.sb{display:flex;align-items:center;justify-content:space-between;padding:12px 22px 0;font-size:12px;font-weight:700;height:34px}
+.isla{width:84px;height:24px;border-radius:14px;background:#1d1d1d;display:block}
+.sb-ic{display:flex;gap:5px;align-items:center}.sb-ic svg{height:10px;fill:currentColor}
+.app-cab{display:flex;align-items:center;gap:8px;padding:10px 16px 8px;border-bottom:1px solid var(--linea)}
+.app-cab img{border-radius:6px}.app-cab b{font-size:13px;flex:1;letter-spacing:-.01em}
+.app-av img{border-radius:50%;object-fit:cover;object-position:top;box-shadow:0 0 0 2px var(--salvia)}
+.pantallas{position:relative;height:452px}
+.pant{position:absolute;inset:0;padding:14px 14px 0;opacity:0;transform:translateX(16px);transition:opacity .35s,transform .35s;pointer-events:none}
+.pant.on{opacity:1;transform:none}
+.home{position:absolute;left:50%;bottom:8px;width:96px;height:4px;margin-left:-48px;border-radius:4px;background:rgba(58,58,58,.35)}
+.pant h5{font-size:17px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.pant .sub5{font-size:11.5px;color:var(--suave);margin:3px 0 12px}
+.ico{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;flex:none}
+.ico svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.t1{background:var(--claro);color:var(--salvia-d)}.t2{background:#f6e3dc;color:#b86a52}.t3{background:#efe6d6;color:#8a6d3b}.t4{background:#e3e9ef;color:#56708a}
+.preg{display:grid;gap:7px}
+.preg>div{display:grid;grid-template-columns:22px 1fr;gap:9px;align-items:center;background:#fff;border-radius:12px;padding:9px 10px;font-size:12.5px;font-weight:500;box-shadow:0 1px 0 var(--linea)}
+.preg em{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--claro);color:var(--salvia-d);font-size:11px;font-weight:700;display:grid;place-items:center}
+.tipos{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0}
+.tipos>span{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.65);border:1px dashed rgba(58,58,58,.18);border-radius:11px;padding:7px 8px;font-size:11.5px;font-weight:500}
+.tipos .ico{width:22px;height:22px;border-radius:7px}.tipos .ico svg{width:12px;height:12px}
+.btn5{display:flex;align-items:center;justify-content:center;gap:7px;border-radius:13px;padding:12px;font-size:13px;font-weight:700;color:#fff;background:var(--antracita);box-shadow:0 10px 20px -12px rgba(58,58,58,.8)}
+.btn5 svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn5.urg{background:var(--terra);margin-top:8px;box-shadow:0 10px 20px -12px rgba(208,135,112,.9)}
+.rejilla{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.rejilla>span{display:grid;justify-items:center;gap:5px;background:#fff;border-radius:13px;padding:10px 4px;font-size:11px;font-weight:500;box-shadow:0 1px 0 var(--linea)}
+.rejilla>.sel{outline:2px solid var(--salvia-d)}
+.hoja5{margin-top:10px;background:#fff;border-radius:16px;padding:11px;box-shadow:0 -10px 24px -18px rgba(58,58,58,.5)}
+.hoja5 .tabs5{display:flex;gap:4px;margin-bottom:10px}.hoja5 .tabs5 span{flex:1;text-align:center;font-size:10.5px;font-weight:500;padding:6px 2px;border-radius:8px;background:var(--beige)}.hoja5 .tabs5 .on{background:var(--salvia-d);color:#fff}
+.velo{position:relative}
+.velo i{display:block;height:9px;border-radius:5px;background:linear-gradient(90deg,#d9d2c6,#e8e1d6);margin:7px 0;filter:blur(2.2px)}
+.velo .burbuja5{height:34px;border-radius:12px 12px 12px 4px;background:var(--claro);filter:blur(3px)}
+.candado{position:absolute;inset:0;display:grid;place-items:center}
+.candado span{display:inline-flex;align-items:center;gap:6px;background:rgba(58,58,58,.88);color:#fff;border-radius:99px;padding:6px 11px;font-size:11px;font-weight:700;backdrop-filter:blur(4px)}
+.candado svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.esc5{border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 1px 0 var(--linea)}
+.esc5 .cine{height:92px;display:flex;align-items:flex-end;padding:10px;background:linear-gradient(135deg,var(--salvia) 0,#a9c2b1 45%,var(--terra) 130%);color:#fff;font-size:10.5px;font-weight:700;position:relative}
+.esc5 .cine svg{position:absolute;right:10px;top:10px;width:30px;height:30px;stroke:rgba(255,255,255,.85);fill:none;stroke-width:1.6}
+.esc5 p{padding:10px 11px 2px;font-size:12.5px;font-weight:500;line-height:1.35}
+.esc5 small{display:block;padding:0 11px 10px;font-size:11px;color:var(--suave)}
+.ops5{display:grid;gap:6px;margin:10px 0}
+.ops5>span{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--linea);border-radius:11px;padding:8px 10px;font-size:11.5px}
+.ops5>span::before{content:"";width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(58,58,58,.3);flex:none}
+.juegos{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.juegos>span{display:grid;gap:4px;background:#fff;border-radius:13px;padding:8px 9px;font-size:11.5px;font-weight:700;line-height:1.2;box-shadow:0 1px 0 var(--linea)}
+.para5{font-size:10.5px;font-weight:700;line-height:1.25}
+.juegos>.mas{background:var(--antracita);color:var(--beige);place-content:center;text-align:center;font-size:12px}
+.chips5{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.chips5>span{display:flex;align-items:center;gap:6px;background:#fff;border-radius:99px;padding:5px 8px 5px 5px;font-size:11px;line-height:1.15;font-weight:500;box-shadow:0 1px 0 var(--linea)}
+.chips5 .ico{width:22px;height:22px;border-radius:50%}.chips5 .ico svg{width:12px;height:12px}
+.urg5{display:inline-flex;align-items:center;gap:5px;float:right;margin-top:-2px;background:var(--terra);color:#fff;border-radius:99px;padding:5px 9px;font-size:10.5px;font-weight:700;box-shadow:0 6px 14px -8px rgba(208,135,112,.9)}
+.urg5 svg{width:11px;height:11px;fill:currentColor;stroke:none}
+.preg{gap:6px}.preg>div{padding:8px 10px}
+.dec5{font-size:10.5px;font-weight:700;color:var(--salvia-d);margin:10px 0 0}
+.ops5.velado>span i{display:block;height:8px;width:80%;border-radius:4px;background:linear-gradient(90deg,#d9d2c6,#e8e1d6);filter:blur(2px)}
+.ops5.velado>span:nth-child(2) i{width:62%}.ops5.velado>span:nth-child(3) i{width:72%}
+.preg>div{font-size:11.5px;padding:7px 9px;line-height:1.25}
+.tipos{grid-template-columns:repeat(4,1fr)!important;gap:4px!important;margin:9px 0!important}
+.tipos>span{flex-direction:column;gap:3px!important;padding:5px 2px!important;font-size:10px!important;text-align:center;justify-content:center}
+.tipos .ico{width:20px!important;height:20px!important}
+.esc5 .cine{height:64px!important}
+.esc5 p{font-size:12px!important}
+.kit-txt{text-align:center;padding:6px 8px 16px}
+.kit-txt h4{font-size:17px;font-weight:700;letter-spacing:-.015em}
+.kit-txt p{font-size:15px;color:var(--suave);line-height:1.45;margin-top:4px}
+@media (prefers-reduced-motion:reduce){.pant{transition:none}}
+
+.evo{display:grid;gap:14px}
+.evo-paso{position:relative;padding-left:22px}
+.evo-paso::before{content:"";position:absolute;left:5px;top:20px;bottom:-14px;width:2px;background:var(--linea)}
+.evo-paso:last-child::before{display:none}
+.evo-paso::after{content:"";position:absolute;left:0;top:5px;width:12px;height:12px;border-radius:50%;background:var(--salvia)}
+.evo-dia{display:block;font-size:13px;font-weight:700;color:var(--salvia-d);margin-bottom:6px}
+.aviso{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:center;background:rgba(255,255,255,.75);border:1px solid var(--linea);border-radius:16px;padding:11px 12px;box-shadow:0 8px 20px -14px rgba(58,58,58,.4)}
+.aviso img{border-radius:7px}
+.aviso b{display:block;font-size:13px}.aviso span{font-size:14px;color:var(--suave)}
+.escala{background:#fff;border:1px solid var(--linea);border-radius:16px;padding:13px}
+.escala p{font-size:15px;font-weight:500;margin-bottom:10px}
+.nums{display:grid;grid-template-columns:repeat(11,1fr);gap:3px}
+.nums i{font-style:normal;text-align:center;font-size:12px;padding:7px 0;border-radius:7px;background:var(--beige)}
+.nums .si{background:var(--salvia-d);color:#fff;font-weight:700;transform:scale(1.12)}
+.escala small{display:flex;justify-content:space-between;font-size:11.5px;color:var(--suave);margin-top:5px}
+.curva{background:#fff;border:1px solid var(--linea);border-radius:16px;padding:13px}
+.curva b{font-size:14px}
+.curva svg{display:block;width:100%;height:auto;margin:8px 0 4px}
+.curva small{font-size:12.5px;color:var(--suave)}
+.curva .linea{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s cubic-bezier(.4,.1,.2,1)}
+.curva .pt{opacity:0;transition:opacity .4s}
+.evo.ver .curva .linea{stroke-dashoffset:0}
+.evo.ver .curva .pt{opacity:1}
+.evo.ver .curva .pt:nth-of-type(2){transition-delay:.45s}.evo.ver .curva .pt:nth-of-type(3){transition-delay:.9s}.evo.ver .curva .pt:nth-of-type(4){transition-delay:1.35s}
+@media (prefers-reduced-motion:reduce){.curva .linea{stroke-dashoffset:0}.curva .pt{opacity:1}}
+.nota-ej{text-align:center;font-size:12.5px;color:var(--suave);margin-top:10px}
+
+/* ── 5. Paloma (emocional) ── */
+.paloma{background:#fff;border:1px solid var(--linea);border-radius:22px 22px 22px 8px;padding:20px}
+.paloma p{font-size:17px;line-height:1.48}
+.paloma p+p{margin-top:10px}
+.firma{display:flex;gap:12px;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--linea)}
+.firma img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:top}
+.firma b{display:block;font-size:16px}
+.firma span{font-size:14px;color:var(--suave)}
+.caso{margin-top:12px;border-left:3px solid var(--salvia);padding:4px 0 4px 16px}
+.caso blockquote{font-size:16.5px;line-height:1.5;font-style:italic}
+.caso figcaption{margin-top:8px;font-size:13.5px;color:var(--suave)}
+
+/* ── 6. Precio (contraste) ── */
+.precio{background:var(--antracita);color:var(--beige);border-radius:24px;padding:24px 20px 20px;position:relative;overflow:hidden}
+.precio::after{content:"";position:absolute;right:-70px;top:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(var(--terra),transparent 70%);opacity:.3}
+.precio .cifra{position:relative;font-size:56px;font-weight:700;letter-spacing:-.04em;line-height:1}
+.precio .cifra s{font-size:26px;font-weight:400;letter-spacing:-.01em;color:rgba(243,237,228,.55);margin-right:12px;text-decoration-thickness:2px;text-decoration-color:var(--terra)}
+.lanz{position:relative;display:inline-block;margin-bottom:10px;background:var(--terra);color:#fff;border-radius:99px;padding:4px 11px;font-size:12.5px;font-weight:700}
+.fija .que s{color:var(--suave)}
+.precio .cifra small{font-size:17px;font-weight:400;letter-spacing:0;color:rgba(243,237,228,.7);margin-left:6px}
+.comparar{position:relative;list-style:none;margin:16px 0 18px;display:grid;gap:8px;font-size:15.5px}
+.comparar li{display:grid;grid-template-columns:20px 1fr;gap:10px;align-items:start;color:rgba(243,237,228,.85)}
+.comparar svg{width:18px;height:18px;stroke:var(--salvia);margin-top:3px}
+.descuento{position:relative;background:rgba(143,175,154,.18);border-radius:14px;padding:12px 14px;font-size:14.5px;margin-bottom:18px}
+.descuento b{color:var(--beige)}
+.precio .garantias{color:rgba(243,237,228,.7)}
+
+/* ── 7. Dudas ── */
+details{background:#fff;border:1px solid var(--linea);border-radius:16px;padding:0 16px}
+details+details{margin-top:8px}
+summary{list-style:none;cursor:pointer;padding:15px 0;font-weight:500;font-size:16px;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--salvia-d);font-size:22px;line-height:1;transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{padding:0 0 15px;font-size:15.5px;color:var(--suave)}
+
+/* ── 8. Final (final) ── */
+.final{text-align:center;padding-top:6px}
+.final .noche{width:56px;height:56px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:var(--antracita)}
+.final .noche svg{width:26px;height:26px;stroke:var(--beige)}
+.final p{font-size:17px;color:var(--suave);margin:-6px auto 20px;max-width:32ch}
+.final .garantias{color:var(--suave)}
+.alt{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:start;border:1px dashed rgba(109,146,120,.55);border-radius:20px;padding:18px}
+.alt img{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:top}
+.alt h3{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.alt p{font-size:15.5px;color:var(--suave);margin:4px 0 12px}
+.cta-sec{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--salvia-d);color:var(--salvia-d);font-weight:700;font-size:15px;text-decoration:none}
+.cta-sec:hover{background:var(--claro)}
+.legal{margin-top:34px;text-align:center;font-size:12.5px;color:var(--suave)}
+.legal a{color:inherit;text-decoration:none;margin:0 8px}
+
+/* ── Barra fija de compra ── */
+.fija{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  background:rgba(243,237,228,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--linea);
+  transform:translateY(110%);transition:transform .35s cubic-bezier(.3,.8,.3,1)}
+.fija.ver{transform:none}
+.fija .dentro{display:flex;align-items:center;gap:12px}
+.fija .que{flex:1;min-width:0;font-size:13px;line-height:1.25;color:var(--suave)}
+.fija .que b{display:block;font-size:15px;color:var(--antracita);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fija .cta{width:auto;min-height:48px;padding:0 20px;font-size:16px;border-radius:14px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--salvia-d);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media (min-width:720px){.portada{padding-top:36px}.hoja{max-width:640px;margin-left:auto;margin-right:auto}}
+
+/* ══ V2 · beneficio antes que producto ══ */
+.micro{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;color:rgba(243,237,228,.72)}
+.micro span{display:inline-flex;align-items:center;gap:6px}
+.micro svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.portada .cta{margin-top:4px}
+
+/* 2 · Espejo */
+.escenas{list-style:none;position:relative;display:grid;gap:10px}
+.escenas::before{content:"";position:absolute;left:15px;top:22px;bottom:22px;width:2px;background:linear-gradient(var(--terra),rgba(208,135,112,.15))}
+.escena{position:relative;display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:start}
+.escena .pto{position:relative;z-index:1;width:32px;height:32px;border-radius:50%;background:var(--beige);border:2px solid var(--terra);display:grid;place-items:center}
+.escena .pto i{width:10px;height:10px;border-radius:50%;background:var(--terra)}
+.escena:last-child .pto{border-color:var(--antracita)}.escena:last-child .pto i{background:var(--antracita)}
+.escena div{background:#fff;border:1px solid var(--linea);border-radius:4px 18px 18px 18px;padding:11px 14px 12px}
+.escena b{display:block;font-size:12.5px;font-weight:700;color:var(--terra);margin-bottom:2px}
+.escena p{font-size:16.5px;line-height:1.42}
+.escena.suya div{background:var(--antracita);color:var(--beige);border-color:transparent}
+.escena.suya b{color:var(--salvia)}
+.nosola{margin-top:16px;font-size:16px;color:var(--suave);display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:center}
+.nosola img{width:36px;height:36px;border-radius:50%;object-fit:cover;object-position:top}
+
+/* 3 · Giro: tiene solución */
+.giro{position:relative;overflow:hidden;isolation:isolate;background:var(--antracita);color:var(--beige);border-radius:26px;padding:26px 22px 24px}
+.giro::before{content:"";position:absolute;z-index:-1;width:300px;height:300px;right:-120px;bottom:-140px;border-radius:50%;background:radial-gradient(var(--salvia),transparent 68%);opacity:.45}
+.giro .giro-a{font-size:13px;font-weight:700;color:var(--salvia);margin-bottom:10px}
+.giro h2{color:var(--beige);font-size:clamp(24px,6.8vw,31px);margin-bottom:14px}
+.giro p{font-size:17px;line-height:1.5;color:rgba(243,237,228,.84)}
+
+/* 4 · Beneficios: interruptor Hoy / Con el taller */
+.interruptor{position:relative;display:grid;grid-template-columns:1fr 1fr;background:#fff;border:1px solid var(--linea);border-radius:16px;padding:4px;margin-bottom:12px}
+.interruptor::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:12px;background:var(--terra);transition:transform .45s cubic-bezier(.3,.8,.3,1),background .45s}
+.interruptor.des::before{transform:translateX(100%);background:var(--salvia-d)}
+.interruptor button{position:relative;border:0;background:none;padding:11px 6px;font:700 15px 'DM Sans',sans-serif;color:var(--suave);cursor:pointer;transition:color .3s}
+.interruptor button[aria-selected="true"]{color:#fff}
+.cambios{list-style:none;display:grid;gap:8px}
+.cambios li{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:center;background:#fff;border:1px solid var(--linea);border-radius:16px;padding:13px 14px;min-height:64px}
+.cambios .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#f6e3dc;color:#b86a52;transition:background .4s,color .4s}
+.cambios .ic svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.cambios .ic .si{display:none}
+.cambios p{font-size:16px;line-height:1.38}
+.cambios .d{display:none}
+.cambios.des .h{display:none}.cambios.des .d{display:block;font-weight:500}
+.cambios.des .ic{background:var(--claro);color:var(--salvia-d)}
+.cambios.des .ic .no{display:none}.cambios.des .ic .si{display:block}
+.cambios.des li{animation:entra .45s both}
+.cambios.des li:nth-child(2){animation-delay:.06s}.cambios.des li:nth-child(3){animation-delay:.12s}.cambios.des li:nth-child(4){animation-delay:.18s}
+@keyframes entra{from{opacity:.3;transform:translateY(4px)}to{opacity:1;transform:none}}
+.pista{text-align:center;font-size:13px;color:var(--suave);margin-top:10px}
+
+/* 5 · Las 3 piezas */
+.pieza{margin-top:22px}
+.pieza .cab .num{background:var(--salvia-d)}
+.pieza .cab small{display:inline-block;margin-left:6px;font-size:12.5px;font-weight:700;color:var(--salvia-d);background:var(--claro);border-radius:99px;padding:2px 8px;vertical-align:2px}
+.lista5 summary{padding:12px 0;font-size:15px}
+.lista5{padding:0 14px}
+.lista5 .videos{border:0;border-radius:0;margin:0 -14px}
+
+/* 7 · Precio con las dudas resueltas */
+.resp{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+.resp>div{background:rgba(243,237,228,.07);border:1px solid rgba(243,237,228,.12);border-radius:14px;padding:11px 12px}
+.resp svg{width:18px;height:18px;stroke:var(--salvia);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-bottom:5px}
+.resp b{display:block;font-size:14.5px;color:var(--beige)}
+.resp span{font-size:13px;line-height:1.35;color:rgba(243,237,228,.7)}
+.precio .incluye{position:relative;font-size:15.5px;color:rgba(243,237,228,.85);margin-top:12px}
+
+/* 8 · Final y alternativa discreta */
+.final h2 em{display:block}
+.alt2{margin-top:22px;text-align:center;font-size:15px;color:var(--suave)}
+.alt2 a{color:var(--salvia-d);font-weight:700}
+@media (prefers-reduced-motion:reduce){.cambios.des li{animation:none}}
+</style>
+
+<script src="https://app.metodosynesis.com/comun/consentimiento.js"></script>
+<script src="https://app.metodosynesis.com/comun/visita.js" defer></script>
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-W8LQ6VT3');</script>
+</head>
+<body>
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W8LQ6VT3" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+
+<!-- 1 · PRINCIPIO: el resultado que quiere, no el producto -->
+<header class="portada" id="arriba">
+  <div class="dentro">
+    <img class="logo" src="/media/fotos/logo-principal.svg" alt="Método Synesis" height="22">
+    <p class="para"><img src="/media/fotos/paloma-recurso.jpg" alt="" width="26" height="26"><span data-t="para">Para madres y padres de peques de 2 a 6 años</span></p>
+    <h1 data-t="h1"></h1>
+    <p class="sub" data-t="sub"></p>
+    <div data-zona="compra-portada"></div>
+  </div>
+</header>
+
+<main class="hoja">
+
+  <!-- 2 · EGOCENTRISMO + TANGIBLE: su día, en escenas -->
+  <section data-solo-curso>
+    <h2>¿Te suena?</h2>
+    <ol class="escenas" data-t="escenas"></ol>
+    <p class="nosola"><img src="/media/fotos/paloma-recurso.jpg" alt="" width="36" height="36"><span data-t="nosola"></span></p>
+  </section>
+
+  <!-- 3 · EMOCIONAL: no es culpa suya y tiene solución -->
+  <section data-solo-curso>
+    <div class="giro">
+      <p class="giro-a">Lo que casi nadie te cuenta</p>
+      <h2 data-t="giro-h"></h2>
+      <p data-t="giro-p"></p>
+    </div>
+  </section>
+
+  <!-- 4 · CONTRASTE + VISUAL: lo que cambia en ella -->
+  <section data-solo-curso>
+    <h2>Lo que cambia <em>cuando sabes qué hacer</em></h2>
+    <div class="interruptor" id="interruptor" role="tablist" aria-label="Comparar hoy y con el taller">
+      <button type="button" role="tab" data-lado="hoy" aria-selected="true">Hoy</button>
+      <button type="button" role="tab" data-lado="des" aria-selected="false">Con el taller</button>
+    </div>
+    <ul class="cambios" id="cambios" data-t="cambios" aria-live="polite"></ul>
+    <p class="pista">Toca para comparar</p>
+  </section>
+
+  <!-- 5 · TANGIBLE: el producto como las piezas que lo hacen posible -->
+  <section data-solo-curso>
+    <h2>Así llegas ahí. <em>En 3 piezas.</em></h2>
+    <p class="intro">Todo abierto desde el primer minuto, en tu móvil y a tu ritmo.</p>
+
+    <div class="pieza">
+      <div class="cab"><span class="num">1</span><div><h3>Entiendes qué le pasa <small>5 vídeos</small></h3><p data-t="p1"></p></div></div>
+      <figure class="preview">
+        <video data-t-src="clip" muted loop playsinline autoplay preload="metadata" aria-label="Fragmento de uno de los vídeos, sin sonido"></video>
+        <figcaption>Así son los vídeos con Paloma</figcaption>
+      </figure>
+      <details class="lista5"><summary>Ver los 5 vídeos</summary><ol class="videos" data-t="videos"></ol></details>
+    </div>
+
+    <div class="pieza">
+      <div class="cab"><span class="num">2</span><div><h3>Sabes qué hacer en el momento <small data-t="kit-corto">Kit</small></h3><p data-t="kit-intro"></p></div></div>
+      <div class="vitrina">
+        <div class="pestanas" role="tablist" data-t="kit-tabs"></div>
+        <div class="escenario">
+          <div class="disp" aria-hidden="true">
+            <div class="disp-in">
+              <div class="sb"><span>21:47</span><i class="isla"></i><span class="sb-ic"><svg viewBox="0 0 18 12"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1" opacity=".35"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="2" y="2" width="14" height="8" rx="2"/><rect x="24" y="4" width="2" height="4" rx="1"/></svg></span></div>
+              <div class="app-cab"><img src="/media/fotos/isotipo-192.png" alt="" width="22" height="22"><b data-t="kit-app">Kit</b><span class="app-av"><img src="/media/fotos/paloma-recurso.jpg" alt="" width="22" height="22"></span></div>
+              <div class="pantallas" data-t="kit-pantallas"></div>
+              <i class="home"></i>
+            </div>
+          </div>
+        </div>
+        <div class="kit-txt" aria-live="polite"><h4 data-t="kit-t"></h4><p data-t="kit-p"></p></div>
+      </div>
+    </div>
+
+    <div class="pieza">
+      <div class="cab"><span class="num">3</span><div><h3>Ves que avanzáis</h3><p>Cada domingo por la noche, una pregunta. Respondes en diez segundos y ves en un gráfico cómo vais.</p></div></div>
+      <div class="evo" id="evo">
+        <div class="evo-paso"><span class="evo-dia">Domingo, 21:45</span>
+          <div class="aviso"><img src="/media/fotos/isotipo-192.png" alt="" width="28" height="28"><div><b>Método Synesis</b><span data-t="evo-aviso"></span></div></div></div>
+        <div class="evo-paso"><span class="evo-dia">Y ves tu avance</span>
+          <div class="curva"><b>Tu control, semana a semana</b>
+            <svg viewBox="0 0 300 130" fill="none" aria-label="Ejemplo: de 3 a 7 en cuatro semanas">
+              <g stroke="rgba(58,58,58,.1)"><path d="M20 20H290M20 60H290M20 100H290"/></g>
+              <g font-size="10" fill="rgba(58,58,58,.55)" font-family="DM Sans"><text x="4" y="24">10</text><text x="8" y="64">5</text><text x="8" y="104">0</text>
+                <text x="30" y="124">Sem 1</text><text x="108" y="124">Sem 2</text><text x="186" y="124">Sem 3</text><text x="258" y="124">Sem 4</text></g>
+              <path class="linea" d="M45 76 L123 68 L201 52 L279 44" stroke="#6d9278" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>
+              <g fill="#6d9278"><circle class="pt" cx="45" cy="76" r="5"/><circle class="pt" cx="123" cy="68" r="5"/><circle class="pt" cx="201" cy="52" r="5"/><circle class="pt" cx="279" cy="44" r="6" fill="#D08770"/></g>
+              <g font-size="11" font-weight="700" fill="#3A3A3A" font-family="DM Sans"><text class="pt" x="40" y="94">3</text><text class="pt" x="118" y="86">4</text><text class="pt" x="196" y="70">6</text><text class="pt" x="274" y="34">7</text></g>
+            </svg>
+            <small>Ejemplo. Ver que subes, aunque sea un punto, ayuda a seguir.</small></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · EMOCIONAL: quién te lo enseña -->
+  <section>
+    <div class="paloma">
+      <p data-t="nota1"></p>
+      <p>En este taller te cuento lo esencial que le explicaría a una familia en tu situación. Para que esta misma semana tengas por dónde empezar.</p>
+      <div class="firma"><img src="/media/fotos/paloma-recurso.jpg" alt="" width="44" height="44"><div><b>Paloma Robles</b><span>Educadora infantil · Método Synesis</span></div></div>
+    </div>
+    <figure class="caso" data-solo-curso>
+      <blockquote data-t="caso"></blockquote>
+      <figcaption>Paloma, sobre lo que más le cuentan las familias</figcaption>
+    </figure>
+  </section>
+
+  <!-- 7 · CONTRASTE DE PRECIO, con las dudas ya resueltas -->
+  <section id="precio">
+    <div class="precio">
+      <span class="lanz">Precio de lanzamiento</span>
+      <div class="cifra"><s>59&nbsp;€</s>37&nbsp;€<small>pago único</small></div>
+      <p class="incluye" data-t="incluye"></p>
+      <div class="resp">
+        <div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b>Vídeos cortos</b><span data-t="r-tiempo"></span></div>
+        <div><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M6 21v-1a6 6 0 0 1 12 0v1"/></svg><b>De 2 a 6 años</b><span>La etapa en la que más se repiten estas escenas.</span></div>
+        <div><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><b>Al momento</b><span>Pagas y te llega el acceso por email.</span></div>
+        <div><svg viewBox="0 0 24 24"><path d="M18.2 8a6 6 0 0 0-10.4 0M6 12a6 6 0 0 0 12 0"/><path d="M12 6v12"/></svg><b>Para siempre</b><span>Sin cuotas. Vuelve a él cuando lo necesites.</span></div>
+      </div>
+      <p class="descuento"><b>Y si más adelante quieres que Paloma te acompañe</b>, te descontamos estos 37&nbsp;€ del acompañamiento.</p>
+      <div data-zona="compra-precio"></div>
+    </div>
+  </section>
+
+  <!-- Dudas que quedan -->
+  <section data-solo-curso>
+    <h2>Si aún lo estás pensando</h2>
+    <details><summary>¿Y si ya lo he probado todo?</summary><p data-t="probado"></p></details>
+    <details><summary>¿Me va a servir?</summary><p data-t="servir"></p></details>
+  </section>
+
+  <!-- 8 · FINAL: vuelve a su escena -->
+  <section class="final" data-solo-curso>
+    <div class="noche" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></div>
+    <h2 data-t="final-h"></h2>
+    <p data-t="final-p"></p>
+    <div data-zona="compra-final"></div>
+    <p class="alt2">¿Prefieres que Paloma te acompañe en tu caso? <a id="cta-minicurso-reserva" href="/reserva/">Reserva una llamada</a></p>
+  </section>
+
+  <p class="legal"><a href="https://metodosynesis.com/politica-de-privacidad" target="_blank" rel="noopener">Privacidad</a><a href="https://metodosynesis.com/aviso-legal" target="_blank" rel="noopener">Aviso legal</a></p>
+</main>
+
+<div class="fija" id="fija" aria-hidden="true">
+  <div class="dentro"><div class="que"><b data-t="fija">Taller</b><s>59&nbsp;€</s> 37&nbsp;€, acceso al momento</div><a class="cta" id="cta-minicurso-fija" href="#" data-compra>Empezar</a></div>
+</div>
+
+<script>
+(function () {
+  /* ── Textos de cada taller ── */
+  var CURSOS = {
+    rabietas: {
+      nombre: 'Taller Rabietas', situacion: 'explota',
+      kitNombre: 'Kit de rabietas', clip: '/media/taller/rabietas-preview.mp4', poster: 'https://embed-ssl.wistia.com/deliveries/31627e10fe450710cb1d13fd658eca260e92afcb.jpg?image_crop_resized=640x360',
+      kitIntro: 'Una herramienta para el móvil que te acompaña antes, durante y después de la rabieta.',
+      kit: [
+        { tab: 'Qué pasa', t: '¿Qué está pasando?', p: 'Respondes 4 preguntas rápidas y te dice qué tipo de rabieta es. Y tiene un botón para cuando está pasando ahora mismo.', h: '<div class="urg5"><svg viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>Está pasando ahora</div><h5>¿Qué está pasando?</h5><p class="sub5">4 preguntas · menos de 30 segundos</p><div class="preg"><div><em>1</em>¿Qué pasó justo antes de que estallara?</div><div><em>2</em>¿Cómo había sido su día hasta ese momento?</div><div><em>3</em>¿Tenía hambre, sueño o mucho rato de estímulos?</div><div><em>4</em>¿Qué era lo que más se notaba en su cara o su cuerpo?</div></div><div class="tipos"><span><span class="ico t1"><svg viewBox="0 0 24 24"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></svg></span>Desborde</span><span><span class="ico t2"><svg viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></span>Límite</span><span><span class="ico t3"><svg viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></span>Enfado</span><span><span class="ico t4"><svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span>Necesidad</span></div><div class="btn5"><svg viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>Descubrir el tipo de rabieta</div>' },
+        { tab: 'Sus momentos', t: 'Sus momentos difíciles', p: 'El súper, el parque, la cena, el baño, dormir, la salida de la escuela… Cada uno trae cómo prepararlo, cómo llevarlo y qué hacer si estalla, con frases listas para decir.', h: '<h5>Sus momentos difíciles</h5><p class="sub5">Elige dónde te pasa</p><div class="rejilla"><span class="sel"><span class="ico t2"><svg viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg></span>Súper</span><span><span class="ico t1"><svg viewBox="0 0 24 24"><path d="M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0Z"/><path d="M7 16v6"/><path d="M13 19v3"/><path d="M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5"/></svg></span>Parque</span><span><span class="ico t3"><svg viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg></span>Cena</span><span><span class="ico t4"><svg viewBox="0 0 24 24"><path d="M9 6 6.5 3.5a1.5 1.5 0 0 0-1-.5C4.683 3 4 3.683 4 4.5V17a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/><line x1="10" x2="8" y1="5" y2="7"/><line x1="2" x2="22" y1="12" y2="12"/><line x1="7" x2="7" y1="19" y2="21"/><line x1="17" x2="17" y1="19" y2="21"/></svg></span>Baño</span><span><span class="ico t4"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>Dormir</span><span><span class="ico t3"><svg viewBox="0 0 24 24"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M8 10h8"/><path d="M8 18h8"/><path d="M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg></span>Salida del cole</span></div><div class="hoja5"><div class="tabs5"><span class="on">Prepararlo</span><span>Llevarlo</span><span>Si estalla</span></div><div class="velo"><div class="burbuja5"></div><i style="width:92%"></i><i style="width:74%"></i><i style="width:85%"></i><div class="candado"><span><svg viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Frases listas para decir</span></div></div></div>' },
+        { tab: 'Practica', t: 'Practica en frío', p: 'Escenas reales en las que decides cómo reaccionar, para que en el momento te salga solo.', h: '<h5>Practica en frío</h5><p class="sub5">Escenas reales, sin presión</p><div class="esc5"><div class="cine">ESCENA REAL<svg viewBox="0 0 24 24"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></div><p>Lleváis una hora en el parque. Le avisaste: «tres toboganes más y nos vamos». Ya ha tirado los tres. Dices «nos vamos» y se tira al suelo gritando «¡no quiero!».</p></div><p class="dec5">Decisión 1 de 3</p><div class="ops5 velado"><span><i></i></span><span><i></i></span><span><i></i></span></div><div class="btn5"><svg viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>¿Qué harías tú?</div>' }
+      ], stripe: 'https://buy.stripe.com/eVq00kdp500086yc0M7bW0k',
+      h1: function (p) { return 'Cuando ' + p + ' explota, tú también acabas al límite.'; },
+      sub: function (p) { return '5 vídeos cortos con Paloma para entender qué le pasa a ' + p + ' por dentro y qué hacer tú en esos primeros segundos.'; },
+      ahora: 'Explota por algo pequeño. Intentas razonar, subes el tono y acabáis los dos peor.',
+      despues: function (p) { return 'Sabes qué le pasa a ' + p + ' en plena rabieta y qué hacer tú para no entrar en ella.'; },
+      videos: [['Qué pasa en una rabieta', 8], ['Los 4 tipos de rabieta', 9], ['Qué hacer en el momento exacto', 9], ['Cuatro escenas reales', 11], ['Lo que viene después', 5]],
+      caso: '«Muchas madres me cuentan algo muy parecido, casi con las mismas palabras: su peque se tira al suelo cada vez que toca salir del parque. Acaban gritando y luego se sienten fatal. Cuando entienden qué le pasa por dentro, cambian lo que hacen en esos primeros segundos. Las rabietas no desaparecen de un día para otro, pero empiezan a durar mucho menos. Y ellas dejan de salir de cada una sintiéndose culpables.»'
+    },
+    pega: {
+      nombre: 'Taller Pega y muerde', situacion: 'pega o muerde',
+      kitNombre: 'Kit Pega y muerde', clip: '/media/taller/pega-preview.mp4', poster: 'https://embed-ssl.wistia.com/deliveries/d0485370afbc647a64044cbd91d233f3953a2523.jpg?image_crop_resized=640x360',
+      kitIntro: 'Para entender qué te está diciendo con ese golpe y enseñarle otra forma de decirlo.',
+      kit: [
+        { tab: 'Sus razones', t: 'Ponte en sus zapatos', p: 'Las 6 razones más habituales por las que pega o muerde. Para cada una, cómo reconocerla y qué hacer.', h: '<h5>Ponte en sus zapatos</h5><p class="sub5">6 razones detrás de un golpe</p><div class="chips5"><span><span class="ico t2"><svg viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></span>Rabia</span><span><span class="ico t3"><svg viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></span>Impulso</span><span><span class="ico t1"><svg viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span>Le faltan palabras</span><span><span class="ico t4"><svg viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg></span>Busca tu atención</span><span><span class="ico t3"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Lo ha visto hacer</span><span><span class="ico t1"><svg viewBox="0 0 24 24"><rect width="16" height="10" x="2" y="7" rx="2" ry="2"/><line x1="22" x2="22" y1="11" y2="13"/><line x1="6" x2="6" y1="11" y2="13"/></svg></span>Cansancio</span></div><div class="hoja5" style="margin-top:12px"><div class="tabs5"><span class="on">Cómo reconocerla</span><span>Qué hacer</span></div><div class="velo"><i style="width:92%"></i><i style="width:74%"></i><i style="width:85%"></i><div class="candado"><span><svg viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Dentro de tu kit</span></div></div></div><div class="btn5" style="margin-top:12px"><svg viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>Descubrir su razón</div>' },
+        { tab: 'Herramientas', t: 'Su caja de herramientas', p: 'Más de 10 juegos cortos para practicar en calma. Cada uno le da una forma de sacar la rabia sin hacer daño.', h: '<h5>Su caja de herramientas</h5><p class="sub5">Juegos cortos para practicar en calma</p><div class="juegos"><span><span class="ico t3"><svg viewBox="0 0 24 24"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg></span><span class="para5">Para soltar la rabia con el cuerpo</span><span class="velo" style="display:block"><i style="width:85%;margin:3px 0 0"></i></span></span><span><span class="ico t2"><svg viewBox="0 0 24 24"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg></span><span class="para5">Para calmarse respirando</span><span class="velo" style="display:block"><i style="width:85%;margin:3px 0 0"></i></span></span><span><span class="ico t1"><svg viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></span><span class="para5">Para frenar justo a tiempo</span><span class="velo" style="display:block"><i style="width:85%;margin:3px 0 0"></i></span></span><span><span class="ico t4"><svg viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg></span><span class="para5">Para pedirte ayuda sin pegar</span><span class="velo" style="display:block"><i style="width:85%;margin:3px 0 0"></i></span></span><span><span class="ico t2"><svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span><span class="para5">Para cuando está muy cansado</span><span class="velo" style="display:block"><i style="width:85%;margin:3px 0 0"></i></span></span><span class="mas">+6 juegos más</span></div><div class="btn5" style="margin-top:12px"><svg viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Ver cómo se juega cada uno</div>' },
+        { tab: 'Practica', t: 'Practica en frío', p: 'Escenas en las que decides cómo actuarías, para llegar preparada al momento real.', h: '<h5>Practica en frío</h5><p class="sub5">Escenas reales, sin presión</p><div class="esc5"><div class="cine">ESCENA REAL<svg viewBox="0 0 24 24"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></div><p>En el arenero, otro niño le quita la pala. Tu peque le da un golpe en el brazo y el otro niño se pone a llorar.</p></div><p class="dec5">Decisión 1 de 3</p><div class="ops5 velado"><span><i></i></span><span><i></i></span><span><i></i></span></div><div class="btn5"><svg viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>¿Qué harías tú?</div>' }
+      ], stripe: 'https://buy.stripe.com/5kQbJ2fxd144biKgh27bW0l',
+      h1: function (p) { return 'Cuando ' + p + ' pega o muerde, sientes que todos te miran.'; },
+      sub: function (p) { return '5 vídeos cortos con Paloma para entender qué intenta decir ' + p + ' con ese golpe y cómo pararlo sin gritar.'; },
+      ahora: 'Pega o muerde. Te tensas, le riñes, y a los dos días vuelve a pasar.',
+      despues: function (p) { return 'Entiendes qué hay detrás de cada golpe de ' + p + ' y qué hacer tú en ese momento.'; },
+      videos: [['Por qué pega y muerde', 9], ['Seis motivos detrás de un golpe o un mordisco', 10], ['Qué hacer cuando pega o muerde', 9], ['Cómo llevarlo al día a día', 10], ['Lo que viene después', 6]],
+      caso: '«Muchas madres me cuentan algo muy parecido: las llaman de la guarde casi cada semana porque su peque muerde. Le riñen, se lo explican mil veces, y nada. Cuando entienden que ese mordisco es su forma de decir «no puedo más», empiezan a adelantarse a esos momentos. Y poco a poco dejan de llamarlas.»'
+    }
+  };
+
+  /* ── V2: textos de beneficio por taller (p = nombre del peque o «tu peque») ── */
+  var V2 = {
+    rabietas: {
+      kitCorto: 'Kit en el móvil',
+      h1: function (p) { return 'Que la próxima rabieta de ' + p + ' no acabe contigo gritando.'; },
+      em: 'Y que sepas qué hacer desde el primer segundo.',
+      sub: function (p) { return 'Un taller corto con Paloma para entender qué le pasa a ' + p + ' por dentro y tener en el móvil qué hacer en el momento. Empiezas esta noche.'; },
+      escenas: [['En el parque', 'Toca irse. Se tira al suelo gritando y todo el mundo os mira.'], ['Lo intentas', 'Se lo explicas con calma. Una vez, dos, tres. A la cuarta, gritas.'], ['Por la noche', 'Cuando por fin se duerme, te sientes fatal por cómo ha acabado el día.'], ['Al día siguiente', 'Vuelta a empezar. Y no entiendes por qué nada funciona.']],
+      giroH: function (p) { return 'No te falta paciencia. Te falta saber qué pasa dentro de ' + p + ' en ese momento.'; },
+      giroP: 'En plena rabieta, su cerebro no puede escuchar razones. Por eso explicarle no funciona, y gritar tampoco. Cuando entiendes lo que pasa ahí dentro, cambias lo que haces en los primeros segundos. Y la rabieta cambia contigo.',
+      cambios: [['Razonas, insistes y acabas subiendo el tono.', 'Sabes qué decir, y qué no, en los primeros segundos.'], ['Cada rabieta te pilla por sorpresa.', 'Reconoces qué tipo de rabieta es y por qué ha llegado.'], ['El súper o la salida del parque te dan miedo.', 'Llegas a sus momentos difíciles con un plan.'], ['Te acuestas con culpa.', 'Te acuestas sabiendo que lo has hecho lo mejor posible.']],
+      p1: 'Qué pasa en su cabeza durante una rabieta, los 4 tipos que hay y qué hacer en cada uno.',
+      finalH: 'La próxima rabieta va a llegar. <em>Esta vez, vas a saber qué hacer.</em>'
+    },
+    pega: {
+      kitCorto: 'Kit en el móvil',
+      h1: function (p) { return 'Que cuando ' + p + ' pegue o muerda, tú sepas exactamente qué hacer.'; },
+      em: 'Sin gritos y sin sentir que todos te miran.',
+      sub: function (p) { return 'Un taller corto con Paloma para entender qué intenta decir ' + p + ' con ese golpe y enseñarle otra forma de decirlo. Empiezas esta noche.'; },
+      escenas: [['En la guarde', 'Te llaman otra vez: ha mordido a un compañero.'], ['En el parque', 'Le quitan un juguete y da un golpe. Las otras madres te miran.'], ['Lo intentas', 'Le riñes, se lo explicas mil veces. A los dos días, otra vez.'], ['Por la noche', 'Y te preguntas si lo estarás haciendo mal.']],
+      giroH: function (p) { return 'Ese golpe no es maldad. Es ' + p + ' intentando decirte algo.'; },
+      giroP: 'A esta edad todavía no tiene palabras para lo que siente. Por eso reñirle no funciona: no le enseña qué hacer en su lugar. Cuando entiendes qué hay detrás de cada golpe, puedes adelantarte y enseñarle otra forma de sacarlo.',
+      cambios: [['Riñes, explicas, y a los dos días vuelve a pasar.', 'Sabes qué hay detrás de cada golpe o mordisco.'], ['Te tensas cada vez que juega con otros niños.', 'Ves venir el momento y te adelantas.'], ['Te bloqueas cuando la gente mira.', 'Sabes qué hacer y qué decir, delante de quien sea.'], ['Le dices «eso no se hace» y poco más.', 'Le enseñas otra forma de sacar la rabia, jugando.']],
+      p1: 'Por qué pega o muerde, los 6 motivos que suele haber detrás y qué hacer cuando pasa.',
+      finalH: 'El próximo golpe va a llegar. <em>Esta vez, vas a saber qué hacer.</em>'
+    }
+  };
+  var ICO_NO = '<svg class="no" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>', ICO_SI = '<svg class="si" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  function SERVIR(p) {
+    return 'Está hecho para cambiar tu forma de ver a ' + p + '. Cuando entiendes qué le pasa, sabes cómo actuar. ' +
+      'Los vídeos te dan las claves y el cambio llega al probarlas en casa. No lo harás a ciegas: el kit te guía en tu caso y cada semana ves cómo avanzas.';
+  }
+  function PROBADO(p) {
+    return 'Es lo más normal: casi todas las familias que llegan lo han probado todo. Lo que suele faltar no es otra técnica, sino entender qué le pasa a ' + p + ' en ese momento. ' +
+      'Ese es el punto de partida del taller. Y a partir de ahí, el kit te dice qué hacer en tu caso.';
+  }
+  var DEMO = { nombre_hijo: 'Lucía', angulo: 'rabietas', s3_bucle_hace: 'Se tira al suelo en el súper cuando le dices que no' };
+
+  var q = new URLSearchParams(location.search);
+  var id = (q.get('id') || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
+  var curso = ({ rabietas: 'rabietas', pega: 'pega' })[q.get('m')] || null;
+  var origen = (q.get('o') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20);
+  // Email del lead en el fragmento (#e=): no se envía al servidor ni a GA4. Sirve para que la compra caiga en su ficha.
+  var email = '';
+  try { email = (new URLSearchParams(location.hash.slice(1)).get('e') || '').trim().toLowerCase(); } catch (e) {}
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120) email = '';
+  var datos = {};
+
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function poner(k, html) { document.querySelectorAll('[data-t="' + k + '"]').forEach(function (el) { el.innerHTML = html; }); }
+
+  function enlacePago() {
+    var u = new URL(CURSOS[curso].stripe);
+    if (id) u.searchParams.set('client_reference_id', id); // une la compra a su auditoría (sin datos personales en la URL)
+    if (email) u.searchParams.set('prefilled_email', email); // cursos_alta une la compra al lead por email
+    return u.toString();
+  }
+  /* Vitrina del kit: pestañas y deslizar el móvil con el dedo */
+  var kitActual = 0;
+  function verKit(i) {
+    var c = CURSOS[curso], n = c.kit.length; kitActual = (i + n) % n;
+    document.querySelectorAll('.pant').forEach(function (p, j) { p.classList.toggle('on', j === kitActual); });
+    document.querySelectorAll('[data-kit]').forEach(function (b, j) { b.setAttribute('aria-selected', j === kitActual ? 'true' : 'false'); });
+    poner('kit-t', esc(c.kit[kitActual].t)); poner('kit-p', esc(c.kit[kitActual].p));
+  }
+  (function () {
+    var d = document.querySelector('.disp'), x0 = null;
+    d.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    d.addEventListener('touchend', function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) verKit(kitActual + (dx < 0 ? 1 : -1)); x0 = null; });
+  })();
+  var MICRO = '<div class="micro garantias">' +
+    '<span><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Acceso al momento</span>' +
+    '<span><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Pago único y seguro</span>' +
+    '<span><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>Desde el móvil</span></div>';
+  function botonCompra(z) {
+    var txt = z === 'precio' ? 'Quiero empezar esta noche' : 'Empezar esta noche';
+    return '<a class="cta" id="cta-minicurso-' + z + '" href="' + esc(enlacePago()) + '" data-compra>' + txt + ' <span>· 37 €</span></a>' + MICRO;
+  }
+  function selector() {
+    return '<div class="selector">' +
+      '<button type="button" data-elige="rabietas"><span>Tiene rabietas<small>Explota por todo y no sabes cómo pararlo</small></span><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>' +
+      '<button type="button" data-elige="pega"><span>Pega o muerde<small>Pega, muerde o empuja, en casa o en la guarde</small></span><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button></div>';
+  }
+
+  /* Interruptor Hoy / Con el taller: cambia solo una vez al verlo; luego manda ella */
+  var tocado = false;
+  function lado(des) {
+    document.getElementById('cambios').classList.toggle('des', des);
+    document.getElementById('interruptor').classList.toggle('des', des);
+    document.querySelectorAll('[data-lado]').forEach(function (b) { b.setAttribute('aria-selected', (b.getAttribute('data-lado') === 'des') === des ? 'true' : 'false'); });
+  }
+  document.querySelectorAll('[data-lado]').forEach(function (b) { b.addEventListener('click', function () { tocado = true; lado(b.getAttribute('data-lado') === 'des'); }); });
+  var cam = document.getElementById('cambios');
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    new IntersectionObserver(function (es, o) { es.forEach(function (e) { if (e.isIntersecting) { o.disconnect(); setTimeout(function () { if (!tocado) lado(true); }, 1600); } }); }, { threshold: .6 }).observe(cam);
+  }
+
+  function pintar() {
+    var conNombre = !!datos.nombre_hijo, peque = conNombre ? esc(datos.nombre_hijo) : 'tu peque';
+    if (!curso) {
+      poner('h1', 'Que el momento más difícil del día <em>deje de acabar en gritos.</em>');
+      poner('sub', 'Un taller corto con Paloma para entender a tu peque y saber qué hacer tú en el momento. Empiezas esta noche. ¿Qué te está pasando?');
+      document.querySelector('[data-zona="compra-portada"]').innerHTML = selector();
+      document.querySelectorAll('[data-solo-curso],#precio').forEach(function (el) { el.hidden = true; });
+      poner('nota1', 'Soy Paloma, educadora infantil. Mi día a día son peques de 2 a 6 años y sus familias.');
+      document.querySelectorAll('[data-elige]').forEach(function (b) { b.addEventListener('click', function () { curso = b.getAttribute('data-elige'); pintar(); scrollTo({ top: 0 }); }); });
+      return;
+    }
+    var c = CURSOS[curso], v = V2[curso];
+    document.querySelectorAll('[hidden]').forEach(function (el) { el.hidden = false; });
+    if (conNombre) poner('para', 'Para ti y ' + peque);
+    poner('h1', esc(v.h1(peque)) + ' <em>' + esc(v.em) + '</em>');
+    poner('sub', esc(v.sub(peque)));
+    var esc4 = v.escenas.slice();
+    if (datos.s3_bucle_hace) esc4[0] = ['Lo que nos contaste', '«' + datos.s3_bucle_hace + '»', 1];
+    poner('escenas', esc4.map(function (e) { return '<li class="escena' + (e[2] ? ' suya' : '') + '"><span class="pto"><i></i></span><div><b>' + esc(e[0]) + '</b><p>' + esc(e[1]) + '</p></div></li>'; }).join(''));
+    poner('nosola', 'Si te has visto aquí, no eres la única. Es lo que más le cuentan a Paloma las familias con peques de 2 a 6 años.');
+    poner('giro-h', esc(v.giroH(peque)));
+    poner('giro-p', esc(v.giroP));
+    poner('cambios', v.cambios.map(function (x) { return '<li><span class="ic">' + ICO_NO + ICO_SI + '</span><div><p class="h">' + esc(x[0]) + '</p><p class="d">' + esc(x[1]) + '</p></div></li>'; }).join(''));
+    poner('p1', esc(v.p1));
+    poner('videos', c.videos.map(function (x, i) { return '<li><span class="n">' + (i + 1) + '</span><span><b>' + esc(x[0]) + '</b></span><span class="min">' + x[1] + ' min</span></li>'; }).join(''));
+    var mins = c.videos.map(function (x) { return x[1]; }), total = mins.reduce(function (a, b) { return a + b; }, 0);
+    poner('r-tiempo', 'De ' + Math.min.apply(null, mins) + ' a ' + Math.max.apply(null, mins) + ' minutos. Uno cada noche.');
+    var clip = document.querySelector('[data-t-src="clip"]'); clip.poster = c.poster; clip.src = c.clip;
+    poner('kit-corto', esc(v.kitCorto));
+    poner('kit-intro', esc(c.kitIntro));
+    poner('kit-app', esc(c.kitNombre));
+    poner('kit-tabs', c.kit.map(function (k, i) { return '<button type="button" role="tab" data-kit="' + i + '">' + esc(k.tab) + '</button>'; }).join(''));
+    poner('kit-pantallas', c.kit.map(function (k) { return '<div class="pant">' + k.h + '</div>'; }).join(''));
+    verKit(0);
+    document.querySelectorAll('[data-kit]').forEach(function (b) { b.addEventListener('click', function () { verKit(+b.getAttribute('data-kit')); }); });
+    poner('evo-aviso', '¿Cómo ha ido la semana con ' + peque + '?');
+    poner('nota1', 'Soy Paloma, educadora infantil. Mi día a día son peques de 2 a 6 años y sus familias. Y esta es una de las escenas que más me encuentro.');
+    poner('caso', esc(c.caso));
+    poner('incluye', '5 vídeos con Paloma (unos ' + total + ' minutos), tu ' + esc(c.kitNombre.toLowerCase()) + ' en el móvil y tu seguimiento semanal.');
+    poner('probado', esc(PROBADO(peque)));
+    poner('servir', esc(SERVIR(peque)));
+    poner('final-h', v.finalH);
+    poner('final-p', 'Empieza esta noche, cuando ' + peque + ' se duerma. El primer vídeo dura ' + c.videos[0][1] + ' minutos.');
+    poner('fija', esc(c.nombre));
+    ['portada', 'precio', 'final'].forEach(function (z) { document.querySelector('[data-zona="compra-' + z + '"]').innerHTML = botonCompra(z); });
+    document.querySelector('#fija .cta').setAttribute('href', enlacePago());
+    try { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: 'synesis_minicurso_vista', curso: curso, personalizada: conNombre, origen: origen || 'directo', version: 'v2' }); } catch (e) {}
+  }
+
+  /* El gráfico de evolución se dibuja al verlo */
+  var evo = document.getElementById('evo');
+  if ('IntersectionObserver' in window) { new IntersectionObserver(function (es, o) { es.forEach(function (e) { if (e.isIntersecting) { evo.classList.add('ver'); o.disconnect(); } }); }, { threshold: .5 }).observe(evo); }
+  else evo.classList.add('ver');
+
+  /* Barra fija: aparece cuando el botón de la portada sale de la pantalla y se esconde al llegar al final */
+  var fija = document.getElementById('fija');
+  setInterval(function () {
+    var b = document.getElementById('cta-minicurso-portada'), fin = document.getElementById('cta-minicurso-final');
+    var ver = !!b && b.getBoundingClientRect().bottom < 0 && !(fin && fin.getBoundingClientRect().top < innerHeight);
+    fija.classList.toggle('ver', ver); fija.setAttribute('aria-hidden', ver ? 'false' : 'true');
+  }, 250);
+
+  /* Personalización con su auditoría (?id=) o datos de ejemplo (?demo=1) */
+  function arrancar(d) {
+    datos = d || {};
+    if (email) { var r = document.getElementById('cta-minicurso-reserva'); if (r) r.setAttribute('href', '/reserva/?email=' + encodeURIComponent(email)); }
+    if (!curso && (datos.angulo === 'rabietas' || datos.angulo === 'pega')) curso = datos.angulo;
+    pintar();
+  }
+  if (q.get('demo')) arrancar(DEMO);
+  else if (id) fetch('/auditoria/datos/' + id + '.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; }).then(arrancar, function () { arrancar({}); });
+  else arrancar({});
+})();
+</script>
+</body>
+</html>
