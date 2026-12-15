@@ -4,7 +4,8 @@
   Enlace: /taller/?id=<id de su auditoría>  → personaliza con el nombre del peque y su escena (lee /auditoria/datos/<id>.json).
           /taller/?m=rabietas | ?m=pega      → sin personalizar.  ?demo=1 → datos de ejemplo.
           #e=<email>  → se rellena en Stripe y en Reservar llamada (va en el fragmento: no llega a GA4 ni al servidor).
-          &o=<origen> → p. ej. wa2 (WhatsApp del taller a leads sin auditoría, OPT-20). Va en el evento synesis_minicurso_vista.
+          &o=<origen> → p. ej. wa2 (WhatsApp del taller a leads sin auditoría, OPT-20) o ig (bio de Instagram, LAN-11). Va en el evento synesis_minicurso_vista.
+          Origen de la compra (LAN-11): UTM → client_reference_id (<id>__o__s-…__m-…__c-…__n-…) → n8n → cursos_alta.
 -->
 <html lang="es">
 <head>
@@ -626,12 +627,39 @@ h2{margin-bottom:14px}
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function poner(k, html) { document.querySelectorAll('[data-t="' + k + '"]').forEach(function (el) { el.innerHTML = html; }); }
 
+  /* Origen de la visita (LAN-11): UTM del enlace, si no los de la sesión y, si no, el origen de 30 días que guarda visita.js */
+  var CLAVES_UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
+  function origenUtm() {
+    var u = {};
+    CLAVES_UTM.forEach(function (k) { if (q.get(k)) u[k] = q.get(k); });
+    if (u.utm_source) return u;
+    try { if (window.synesisOrigen) { var o = window.synesisOrigen(); if (o && o.utm_source) return o; } } catch (e) {}
+    try { var s = JSON.parse(sessionStorage.getItem('synesis_utm') || '{}') || {}; if (s.utm_source) return s; } catch (e) {}
+    try { var g = JSON.parse(localStorage.getItem('synesis_origen') || 'null'); if (g && g.utm && g.utm.utm_source && Date.now() - g.t < 30 * 864e5) return g.utm; } catch (e) {}
+    return {};
+  }
+  function trozo(v, max) { return String(v || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9_-]+/g, '-').replace(/_+/g, '_').replace(/-+/g, '-').slice(0, max).replace(/^[-_]+|[-_]+$/g, ''); }
+  // client_reference_id = <id de auditoría>__o__s-<source>__m-<medium>__c-<campaign>__n-<content> (lo separa el flujo de n8n del pago)
+  function referencia() {
+    var u = origenUtm(), partes = [];
+    if (id) partes.push(id);
+    if (u.utm_source) {
+      partes.push('o');
+      [['s', 20], ['m', 20], ['c', 60], ['n', 40]].forEach(function (p, i) { var v = trozo(u[CLAVES_UTM[i]], p[1]); if (v) partes.push(p[0] + '-' + v); });
+    }
+    return partes.join('__').slice(0, 200);
+  }
   function enlacePago() {
-    var u = new URL(CURSOS[curso].stripe);
-    if (id) u.searchParams.set('client_reference_id', id); // une la compra a su auditoría (sin datos personales en la URL)
+    var u = new URL(CURSOS[curso].stripe), ref = referencia();
+    if (ref) u.searchParams.set('client_reference_id', ref); // une la compra a su auditoría y a su origen (sin datos personales en la URL)
     if (email) u.searchParams.set('prefilled_email', email); // cursos_alta une la compra al lead por email
     return u.toString();
   }
+  // El enlace se recalcula al pulsar, cuando visita.js ya ha cargado el origen guardado
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest && ev.target.closest('a[data-compra]');
+    if (a && curso) a.setAttribute('href', enlacePago());
+  }, true);
   /* Vitrina del kit: pestañas y deslizar el móvil con el dedo */
   var kitActual = 0;
   function verKit(i) {
