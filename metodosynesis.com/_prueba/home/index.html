@@ -128,6 +128,16 @@ section{padding:76px 0}
 .flota .play{width:34px;height:34px;border-radius:50%;background:var(--claro);display:grid;place-items:center}
 .flota .play svg{width:14px;height:14px;fill:var(--salvia-t)}
 
+
+/* Portada: sus propias frases, al instante */
+.eco{display:grid;gap:8px;margin:2px 0 22px;max-width:420px}
+.burb{justify-self:start;max-width:92%;padding:10px 14px;border-radius:20px 20px 20px 6px;background:#fff;font-size:17px;font-weight:500;line-height:1.3;box-shadow:0 10px 24px -14px rgba(58,58,58,.45);opacity:0;transform:translateY(10px) scale(.97);animation:burb .45s cubic-bezier(.3,.8,.3,1) forwards}
+.burb.b2{justify-self:end;border-radius:20px 20px 6px 20px;background:var(--salvia-d);color:#fff;animation-delay:.35s}
+.burb.b1{animation-delay:.1s}
+.burb.b3{animation-delay:.6s;background:var(--antracita);color:var(--beige)}
+@keyframes burb{to{opacity:1;transform:none}}
+.hero h1{font-size:clamp(40px,6.4vw,68px)}
+
 /* 2 · Testimonios */
 .fams{background:#fff}
 .carril{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin:34px -20px 0;padding:0 20px 10px;scrollbar-width:none}
@@ -162,6 +172,7 @@ section{padding:76px 0}
 /* 4 · Traductor */
 .trad{background:var(--antracita);color:var(--beige)}
 .trad h2{color:var(--beige)}
+.pre-trad{font-size:17px;color:rgba(243,237,228,.72);margin-bottom:10px}
 .trad h2 em{color:var(--terra)}
 .trad-w{max-width:560px;margin:30px auto 0}
 .trad-cab{display:grid;grid-template-columns:1fr 28px 1fr;align-items:center;margin-bottom:10px;font-size:13px;font-weight:700}
@@ -304,7 +315,7 @@ footer a{text-decoration:none}
   .pel.top{padding-top:34px}
   .pal{grid-template-columns:.8fr 1.2fr;gap:64px}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.msg{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.msg,.burb{opacity:1;transform:none}}
 </style>
 <script src="https://app.metodosynesis.com/comun/consentimiento.js"></script>
 <script src="https://app.metodosynesis.com/comun/visita.js" defer></script>
@@ -332,9 +343,13 @@ footer a{text-decoration:none}
     <div class="c">
       <div>
         <div class="quien"><img src="https://app.metodosynesis.com/media/fotos/paloma-recurso.jpg" alt="" width="52" height="52"><div><b>Paloma Robles</b><span>Educadora infantil</span></div><a href="#familias">+150 familias</a></div>
-        <p class="kicker"><i></i>Crianza respetuosa con límites · 2 a 6 años</p>
-        <h1>Cuando tu peque explota, <em>tú puedes no explotar.</em></h1>
-        <p class="sub">Entiende qué le pasa por dentro y sabe qué hacer en ese momento. Sin gritos y sin ceder en todo.</p>
+        <div class="eco" aria-label="Frases que escribe una madre cualquier día">
+          <p class="burb b1">Se ha tirado al suelo en el súper 😩</p>
+          <p class="burb b2">Ha vuelto a morder en la guarde</p>
+          <p class="burb b3">Se lo he dicho diez veces y nada</p>
+        </div>
+        <h1>Y tú acabas gritando. <em>No tiene por qué ser así.</em></h1>
+        <p class="sub">Entiende qué le pasa a tu peque por dentro y sabe qué hacer en ese momento. Crianza respetuosa con límites, de 2 a 6 años.</p>
         <p class="pregunta">¿Qué te está pasando con tu peque?</p>
         <nav class="elige" aria-label="Elige lo que te preocupa">
           <a class="op" data-destino="taller_rabietas" data-zona="hero" href="https://app.metodosynesis.com/taller/?m=rabietas"><span class="e">🌋</span><span><b>Tiene rabietas</b><small>Explota por todo</small></span></a>
@@ -365,32 +380,10 @@ footer a{text-decoration:none}
     </div>
   </section>
 
-  <!-- 3 · EMOCIONAL: su día, como se lo contaría a una amiga -->
-  <section>
-    <div class="c dos">
-      <div>
-        <h2>¿Te suena?</h2>
-        <p class="alivio">No es falta de amor. Nadie te enseñó a hacer esto. <em>Y se aprende.</em>
-          <span>Le quieres con todo, y aun así hay días que no sabes qué hacer. Es lo que más le cuentan a Paloma las familias con peques de 2 a 6 años.</span></p>
-      </div>
-      <div class="chat" id="chat">
-        <div class="chat-cab"><span class="av">M</span><div><b>Marta</b><span>en línea</span></div></div>
-        <div class="chat-in">
-          <span class="hora">18:42</span>
-          <div class="msg yo" style="transition-delay:.3s">Otra rabieta en el súper 😩<small>✓✓</small></div>
-          <div class="msg yo" style="transition-delay:.7s">Se lo he dicho diez veces y nada<small>✓✓</small></div>
-          <div class="msg yo" style="transition-delay:1.1s">He acabado gritando…<small>✓✓</small></div>
-          <span class="hora">22:10</span>
-          <div class="msg yo" style="transition-delay:1.6s">Ya duerme. Y yo sintiéndome fatal<small>✓✓</small></div>
-          <div class="msg ella" style="transition-delay:2.2s">Te entiendo. A mí me pasa igual 🫂<span class="reac">❤️</span></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- 4 · TANGIBLE: lo que ves → lo que te está diciendo -->
   <section class="trad">
     <div class="c centro">
+      <p class="pre-trad">No es falta de amor. Nadie te enseñó a hacer esto. Y se aprende.</p>
       <h2>Detrás de cada rabieta, <em>hay un mensaje.</em></h2>
       <div class="trad-w">
         <div class="trad-cab"><span>Lo que ves</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>Lo que te dice</span></div>
