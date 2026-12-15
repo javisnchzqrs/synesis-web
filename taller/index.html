@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  Landing de compra del taller (37 €; internamente, minicurso) · para quien no puede invertir ahora en el acompañamiento.
+  Landing de compra del taller V3 (visual, beneficio antes que producto) · 37 €; internamente, minicurso · para quien no puede invertir ahora en el acompañamiento.
   Enlace: /taller/?id=<id de su auditoría>  → personaliza con el nombre del peque y su escena (lee /auditoria/datos/<id>.json).
           /taller/?m=rabietas | ?m=pega      → sin personalizar.  ?demo=1 → datos de ejemplo.
           #e=<email>  → se rellena en Stripe y en Reservar llamada (va en el fragmento: no llega a GA4 ni al servidor).
@@ -259,7 +259,138 @@ details p{padding:0 0 15px;font-size:15.5px;color:var(--suave)}
 a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--salvia-d);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media (min-width:720px){.portada{padding-top:36px}.hoja{max-width:640px;margin-left:auto;margin-right:auto}}
+
+/* ══ V3 · visual, poco texto ══ */
+.hoja>section+section{margin-top:52px}
+h2{margin-bottom:14px}
+.chips-h{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}
+.chips-h span{display:inline-flex;align-items:center;gap:7px;padding:8px 12px 8px 9px;border-radius:99px;background:rgba(243,237,228,.09);border:1px solid rgba(243,237,228,.14);font-size:14px;color:rgba(243,237,228,.9)}
+.chips-h svg{width:17px;height:17px;stroke:var(--salvia);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.micro{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-top:12px;font-size:13px;color:rgba(243,237,228,.72)}
+.micro span{display:inline-flex;align-items:center;gap:6px}
+.micro svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.final .micro{color:var(--suave)}
+
+/* 2 · Chat: su día contado como se lo contaría a una amiga */
+.chat{background:#fff;border:1px solid var(--linea);border-radius:26px;overflow:hidden;box-shadow:0 24px 50px -34px rgba(58,58,58,.55)}
+.chat-cab{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--linea);background:#fbf8f3}
+.chat-cab .av{width:34px;height:34px;border-radius:50%;background:var(--claro);color:var(--salvia-d);display:grid;place-items:center;font-weight:700;font-size:14px}
+.chat-cab b{display:block;font-size:15px;line-height:1.2}.chat-cab span{font-size:12px;color:var(--suave)}
+.chat-in{display:grid;gap:6px;padding:14px 12px 16px;background:linear-gradient(180deg,#fbf8f3,#f6f1e9)}
+.hora{justify-self:center;font-size:11.5px;color:var(--suave);background:rgba(58,58,58,.06);border-radius:99px;padding:3px 10px;margin:6px 0 2px}
+.msg{max-width:84%;padding:9px 12px 7px;border-radius:18px;font-size:15.5px;line-height:1.35;position:relative}
+.msg small{display:block;text-align:right;font-size:10.5px;opacity:.6;margin-top:1px}
+.msg.yo{justify-self:end;background:var(--salvia-d);color:#fff;border-bottom-right-radius:6px}
+.msg.ella{justify-self:start;background:#fff;border:1px solid var(--linea);border-bottom-left-radius:6px}
+.msg.suya{background:var(--antracita)}
+.chat-in .msg{opacity:0;transform:translateY(8px) scale(.98);transition:opacity .35s,transform .35s}
+.chat.ver .msg{opacity:1;transform:none}
+.chat-in .reac{position:absolute;left:-8px;bottom:-12px;background:#fff;border:1px solid var(--linea);border-radius:99px;padding:1px 6px;font-size:13px;box-shadow:0 4px 10px -6px rgba(58,58,58,.4)}
+.sola{text-align:center;font-size:17px;font-weight:700;letter-spacing:-.01em;margin-top:18px}
+.sola em{font-style:italic;font-weight:400;color:var(--terra)}
+
+/* 3 · Traductor: lo que ves → lo que te está diciendo */
+.trad-cab{display:grid;grid-template-columns:1fr 28px 1fr;align-items:center;margin-bottom:10px;font-size:13px;font-weight:700}
+.trad-cab span:first-child{color:var(--terra)}.trad-cab span:last-child{color:var(--salvia-d);text-align:right}
+.trad-cab svg{width:20px;height:20px;stroke:var(--suave);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cartas{display:grid;gap:10px;perspective:900px}
+.carta{position:relative;height:88px;border:0;background:none;padding:0;cursor:pointer;font:inherit;text-align:left;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.8,.3,1)}
+.carta.vuelta{transform:rotateX(180deg)}
+.carta .cara{position:absolute;inset:0;display:grid;grid-template-columns:40px 1fr 22px;gap:12px;align-items:center;padding:0 16px;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.carta .f{background:var(--antracita);color:var(--beige)}
+.carta .b{background:var(--claro);color:var(--antracita);transform:rotateX(180deg);border:1px solid rgba(109,146,120,.35)}
+.carta .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
+.carta .f .ic{background:rgba(208,135,112,.2);color:var(--terra)}.carta .b .ic{background:#fff;color:var(--salvia-d)}
+.carta .ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.carta p{font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.25}
+.carta .b p{font-weight:500;font-style:italic}
+.carta .gira{width:22px;height:22px;opacity:.55;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.trad-pie{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13px;color:var(--suave)}
+.clave{margin-top:16px;background:var(--antracita);color:var(--beige);border-radius:20px;padding:16px 18px;font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.3}
+.clave em{font-style:italic;font-weight:400;color:var(--salvia)}
+
+/* 4 · Interruptor Hoy / Con el taller */
+.interruptor{position:relative;display:grid;grid-template-columns:1fr 1fr;background:#fff;border:1px solid var(--linea);border-radius:16px;padding:4px;margin-bottom:10px}
+.interruptor::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:12px;background:var(--terra);transition:transform .45s cubic-bezier(.3,.8,.3,1),background .45s}
+.interruptor.des::before{transform:translateX(100%);background:var(--salvia-d)}
+.interruptor button{position:relative;border:0;background:none;padding:12px 6px;font:700 15px 'DM Sans',sans-serif;color:var(--suave);cursor:pointer;transition:color .3s}
+.interruptor button[aria-selected="true"]{color:#fff}
+.cambios{list-style:none;display:grid;gap:8px}
+.cambios li{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:center;background:#fff;border:1px solid var(--linea);border-radius:16px;padding:12px 14px}
+.cambios .ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#f6e3dc;color:#b86a52;transition:background .4s,color .4s}
+.cambios .ic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.cambios .ic .si,.cambios .d{display:none}
+.cambios p{font-size:17px;font-weight:500;line-height:1.3}
+.cambios.des .h,.cambios.des .ic .no{display:none}
+.cambios.des .d,.cambios.des .ic .si{display:block}
+.cambios.des .ic{background:var(--claro);color:var(--salvia-d)}
+.cambios.des li{animation:entra .45s both}
+.cambios.des li:nth-child(2){animation-delay:.07s}.cambios.des li:nth-child(3){animation-delay:.14s}
+@keyframes entra{from{opacity:.3;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* 5 · Tu primera semana */
+.semana{list-style:none;position:relative;display:grid;gap:14px}
+.semana::before{content:"";position:absolute;left:13px;top:16px;bottom:30px;width:2px;background:repeating-linear-gradient(var(--salvia) 0 6px,transparent 6px 11px)}
+.dia{position:relative;padding-left:40px}
+.dia::before{content:"";position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--beige);border:3px solid var(--salvia-d)}
+.dia .cuando{display:inline-block;font-size:12.5px;font-weight:700;color:var(--salvia-d);background:var(--claro);border-radius:99px;padding:3px 10px;margin-bottom:8px}
+.tarj{background:#fff;border:1px solid var(--linea);border-radius:20px;overflow:hidden;box-shadow:0 16px 34px -28px rgba(58,58,58,.5)}
+.tarj .vis{position:relative;height:150px;background:var(--claro);overflow:hidden}
+.tarj .pie{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px}
+.tarj .pie b{font-size:16px;line-height:1.25;letter-spacing:-.01em}
+.tarj .pie span{flex:none;font-size:12.5px;color:var(--suave)}
+.vis video{width:100%;height:100%;object-fit:cover;display:block}
+.vis .play{position:absolute;left:12px;bottom:12px;display:flex;align-items:center;gap:6px;background:rgba(58,58,58,.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;border-radius:99px;padding:5px 11px 5px 7px;font-size:12px;font-weight:700}
+.vis .play svg{width:16px;height:16px;fill:currentColor}
+/* mini móvil del kit */
+.mini{position:absolute;left:50%;top:18px;width:170px;margin-left:-85px;height:190px;border-radius:26px 26px 0 0;padding:7px 7px 0;background:linear-gradient(145deg,#4a4a4a,#2c2c2c)}
+.mini-in{height:100%;border-radius:20px 20px 0 0;background:#fbf8f3;padding:16px 10px 0}
+.mini-in i{display:block;font-style:normal;font-size:11px;font-weight:700;margin-bottom:8px}
+.mini-in .urg{display:flex;align-items:center;justify-content:center;gap:5px;border-radius:12px;padding:10px 6px;background:var(--terra);color:#fff;font-size:11.5px;font-weight:700;box-shadow:0 8px 18px -8px rgba(208,135,112,.9);animation:late 2.4s ease-in-out infinite}
+.mini-in .urg svg{width:12px;height:12px;fill:currentColor}
+.mini-in .op{height:22px;border-radius:9px;background:#fff;margin-top:6px;box-shadow:0 1px 0 var(--linea)}
+@keyframes late{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+/* 5 noches */
+.noches{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;align-items:end;padding:22px 18px 18px}
+.noches span{display:grid;justify-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--salvia-d)}
+.noches i{display:block;width:100%;border-radius:10px;background:var(--salvia-d)}
+.noches span:nth-child(n+3) i{background:rgba(109,146,120,.35)}
+.noches .luna{width:22px;height:22px;fill:var(--antracita);opacity:.75}
+/* mini gráfico */
+.vis.graf{background:#fff}
+.vis.graf svg{position:absolute;inset:14px 14px 8px;width:calc(100% - 28px);height:calc(100% - 22px)}
+.vis.graf .linea{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s cubic-bezier(.4,.1,.2,1)}
+.vis.graf.ver .linea{stroke-dashoffset:0}
+.mas-info{margin-top:12px}
+.mas-info details{padding:0 14px}
+.mas-info summary{font-size:15px;padding:13px 0}
+.mas-info .videos{border:0;border-radius:0;margin:0 -14px}
+.mas-info .vitrina{margin:0 -8px 12px}
+
+/* 6 · Paloma, breve */
+.pal{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:start}
+.pal img{width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:top;box-shadow:0 0 0 3px #fff,0 0 0 4px var(--salvia)}
+.pal .bur{background:#fff;border:1px solid var(--linea);border-radius:4px 20px 20px 20px;padding:13px 15px}
+.pal .bur p{font-size:16.5px;line-height:1.45;font-style:italic}
+.pal .bur b{display:block;margin-top:8px;font-size:13.5px;font-style:normal}
+.pal .bur span{font-size:13px;color:var(--suave);font-weight:400}
+
+/* 7 · Precio */
+.incl{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 10px}
+.incl>div{display:grid;justify-items:center;gap:6px;text-align:center;background:rgba(243,237,228,.07);border:1px solid rgba(243,237,228,.12);border-radius:14px;padding:12px 6px;font-size:13px;line-height:1.25;color:rgba(243,237,228,.88)}
+.incl svg,.datos svg{width:22px;height:22px;stroke:var(--salvia);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.datos{position:relative;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:14px 0 18px;font-size:14px;color:rgba(243,237,228,.85)}
+.datos li{display:flex;align-items:center;gap:8px}
+.datos svg{width:17px;height:17px;flex:none}
+.descuento{font-size:14px}
+
+/* 8 · Final */
+.final h2 em{display:block}
+.final .alt2{margin:24px auto 0;max-width:none;text-align:center;font-size:15px;color:var(--suave)}
+.final .alt2 a{color:var(--salvia-d);font-weight:700}
+@media (prefers-reduced-motion:reduce){.carta,.chat-in .msg,.cambios.des li,.mini-in .urg{transition:none;animation:none}.chat-in .msg{opacity:1;transform:none}}
 </style>
+
 <script src="https://app.metodosynesis.com/comun/consentimiento.js"></script>
 <script src="https://app.metodosynesis.com/comun/visita.js" defer></script>
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-W8LQ6VT3');</script>
@@ -267,12 +398,17 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 <body>
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W8LQ6VT3" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
-<!-- 1 · PRINCIPIO + EGOCENTRISMO: su peque, su escena, y que puede empezar hoy -->
+<!-- 1 · PRINCIPIO: el resultado que quiere -->
 <header class="portada" id="arriba">
   <div class="dentro">
     <img class="logo" src="/media/fotos/logo-principal.svg" alt="Método Synesis" height="22">
-    <p class="para"><img src="/media/fotos/paloma-recurso.jpg" alt="" width="26" height="26"><span data-t="para">Para ti y tu peque</span></p>
+    <p class="para"><img src="/media/fotos/paloma-recurso.jpg" alt="" width="26" height="26"><span data-t="para">Con Paloma · peques de 2 a 6 años</span></p>
     <h1 data-t="h1"></h1>
+    <div class="chips-h" data-solo-curso>
+      <span><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>5 vídeos cortos</span>
+      <span><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>Kit para el momento</span>
+      <span><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Tu avance semanal</span>
+    </div>
     <p class="sub" data-t="sub"></p>
     <div data-zona="compra-portada"></div>
   </div>
@@ -280,127 +416,117 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 
 <main class="hoja">
 
-  <!-- 2 · CONTRASTE: su escena de ahora frente a lo que cambia -->
+  <!-- 2 · EGOCENTRISMO: su día, como se lo contaría a una amiga -->
   <section data-solo-curso>
-    <h2>Lo que vives hoy. <em>Y lo que puede cambiar.</em></h2>
-    <div class="contraste">
-      <div class="lado ahora"><h3>Ahora</h3><p data-t="ahora"></p></div>
-      <div class="flecha" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg></div>
-      <div class="lado despues"><h3>Cuando termines los 5 vídeos</h3><p data-t="despues"></p></div>
+    <h2>¿Te suena?</h2>
+    <div class="chat" id="chat">
+      <div class="chat-cab"><span class="av">L</span><div><b>Laura</b><span>en línea</span></div></div>
+      <div class="chat-in" data-t="chat"></div>
     </div>
+    <p class="sola">No eres la única. <em>Y no es culpa tuya.</em></p>
   </section>
 
-  <!-- 3 · TANGIBLE + VISUAL: qué tienes al entrar (vídeos, kit y evolución), enseñado, no contado -->
+  <!-- 3 · EMOCIONAL + TANGIBLE: lo que ves vs. lo que te está diciendo -->
   <section data-solo-curso>
-    <h2>Qué tienes al entrar</h2>
-    <p class="intro">Todo abierto desde el primer minuto. A tu ritmo, en el móvil.</p>
+    <h2>Detrás de cada <span data-t="que"></span>, <em>hay un mensaje.</em></h2>
+    <div class="trad-cab"><span>Lo que ves</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>Lo que te dice</span></div>
+    <div class="cartas" data-t="cartas"></div>
+    <div class="trad-pie"><span>Toca cada una</span><span>Ejemplos</span></div>
+    <p class="clave" data-t="clave"></p>
+  </section>
 
-    <!-- 3a · Los vídeos, con un trocito en bucle -->
-    <div class="bloque">
-      <div class="cab"><span class="num">1</span><div><h3>5 vídeos con Paloma</h3><p data-t="total-videos"></p></div></div>
-      <figure class="preview">
-        <video data-t-src="clip" muted loop playsinline autoplay preload="metadata" aria-label="Fragmento de uno de los vídeos, sin sonido"></video>
-        <figcaption>Un trocito del vídeo 3, sin sonido</figcaption>
-      </figure>
-      <ol class="videos" data-t="videos"></ol>
+  <!-- 4 · CONTRASTE -->
+  <section data-solo-curso>
+    <h2>Lo que cambia <em>en ti</em></h2>
+    <div class="interruptor" id="interruptor" role="tablist" aria-label="Comparar hoy y con el taller">
+      <button type="button" role="tab" data-lado="hoy" aria-selected="true">Hoy</button>
+      <button type="button" role="tab" data-lado="des" aria-selected="false">Con el taller</button>
     </div>
+    <ul class="cambios" id="cambios" data-t="cambios" aria-live="polite"></ul>
+  </section>
 
-    <!-- 3b · El kit: se ve lo que hace, pero las respuestas quedan dentro -->
-    <div class="bloque">
-      <div class="cab"><span class="num">2</span><div><h3 data-t="kit-nombre">Tu kit interactivo</h3><p data-t="kit-intro"></p></div></div>
-      <div class="vitrina">
-        <div class="pestanas" role="tablist" data-t="kit-tabs"></div>
-        <div class="escenario">
-          <div class="disp" aria-hidden="true">
-            <div class="disp-in">
-              <div class="sb"><span>21:47</span><i class="isla"></i><span class="sb-ic"><svg viewBox="0 0 18 12"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1" opacity=".35"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="2" y="2" width="14" height="8" rx="2"/><rect x="24" y="4" width="2" height="4" rx="1"/></svg></span></div>
-              <div class="app-cab"><img src="/media/fotos/isotipo-192.png" alt="" width="22" height="22"><b data-t="kit-app">Kit</b><span class="app-av"><img src="/media/fotos/paloma-recurso.jpg" alt="" width="22" height="22"></span></div>
-              <div class="pantallas" data-t="kit-pantallas"></div>
-              <i class="home"></i>
+  <!-- 5 · TANGIBLE: el producto contado como su primera semana -->
+  <section data-solo-curso>
+    <h2>Tu primera semana</h2>
+    <ol class="semana">
+      <li class="dia"><span class="cuando">Esta noche</span>
+        <div class="tarj"><div class="vis"><video data-t-src="clip" muted loop playsinline autoplay preload="metadata" aria-label="Fragmento de un vídeo, sin sonido"></video><span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span data-t="v1"></span></span></div>
+          <div class="pie"><b>Entiendes qué le pasa por dentro</b><span data-t="v1min"></span></div></div></li>
+      <li class="dia"><span class="cuando">La próxima vez que pase</span>
+        <div class="tarj"><div class="vis"><div class="mini"><div class="mini-in"><i data-t="kit-app">Kit</i><div class="urg"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Está pasando ahora</div><div class="op"></div><div class="op"></div></div></div></div>
+          <div class="pie"><b>Abres el kit y sabes qué hacer</b><span>En el móvil</span></div></div></li>
+      <li class="dia"><span class="cuando">Cada noche</span>
+        <div class="tarj"><div class="vis"><div class="noches"><span><i style="height:46px"></i>1</span><span><i style="height:58px"></i>2</span><span><i style="height:70px"></i>3</span><span><i style="height:82px"></i>4</span><span><i style="height:94px"></i>5</span></div></div>
+          <div class="pie"><b>Un vídeo corto, cuando se duerma</b><span data-t="total"></span></div></div></li>
+      <li class="dia"><span class="cuando">El domingo</span>
+        <div class="tarj"><div class="vis graf" id="graf"><svg viewBox="0 0 300 120" fill="none" aria-label="Ejemplo de avance semanal">
+              <g stroke="rgba(58,58,58,.08)"><path d="M0 20H300M0 60H300M0 100H300"/></g>
+              <path class="linea" d="M20 88 L100 78 L180 52 L270 30" stroke="#6d9278" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>
+              <g fill="#6d9278"><circle cx="20" cy="88" r="6"/><circle cx="100" cy="78" r="6"/><circle cx="180" cy="52" r="6"/><circle cx="270" cy="30" r="8" fill="#D08770"/></g>
+              <g font-size="13" font-weight="700" fill="#3A3A3A" font-family="DM Sans"><text x="14" y="112">3</text><text x="94" y="104">4</text><text x="174" y="78">6</text><text x="264" y="58">7</text></g></svg></div>
+          <div class="pie"><b>Ves cuánto habéis avanzado</b><span>Ejemplo</span></div></div></li>
+    </ol>
+    <div class="mas-info">
+      <details><summary>Ver los 5 vídeos</summary><ol class="videos" data-t="videos"></ol></details>
+      <details style="margin-top:8px"><summary>Ver el kit por dentro</summary>
+        <div class="vitrina">
+          <div class="pestanas" role="tablist" data-t="kit-tabs"></div>
+          <div class="escenario">
+            <div class="disp" aria-hidden="true">
+              <div class="disp-in">
+                <div class="sb"><span>21:47</span><i class="isla"></i><span class="sb-ic"><svg viewBox="0 0 18 12"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1" opacity=".35"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="2" y="2" width="14" height="8" rx="2"/><rect x="24" y="4" width="2" height="4" rx="1"/></svg></span></div>
+                <div class="app-cab"><img src="/media/fotos/isotipo-192.png" alt="" width="22" height="22"><b data-t="kit-app">Kit</b><span class="app-av"><img src="/media/fotos/paloma-recurso.jpg" alt="" width="22" height="22"></span></div>
+                <div class="pantallas" data-t="kit-pantallas"></div>
+                <i class="home"></i>
+              </div>
             </div>
           </div>
+          <div class="kit-txt" aria-live="polite"><h4 data-t="kit-t"></h4><p data-t="kit-p"></p></div>
         </div>
-        <div class="kit-txt" aria-live="polite"><h4 data-t="kit-t"></h4><p data-t="kit-p"></p></div>
-      </div>
-    </div>
-
-    <!-- 3c · La evolución: cada domingo, una pregunta y el gráfico que sube -->
-    <div class="bloque">
-      <div class="cab"><span class="num">3</span><div><h3>Tu evolución, semana a semana</h3><p>Cada domingo por la noche, una pregunta. Respondes en diez segundos y ves cómo avanzáis.</p></div></div>
-      <div class="evo" id="evo">
-        <div class="evo-paso"><span class="evo-dia">Domingo, 21:45</span>
-          <div class="aviso"><img src="/media/fotos/isotipo-192.png" alt="" width="28" height="28"><div><b>Método Synesis</b><span data-t="evo-aviso"></span></div></div></div>
-        <div class="evo-paso"><span class="evo-dia">Respondes</span>
-          <div class="escala"><p data-t="evo-pregunta"></p><div class="nums" aria-hidden="true"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i class="si">6</i><i>7</i><i>8</i><i>9</i><i>10</i></div><small><span>Nada</span><span>Total</span></small></div></div>
-        <div class="evo-paso"><span class="evo-dia">Y ves tu avance</span>
-          <div class="curva"><b>Tu control, semana a semana</b>
-            <svg viewBox="0 0 300 130" fill="none" aria-label="Ejemplo: de 3 a 7 en cuatro semanas">
-              <g stroke="rgba(58,58,58,.1)"><path d="M20 20H290M20 60H290M20 100H290"/></g>
-              <g font-size="10" fill="rgba(58,58,58,.55)" font-family="DM Sans"><text x="4" y="24">10</text><text x="8" y="64">5</text><text x="8" y="104">0</text>
-                <text x="30" y="124">Sem 1</text><text x="108" y="124">Sem 2</text><text x="186" y="124">Sem 3</text><text x="258" y="124">Sem 4</text></g>
-              <path class="linea" d="M45 76 L123 68 L201 52 L279 44" stroke="#6d9278" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>
-              <g fill="#6d9278"><circle class="pt" cx="45" cy="76" r="5"/><circle class="pt" cx="123" cy="68" r="5"/><circle class="pt" cx="201" cy="52" r="5"/><circle class="pt" cx="279" cy="44" r="6" fill="#D08770"/></g>
-              <g font-size="11" font-weight="700" fill="#3A3A3A" font-family="DM Sans"><text class="pt" x="40" y="94">3</text><text class="pt" x="118" y="86">4</text><text class="pt" x="196" y="70">6</text><text class="pt" x="274" y="34">7</text></g>
-            </svg>
-            <small>Ejemplo. Ver que subes, aunque sea un punto, ayuda a seguir.</small></div></div>
-      </div>
+      </details>
     </div>
   </section>
 
-  <!-- 5 · EMOCIONAL: Paloma explica cómo le va a ayudar -->
+  <!-- 6 · EMOCIONAL: quién te lo enseña -->
   <section>
-    <div class="paloma">
-      <p data-t="nota1"></p>
-      <p data-t="nota2"></p>
-      <p>He grabado estos vídeos con lo esencial que le explicaría a una familia en tu situación. Para que esta misma semana tengas por dónde empezar.</p>
-      <div class="firma"><img src="/media/fotos/paloma-recurso.jpg" alt="" width="44" height="44"><div><b>Paloma Robles</b><span>Educadora infantil</span></div></div>
-    </div>
-    <figure class="caso" data-solo-curso>
-      <blockquote data-t="caso"></blockquote>
-      <figcaption>Paloma, sobre lo que más le cuentan las familias</figcaption>
-    </figure>
+    <div class="pal"><img src="/media/fotos/paloma-recurso.jpg" alt="Paloma Robles" width="64" height="64">
+      <div class="bur"><p data-t="pal"></p><b>Paloma Robles <span>· Educadora infantil</span></b></div></div>
   </section>
 
-  <!-- 6 · CONTRASTE DE PRECIO -->
+  <!-- 7 · PRECIO -->
   <section id="precio">
     <div class="precio">
       <span class="lanz">Precio de lanzamiento</span>
       <div class="cifra"><s>59&nbsp;€</s>37&nbsp;€<small>pago único</small></div>
-      <ul class="comparar">
-        <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>5 vídeos, tu kit interactivo y tu seguimiento semanal. Sin cuotas ni suscripción.</span></li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Es tuyo para siempre: vuelve a verlo cada vez que lo necesites.</span></li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Lo empiezas esta noche, no dentro de semanas.</span></li>
+      <div class="incl">
+        <div><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>5 vídeos con Paloma</div>
+        <div><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>Kit en el móvil</div>
+        <div><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Avance semanal</div>
+      </div>
+      <ul class="datos">
+        <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-t="r-tiempo"></span></li>
+        <li><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M6 21v-1a6 6 0 0 1 12 0v1"/></svg>De 2 a 6 años</li>
+        <li><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Acceso al momento</li>
+        <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Tuyo para siempre</li>
       </ul>
-      <p class="descuento"><b>Y si más adelante quieres que Paloma te acompañe</b>, te descontamos estos 37&nbsp;€ del acompañamiento.</p>
+      <p class="descuento">Si luego quieres que Paloma te acompañe, <b>te descontamos estos 37&nbsp;€</b>.</p>
       <div data-zona="compra-precio"></div>
     </div>
   </section>
 
-  <!-- 6b · ALTERNATIVA: quien prefiere el acompañamiento -->
-  <section class="alt">
-    <img src="/media/fotos/paloma-recurso.jpg" alt="" width="52" height="52">
-    <div>
-      <h3>¿Prefieres que Paloma te acompañe?</h3>
-      <p>Reserva una llamada para charlar conmigo y ver cómo abordaríamos tu caso.</p>
-      <a class="cta-sec" id="cta-minicurso-reserva" href="/reserva/">Reservar llamada</a>
-    </div>
-  </section>
-
-  <!-- 7 · DUDAS -->
-  <section>
-    <h2>Dudas rápidas</h2>
-    <details><summary>¿Y si no tengo tiempo?</summary><p data-t="tiempo"></p></details>
-    <details><summary>¿Sirve para la edad de mi peque?</summary><p>Está pensado para peques de 2 a 6 años, la etapa en la que más se repiten estas escenas.</p></details>
-    <details><summary>¿Cuándo tengo acceso?</summary><p>Al momento. Al pagar te llega un email con tu acceso y entras desde el móvil.</p></details>
+  <!-- Dudas que quedan -->
+  <section data-solo-curso>
+    <details><summary>¿Y si ya lo he probado todo?</summary><p data-t="probado"></p></details>
     <details><summary>¿Me va a servir?</summary><p data-t="servir"></p></details>
   </section>
 
-  <!-- 8 · FINAL: cerrar con su peque y con esta noche -->
-  <section class="final">
+  <!-- 8 · FINAL: vuelve a su escena -->
+  <section class="final" data-solo-curso>
     <div class="noche" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></div>
     <h2 data-t="final-h"></h2>
     <p data-t="final-p"></p>
     <div data-zona="compra-final"></div>
+    <p class="alt2">¿Prefieres que Paloma te acompañe? <a id="cta-minicurso-reserva" href="/reserva/">Reserva una llamada</a></p>
   </section>
 
   <p class="legal"><a href="https://metodosynesis.com/politica-de-privacidad" target="_blank" rel="noopener">Privacidad</a><a href="https://metodosynesis.com/aviso-legal" target="_blank" rel="noopener">Aviso legal</a></p>
@@ -447,9 +573,43 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
       caso: '«Muchas madres me cuentan algo muy parecido: las llaman de la guarde casi cada semana porque su peque muerde. Le riñen, se lo explican mil veces, y nada. Cuando entienden que ese mordisco es su forma de decir «no puedo más», empiezan a adelantarse a esos momentos. Y poco a poco dejan de llamarlas.»'
     }
   };
+
+  /* ── V3: textos cortos por taller (p = nombre del peque o «tu peque») ── */
+  var EYE='<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>',
+      HABLA='<svg viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>',
+      GIRA='<svg class="gira" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>';
+  var V3 = {
+    rabietas: {
+      h1: function (p) { return 'Que la próxima rabieta de ' + p + ' no acabe contigo gritando.'; },
+      em: 'Esta noche empiezas a cambiarlo.',
+      chat: [['h', '18:42'], ['y', 'Otra vez en el parque 😩'], ['y', 'Se ha tirado al suelo y todo el mundo mirando'], ['y', 'He acabado gritándole…'], ['h', '22:10'], ['y', 'Ya duerme. Y yo sintiéndome fatal'], ['e', 'Te entiendo. A mí me pasa igual 🫂', '❤️']],
+      que: 'rabieta',
+      cartas: [['Se tira al suelo', '«Estoy desbordado. Ayúdame a calmarme.»'], ['Grita «¡no quiero!»', '«No sé parar lo que siento.»'], ['Explota por algo pequeño', '«Llevo todo el día aguantando.»']],
+      clave: 'Cuando entiendes el mensaje, <em>sabes qué hacer.</em>',
+      cambios: [['Razonas y acabas gritando', 'Sabes qué decir en segundos'], ['Cada rabieta te pilla por sorpresa', 'Ves venir la rabieta'], ['Te acuestas con culpa', 'Te acuestas en paz']],
+      pal: 'Lo que más me cuentan las familias es justo esto. Cuando entienden qué le pasa a su peque, las rabietas empiezan a durar mucho menos.',
+      finalH: 'La próxima rabieta va a llegar. <em>Esta vez, sabrás qué hacer.</em>'
+    },
+    pega: {
+      h1: function (p) { return 'Que cuando ' + p + ' pegue o muerda, sepas exactamente qué hacer.'; },
+      em: 'Sin gritos. Aunque todos miren.',
+      chat: [['h', '10:15'], ['y', 'Me han vuelto a llamar de la guarde 😞'], ['y', 'Ha mordido a otro niño'], ['h', '18:30'], ['y', 'Y en el parque le ha pegado a una niña. Todas mirándome'], ['y', 'Ya no sé qué más hacer'], ['e', 'Uf, te entiendo. A mí me pasó igual 🫂', '❤️']],
+      que: 'golpe',
+      cartas: [['Muerde en la guarde', '«Estoy cansado y no puedo más.»'], ['Pega cuando le quitan algo', '«Estoy enfadado y no sé decírtelo.»'], ['Empuja a otro niño', '«Quiero jugar y no sé cómo pedirlo.»']],
+      clave: 'Cuando entiendes el mensaje, <em>puedes enseñarle otra forma de decirlo.</em>',
+      cambios: [['Riñes y vuelve a pasar', 'Entiendes cada golpe'], ['Te tensas en el parque', 'Te adelantas al momento'], ['Te bloqueas cuando miran', 'Sabes qué hacer delante de todos']],
+      pal: 'Lo que más me cuentan las familias es justo esto. Cuando entienden que ese golpe es su forma de decir algo, se adelantan. Y poco a poco deja de pasar.',
+      finalH: 'El próximo golpe va a llegar. <em>Esta vez, sabrás qué hacer.</em>'
+    }
+  };
+  var ICO_NO = '<svg class="no" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>', ICO_SI = '<svg class="si" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   function SERVIR(p) {
     return 'Está hecho para cambiar tu forma de ver a ' + p + '. Cuando entiendes qué le pasa, sabes cómo actuar. ' +
       'Los vídeos te dan las claves y el cambio llega al probarlas en casa. No lo harás a ciegas: el kit te guía en tu caso y cada semana ves cómo avanzas.';
+  }
+  function PROBADO(p) {
+    return 'Es lo más normal: casi todas las familias que llegan lo han probado todo. Lo que suele faltar no es otra técnica, sino entender qué le pasa a ' + p + ' en ese momento. ' +
+      'Ese es el punto de partida del taller. Y a partir de ahí, el kit te dice qué hacer en tu caso.';
   }
   var DEMO = { nombre_hijo: 'Lucía', angulo: 'rabietas', s3_bucle_hace: 'Se tira al suelo en el súper cuando le dices que no' };
 
@@ -464,7 +624,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
   var datos = {};
 
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-  function pend(s) { return esc(s).replace(/\[([^\]]+)\]/g, '<span class="pend">[$1]</span>'); }
   function poner(k, html) { document.querySelectorAll('[data-t="' + k + '"]').forEach(function (el) { el.innerHTML = html; }); }
 
   function enlacePago() {
@@ -486,70 +645,97 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
     d.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
     d.addEventListener('touchend', function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) verKit(kitActual + (dx < 0 ? 1 : -1)); x0 = null; });
   })();
-  function botonCompra(id) {
-    var c = CURSOS[curso];
-    return '<a class="cta" id="cta-minicurso-' + id + '" href="' + esc(enlacePago()) + '" data-compra>Empezar esta noche <span>· 37 €</span></a>' +
-      '<div class="garantias">' +
-      '<span><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Pago seguro con Stripe</span>' +
-      '<span><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Acceso al momento</span></div>';
+  var MICRO = '<div class="micro garantias">' +
+    '<span><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Acceso al momento</span>' +
+    '<span><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Pago único y seguro</span>' +
+    '<span><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>Desde el móvil</span></div>';
+  function botonCompra(z) {
+    var txt = z === 'precio' ? 'Quiero empezar esta noche' : 'Empezar esta noche';
+    return '<a class="cta" id="cta-minicurso-' + z + '" href="' + esc(enlacePago()) + '" data-compra>' + txt + ' <span>· 37 €</span></a>' + MICRO;
   }
   function selector() {
     return '<div class="selector">' +
-      '<button type="button" data-elige="rabietas"><span>Rabietas<small>Explota y no sabes cómo pararlo</small></span><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>' +
-      '<button type="button" data-elige="pega"><span>Pega y muerde<small>Pega, muerde o empuja</small></span><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button></div>';
+      '<button type="button" data-elige="rabietas"><span>Tiene rabietas<small>Explota por todo y no sabes cómo pararlo</small></span><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>' +
+      '<button type="button" data-elige="pega"><span>Pega o muerde<small>Pega, muerde o empuja, en casa o en la guarde</small></span><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button></div>';
+  }
+
+  /* Interruptor Hoy / Con el taller: cambia solo una vez al verlo; luego manda ella */
+  var tocado = false;
+  function lado(des) {
+    document.getElementById('cambios').classList.toggle('des', des);
+    document.getElementById('interruptor').classList.toggle('des', des);
+    document.querySelectorAll('[data-lado]').forEach(function (b) { b.setAttribute('aria-selected', (b.getAttribute('data-lado') === 'des') === des ? 'true' : 'false'); });
+  }
+  document.querySelectorAll('[data-lado]').forEach(function (b) { b.addEventListener('click', function () { tocado = true; lado(b.getAttribute('data-lado') === 'des'); }); });
+  var cam = document.getElementById('cambios');
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    new IntersectionObserver(function (es, o) { es.forEach(function (e) { if (e.isIntersecting) { o.disconnect(); setTimeout(function () { if (!tocado) lado(true); }, 1600); } }); }, { threshold: .6 }).observe(cam);
   }
 
   function pintar() {
-    var peque = datos.nombre_hijo ? esc(datos.nombre_hijo) : 'tu peque';
+    var conNombre = !!datos.nombre_hijo, peque = conNombre ? esc(datos.nombre_hijo) : 'tu peque';
     if (!curso) {
-      poner('h1', 'Empieza esta noche por lo que más te preocupa. <em>Con Paloma, y a tu ritmo.</em>');
-      poner('sub', '5 vídeos cortos para entender a tu peque y saber qué hacer tú en el momento difícil. Elige el tuyo:');
+      poner('h1', 'Que el momento más difícil del día <em>deje de acabar en gritos.</em>');
+      poner('sub', 'Un taller corto con Paloma para empezar esta noche. ¿Qué te está pasando?');
       document.querySelector('[data-zona="compra-portada"]').innerHTML = selector();
-      document.querySelectorAll('[data-solo-curso],#precio,.final').forEach(function (el) { el.hidden = true; });
-      poner('nota1', 'Con estos vídeos vas a entender qué le pasa a tu peque por dentro en esos momentos, y por qué a veces lo que haces no funciona.');
-      poner('nota2', 'Y el kit te enseña a aplicarlo en tu casa, en tu situación concreta: qué hacer tú cuando llega el momento difícil.');
-      poner('servir', SERVIR('tu peque'));
+      document.querySelectorAll('[data-solo-curso],#precio').forEach(function (el) { el.hidden = true; });
+      poner('pal', 'Mi día a día son peques de 2 a 6 años y sus familias. Elige lo que te está pasando y empezamos esta noche.');
       document.querySelectorAll('[data-elige]').forEach(function (b) { b.addEventListener('click', function () { curso = b.getAttribute('data-elige'); pintar(); scrollTo({ top: 0 }); }); });
       return;
     }
-    var c = CURSOS[curso];
+    var c = CURSOS[curso], v = V3[curso];
     document.querySelectorAll('[hidden]').forEach(function (el) { el.hidden = false; });
-    poner('para', 'Para ti y ' + (datos.nombre_hijo ? peque : 'tu peque'));
-    poner('h1', esc(c.h1(peque)) + ' <em>Esta noche puedes empezar a cambiarlo.</em>');
-    poner('sub', esc(c.sub(peque)));
-    poner('ahora', datos.s3_bucle_hace ? '<span class="cita">«' + esc(datos.s3_bucle_hace) + '»</span>. ' + esc(c.ahora.split('. ').slice(1).join('. ')) : esc(c.ahora));
-    poner('despues', esc(c.despues(peque)));
-    poner('videos', c.videos.map(function (v, i) { return '<li><span class="n">' + (i + 1) + '</span><span><b>' + esc(v[0]) + '</b></span><span class="min">' + v[1] + ' min</span></li>'; }).join(''));
-    var mins = c.videos.map(function (v) { return v[1]; }), total = mins.reduce(function (a, b) { return a + b; }, 0);
-    poner('tiempo', 'Son 5 vídeos de entre ' + Math.min.apply(null, mins) + ' y ' + Math.max.apply(null, mins) + ' minutos, unos ' + total + ' en total. Puedes ver uno cada noche, cuando ' + peque + ' se duerma.');
-    poner('total-videos', 'Cortos, para ver uno cada noche. Unos ' + c.videos.reduce(function (a, v) { return a + v[1]; }, 0) + ' minutos en total.');
-    var clip = document.querySelector('[data-t-src="clip"]');
-    if (c.clip.charAt(0) !== '[') { clip.poster = c.poster; clip.src = c.clip; } else { clip.closest('.preview').innerHTML = '<span class="pend" style="margin:auto;color:#fff">' + esc(c.clip) + '</span>'; clip = null; }
-    poner('kit-nombre', esc(c.kitNombre) + ' <small style="font-weight:400;color:var(--suave)">(interactivo)</small>');
-    poner('kit-intro', esc(c.kitIntro));
+    if (conNombre) poner('para', 'Con Paloma · para ti y ' + peque);
+    poner('h1', esc(v.h1(peque)) + ' <em>' + esc(v.em) + '</em>');
+    poner('sub', '');
+    var ch = v.chat.slice();
+    if (datos.s3_bucle_hace) ch.splice(2, 1, ['y', datos.s3_bucle_hace, '', 1]);
+    var t = 0;
+    poner('chat', ch.map(function (m) {
+      if (m[0] === 'h') return '<span class="hora">' + esc(m[1]) + '</span>';
+      t += 1;
+      return '<div class="msg ' + (m[0] === 'y' ? 'yo' : 'ella') + (m[3] ? ' suya' : '') + '" style="transition-delay:' + (t * .35) + 's">' + esc(m[1]) + (m[0] === 'y' ? '<small>✓✓</small>' : '') + (m[2] ? '<span class="reac">' + m[2] + '</span>' : '') + '</div>';
+    }).join(''));
+    poner('que', v.que);
+    poner('cartas', v.cartas.map(function (k, i) {
+      return '<button type="button" class="carta" data-carta aria-label="' + esc(k[0]) + ': ' + esc(k[1]) + '"><span class="cara f"><span class="ic">' + EYE + '</span><p>' + esc(k[0]) + '</p>' + GIRA + '</span><span class="cara b"><span class="ic">' + HABLA + '</span><p>' + esc(k[1]) + '</p>' + GIRA + '</span></button>';
+    }).join(''));
+    document.querySelectorAll('[data-carta]').forEach(function (b) { b.addEventListener('click', function () { b.classList.toggle('vuelta'); }); });
+    poner('clave', v.clave);
+    poner('cambios', v.cambios.map(function (x) { return '<li><span class="ic">' + ICO_NO + ICO_SI + '</span><div><p class="h">' + esc(x[0]) + '</p><p class="d">' + esc(x[1]) + '</p></div></li>'; }).join(''));
+    poner('videos', c.videos.map(function (x, i) { return '<li><span class="n">' + (i + 1) + '</span><span><b>' + esc(x[0]) + '</b></span><span class="min">' + x[1] + ' min</span></li>'; }).join(''));
+    var mins = c.videos.map(function (x) { return x[1]; }), total = mins.reduce(function (a, b) { return a + b; }, 0);
+    poner('v1', esc(c.videos[0][0]));
+    poner('v1min', c.videos[0][1] + ' min');
+    poner('total', 'Unos ' + total + ' min en total');
+    poner('r-tiempo', 'Vídeos de ' + Math.min.apply(null, mins) + ' a ' + Math.max.apply(null, mins) + ' min');
+    var clip = document.querySelector('[data-t-src="clip"]'); clip.poster = c.poster; clip.src = c.clip;
     poner('kit-app', esc(c.kitNombre));
     poner('kit-tabs', c.kit.map(function (k, i) { return '<button type="button" role="tab" data-kit="' + i + '">' + esc(k.tab) + '</button>'; }).join(''));
     poner('kit-pantallas', c.kit.map(function (k) { return '<div class="pant">' + k.h + '</div>'; }).join(''));
     verKit(0);
     document.querySelectorAll('[data-kit]').forEach(function (b) { b.addEventListener('click', function () { verKit(+b.getAttribute('data-kit')); }); });
-    poner('evo-aviso', '¿Cómo ha ido la semana con ' + peque + '?');
-    poner('evo-pregunta', '¿Cuánto control has sentido esta semana cuando ' + peque + ' ' + c.situacion + '?');
-    poner('caso', esc(c.caso));
-    poner('nota1', 'Con estos 5 vídeos vas a entender qué le pasa a ' + peque + ' por dentro cuando ' + c.situacion + ', y por qué a veces lo que haces no funciona.');
-    poner('nota2', 'Y el kit te enseña a aplicarlo en tu casa, en tu situación concreta: qué hacer tú en ese momento, paso a paso.');
-    poner('servir', SERVIR(peque));
-    poner('final-h', 'Esta noche, cuando ' + peque + ' se duerma, <em>ve el primer vídeo.</em>');
-    poner('final-p', 'Son ' + c.videos[0][1] + ' minutos. Mañana ya sabrás algo que hoy no sabías de lo que le pasa.');
+    poner('pal', esc(v.pal));
+    poner('probado', esc(PROBADO(peque)));
+    poner('servir', esc(SERVIR(peque)));
+    poner('final-h', v.finalH);
+    poner('final-p', 'Esta noche, cuando ' + peque + ' se duerma: ' + c.videos[0][1] + ' minutos.');
     poner('fija', esc(c.nombre));
     ['portada', 'precio', 'final'].forEach(function (z) { document.querySelector('[data-zona="compra-' + z + '"]').innerHTML = botonCompra(z); });
     document.querySelector('#fija .cta').setAttribute('href', enlacePago());
-    try { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: 'synesis_minicurso_vista', curso: curso, personalizada: !!datos.nombre_hijo, origen: origen || 'directo' }); } catch (e) {}
+    try { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: 'synesis_minicurso_vista', curso: curso, personalizada: conNombre, origen: origen || 'directo', version: 'v3' }); } catch (e) {}
   }
 
-  /* El gráfico de evolución se dibuja al verlo */
-  var evo = document.getElementById('evo');
-  if ('IntersectionObserver' in window) { new IntersectionObserver(function (es, o) { es.forEach(function (e) { if (e.isIntersecting) { evo.classList.add('ver'); o.disconnect(); } }); }, { threshold: .5 }).observe(evo); }
-  else evo.classList.add('ver');
+  /* Una sola vez al verlos: el chat se escribe, la primera carta se da la vuelta y el gráfico sube */
+  function alVer(el, fn, th) {
+    if (!el) return;
+    if (!('IntersectionObserver' in window)) return fn();
+    new IntersectionObserver(function (es, o) { es.forEach(function (e) { if (e.isIntersecting) { o.disconnect(); fn(); } }); }, { threshold: th || .4 }).observe(el);
+  }
+  var quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  alVer(document.getElementById('chat'), function () { document.getElementById('chat').classList.add('ver'); }, .3);
+  alVer(document.querySelector('.cartas'), function () { if (!quieto) setTimeout(function () { var c = document.querySelector('[data-carta]'); if (c && !c.classList.contains('vuelta')) c.classList.add('vuelta'); }, 900); }, .6);
+  alVer(document.getElementById('graf'), function () { document.getElementById('graf').classList.add('ver'); }, .5);
 
   /* Barra fija: aparece cuando el botón de la portada sale de la pantalla y se esconde al llegar al final */
   var fija = document.getElementById('fija');
