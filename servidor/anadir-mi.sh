@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Añade mi.metodosynesis.com (área de clientes del programa) a Caddy (HTTPS automático).
-# - Sirve /srv/sites/cursos.metodosynesis.com, que gestiona el conector Synesis Web
+# - Sirve /srv/sites/mi.metodosynesis.com, que gestiona el conector Synesis Web
 # - Cualquier ruta cae en index.html (la app decide qué pantalla mostrar)
 # - Nunca indexable por buscadores. SAMEORIGIN
 # - Si la configuración nueva no es válida, se restaura la anterior y las webs siguen igual
