@@ -96,15 +96,15 @@
   }
   function grafica(series, etiquetas) {
     // Gráfica 0-10 con varias líneas. series: [{nombre, color, valores}]
-    var W = 640, H = 220, pl = 28, pr = 12, pt = 12, pb = 28, w = W - pl - pr, h = H - pt - pb, n = etiquetas.length;
+    var W = 360, H = 170, pl = 24, pr = 10, pt = 10, pb = 24, w = W - pl - pr, h = H - pt - pb, n = etiquetas.length;
     var x = function (i) { return pl + (n < 2 ? w / 2 : (w * i) / (n - 1)); }, y = function (v) { return pt + h - (h * v) / 10; };
     var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Evolución de 0 a 10">';
-    [0, 5, 10].forEach(function (v) { s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="rgba(58,58,58,.1)"/><text x="' + (pl - 8) + '" y="' + (y(v) + 4) + '" font-size="12" text-anchor="end" fill="rgba(58,58,58,.55)">' + v + '</text>'; });
-    etiquetas.forEach(function (t, i) { s += '<text x="' + x(i) + '" y="' + (H - 8) + '" font-size="12" text-anchor="middle" fill="rgba(58,58,58,.55)">' + esc(t) + '</text>'; });
+    [0, 5, 10].forEach(function (v) { s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="rgba(58,58,58,.1)"/><text x="' + (pl - 8) + '" y="' + (y(v) + 4) + '" font-size="11" text-anchor="end" fill="rgba(58,58,58,.55)">' + v + '</text>'; });
+    etiquetas.forEach(function (t, i) { s += '<text x="' + x(i) + '" y="' + (H - 6) + '" font-size="11" text-anchor="middle" fill="rgba(58,58,58,.55)">' + esc(t) + '</text>'; });
     series.forEach(function (se) {
       var pts = se.valores.map(function (v, i) { return v == null ? null : [x(i), y(v)]; }).filter(Boolean);
       if (!pts.length) return;
-      s += '<path d="' + pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '" fill="none" stroke="' + se.color + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+      s += '<path d="' + pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '" fill="none" stroke="' + se.color + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
       pts.forEach(function (p) { s += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="4.5" fill="' + se.color + '"/>'; });
     });
     return s + '</svg>';
@@ -344,7 +344,7 @@
     }
     function portada() {
       var a = E.d.adulto || {};
-      app.innerHTML = barra('Tu programa') + '<main class="pagina cuest"><p class="eti">' + esc(def.duracion) + '</p><h1 class="titulo">' + esc(def.tipo === 'inicial' ? 'Antes de nuestra primera sesión' : (def.tipo === 'balance' ? 'Hola' + (a.nombre ? ', ' + primerNombre(a.nombre) : '') + ' 🌱' : 'Hola' + (a.nombre ? ', ' + primerNombre(a.nombre) : '') + ' 🌱')) + '</h1>' +
+      app.innerHTML = barra('Tu programa') + '<main class="pagina cuest"><p class="eti">' + esc(def.duracion) + '</p><h1 class="titulo">' + esc('Hola' + (a.nombre ? ', ' + primerNombre(a.nombre) : '') + ' 🌱') + '</h1>' +
         '<div class="carta">' + def.inicio.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '<p class="firma-c"><img src="' + FOTO + '" alt=""> ' + esc(def.firma) + '</p></div>' +
         '<button class="boton bloque" id="ya" type="button">' + (paso > 0 ? 'Seguir donde lo dejé' : 'Empezar') + '</button></main>';
       $('#ya').onclick = function () { paso = Math.max(1, paso); pantalla(); };

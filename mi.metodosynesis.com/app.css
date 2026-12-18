@@ -67,6 +67,8 @@ h2{font-size:18px;letter-spacing:-.015em;line-height:1.25}
 /* Inicio: sesiones */
 .tarjeta{background:var(--tarjeta);border:1px solid var(--linea);border-radius:20px;padding:18px}
 .tarjeta+.tarjeta{margin-top:12px}
+.tarjeta .sub{margin:4px 0 0}
+.tarjeta h2+.grafico{margin-top:12px}
 .sesiones .cab{display:flex;justify-content:space-between;align-items:baseline}
 .sesiones .cab span{font-size:13.5px;color:var(--suave)}
 .puntos{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:10px 0 14px}
@@ -116,6 +118,9 @@ h2{font-size:18px;letter-spacing:-.015em;line-height:1.25}
 .opciones{display:grid;gap:8px;margin-top:10px}
 .opciones button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--tarjeta);border:1.5px solid var(--linea);border-radius:14px;padding:12px 14px;cursor:pointer;font-size:15.5px;line-height:1.35;transition:border-color .15s,background .15s}
 .opciones button[aria-pressed=true]{border-color:var(--salvia);background:var(--claro)}
+.opciones.multi{display:flex;flex-wrap:wrap;gap:8px}
+.opciones.multi button{width:auto;border-radius:999px;padding:9px 14px 9px 11px;gap:8px;font-size:15px}
+.opciones.multi .caja{width:18px;height:18px;border-radius:50%}
 .opciones .radio{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid rgba(58,58,58,.3)}
 .opciones button[aria-pressed=true] .radio{border:6px solid var(--salvia-d)}
 .opciones .caja{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid rgba(58,58,58,.3);display:grid;place-items:center;color:transparent}
