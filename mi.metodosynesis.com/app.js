@@ -483,7 +483,7 @@
       var ids = {}; A.clientes.forEach(function (c) { ids[c.lead_id] = 1; }); A.adultos.forEach(function (a) { ids[a.lead_id] = 1; });
       var lista = Object.keys(ids);
       if (!lista.length) { A.leads = []; A.sesiones = []; return; }
-      return Promise.all([q('leads').select('id,nombre,email,telefono,hijo').in('id', lista), q('sesiones').select('lead_id,inicio,fin,url_reunion,estado,tipo').in('lead_id', lista).eq('tipo', 'incluida').neq('estado', 'cancelada').order('inicio')])
+      return Promise.all([q('leads').select('id,nombre,email,telefono,hijo').in('id', lista), q('sesiones').select('lead_id,inicio,fin,url_reunion,estado,tipo').in('lead_id', lista).eq('tipo', 'incluida').not('estado', 'in', '(cancelada,no_asistio)').order('inicio')])
         .then(function (rr) { rr.forEach(function (x) { if (x.error) throw x.error; }); A.leads = rr[0].data; A.sesiones = rr[1].data; });
     });
   }
@@ -538,17 +538,27 @@
     return 'https://wa.me/' + t + '?text=' + encodeURIComponent(textoWhatsapp(a));
   }
   function md(t) {
-    var out = [], lista = false;
+    var out = [], lista = false, tabla = false;
     String(t || '').split('\n').forEach(function (l) {
       var x = esc(l).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>');
+      if (/^\s*\|/.test(l)) {
+        if (/^\s*\|[\s:|-]+\|\s*$/.test(l)) return;
+        if (!tabla) { if (lista) { out.push('</ul>'); lista = false; } out.push('<table class="tabla">'); tabla = true; }
+        out.push('<tr>' + x.trim().replace(/^\||\|$/g, '').split('|').map(function (c) { return '<td>' + c.trim() + '</td>'; }).join('') + '</tr>');
+        return;
+      }
+      if (tabla) { out.push('</table>'); tabla = false; }
       if (/^\s*[-•]\s+/.test(l)) { if (!lista) { out.push('<ul>'); lista = true; } out.push('<li>' + x.replace(/^\s*[-•]\s+/, '') + '</li>'); return; }
       if (lista) { out.push('</ul>'); lista = false; }
-      if (/^###\s/.test(l)) out.push('<h4>' + x.replace(/^###\s/, '') + '</h4>');
+      if (/^\s*-{3,}\s*$/.test(l)) out.push('<hr>');
+      else if (/^&gt;\s?/.test(x)) out.push('<blockquote>' + x.replace(/^&gt;\s?/, '') + '</blockquote>');
+      else if (/^###\s/.test(l)) out.push('<h4>' + x.replace(/^###\s/, '') + '</h4>');
       else if (/^##\s/.test(l)) out.push('<h3>' + x.replace(/^##\s/, '') + '</h3>');
       else if (/^#\s/.test(l)) out.push('<h2>' + x.replace(/^#\s/, '') + '</h2>');
       else if (l.trim()) out.push('<p>' + x + '</p>');
     });
     if (lista) out.push('</ul>');
+    if (tabla) out.push('</table>');
     return out.join('');
   }
   function plantillaPlan(n) {

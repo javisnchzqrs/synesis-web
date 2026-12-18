@@ -198,6 +198,11 @@ h2{font-size:18px;letter-spacing:-.015em;line-height:1.25}
 .ficha h4{font-size:15px;margin-top:12px}
 .ficha p{margin-top:6px;font-size:15.5px}
 .ficha ul{margin:6px 0 0 20px;font-size:15.5px}
+.ficha hr{border:0;border-top:1px solid var(--linea);margin:16px 0}
+.ficha blockquote{margin:8px 0;padding:8px 12px;border-left:3px solid var(--terra);background:var(--papel);border-radius:0 10px 10px 0;font-size:15.5px}
+.ficha .tabla{width:100%;border-collapse:collapse;margin-top:8px;font-size:14.5px}
+.ficha .tabla td{padding:6px 8px;border-bottom:1px solid var(--linea)}
+.ficha .tabla tr:first-child td{font-weight:700}
 .sec-ed{background:var(--tarjeta);border:1px solid var(--linea);border-radius:16px;padding:12px;margin-top:10px;display:grid;gap:6px}
 .sec-ed .tit{border:0;font-weight:700;font-size:16px;background:transparent;outline:none;padding:2px 0}
 .sec-ed .tipo{font-size:12px;color:var(--suave)}
