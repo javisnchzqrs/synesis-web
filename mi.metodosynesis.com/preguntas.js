@@ -89,48 +89,46 @@
     cierre: ['¡Gracias! Ya lo tengo. 🌱', 'Rellenarlo ya es un primer paso. Lo voy a leer con calma antes de vernos.']
   };
 
-  // Previo a cada sesión (S2, S3, S5) y balance (S4, S6)
-  function notasPrevio(pareja) { return [CONTROL].concat(NOTAS.filter(function (n) { return !n.pareja || pareja; })); }
+  // Previo a cada sesión. Versión aprobada por Paloma el 21/12/2026:
+  // S2, S3 y S5: estos días + control + qué trabajar (≈ 2 min). S4: + 3 de balance (≈ 4 min). S6: lo de S4 + las notas + qué ha cambiado (≈ 6 min).
   function previo(sesion, pareja) {
-    var corto = [
+    var pantallas = [
       { titulo: 'Estos días', preguntas: [
         { id: 'termometro', tipo: 'deslizador', ob: true, label: 'Del 0 al 10, ¿cómo han ido estos días?', extremos: ['Muy difíciles', 'Muy bien'] },
         { id: 'pasos', tipo: 'unica', ob: true, label: '¿Qué tal te ha ido con los pasos que propusimos en la última sesión?', ayuda: 'Los tienes en tu plan, en tu página.', opciones: ['Los he podido hacer', 'Los he hecho a medias', 'Todavía no he podido'] },
         { id: 'al_intentarlo', tipo: 'multiple', ob: true, label: '¿Qué ha pasado al intentarlo?', opciones: ['Ha funcionado mejor de lo que esperaba', 'Ha funcionado algunas veces', 'Me ha costado acordarme en el momento', 'Lo he intentado pero no ha funcionado', 'No he tenido ocasión', 'No he tenido tiempo o energía'], otra: true, cuentame: 'Si quieres, cuéntame cómo fue.' },
         { id: 'bien', tipo: 'multiple', ob: true, label: '¿Qué ha salido bien estos días, aunque sea algo pequeño?', opciones: ['He mantenido la calma alguna vez', 'He puesto un límite sin gritar', 'Hemos tenido un buen rato juntos', 'Mi peque se ha calmado antes', 'He reparado después de un mal momento', 'He tenido un rato para mí', 'Esta semana no lo veo'], otra: true, cuentame: 'Cuéntame un poco más.' }
       ] },
-      { titulo: 'Tus notas', entrada: 'Piensa en estos últimos días y marca un número del 0 al 10.', preguntas: notasPrevio(pareja) },
-      { titulo: 'La sesión', preguntas: [
+      { titulo: 'Tu control y la sesión', preguntas: [
+        CONTROL,
         { id: 'trabajar', tipo: 'unica', ob: true, label: '¿Hay algo que quieras trabajar en la sesión?', opciones: ['Sigo con lo que estamos', 'El momento difícil de siempre', 'Algo nuevo que ha pasado', 'Algo mío, de cómo me siento'], otra: true, cuentame: 'Cuéntamelo.' }
       ] }
     ];
     var balance = sesion === 4 || sesion === 6;
     if (balance) {
-      corto.splice(2, 0,
-        { titulo: 'Cómo reaccionas ahora', entrada: 'Ahora piensa en los momentos difíciles de estas últimas semanas.', preguntas: [
-          { id: 'siente', tipo: 'multiple', ob: true, label: 'Cuando hay un momento difícil, ¿qué sientes?', opciones: SIENTE, otra: true },
-          { id: 'hace', tipo: 'multiple', ob: true, label: '¿Qué sueles hacer en ese momento?', opciones: HACE, otra: true },
-          { id: 'despues', tipo: 'multiple', ob: true, label: 'Cuando ya ha pasado, ¿cómo te quedas?', opciones: DESPUES, otra: true },
-          { id: 'malestar', tipo: 'unica', ob: true, label: 'Después de un momento difícil, ¿cuánto te dura el malestar?', opciones: MALESTAR },
-          { id: 'ultima_vez', tipo: 'larga', ob: true, label: 'Cuéntame la última vez que hubo un momento difícil.', ayuda: ESCENA_AYUDA }
-        ] });
-      corto.push({ titulo: 'Lo que has conseguido', entrada: 'Y ahora, lo que has conseguido.', preguntas: [
+      pantallas.push({ titulo: 'Cómo vas', entrada: 'Ahora piensa en estas últimas semanas.', preguntas: [
         { id: 'ahora_hago', tipo: 'multiple', ob: true, label: '¿Qué haces ahora que antes no hacías?', opciones: ['Me paro antes de reaccionar', 'Pongo límites sin gritar', 'Entiendo mejor qué le pasa a mi peque', 'Reparo después de un mal momento', 'Me cuido más', 'Nos organizamos mejor en casa'], otra: true, cuentame: 'Cuéntame un poco más.' },
         { id: 'cambio_peque', tipo: 'multiple', ob: true, label: '¿Has notado algún cambio en tu peque?', opciones: ['Se calma antes', 'Los momentos difíciles duran menos', 'Coopera más', 'Me busca más, estamos más conectados', 'Me cuenta más lo que le pasa', 'Todavía no lo noto'], otra: true, cuentame: 'Cuéntame un poco más.' },
-        { id: 'momento_bien', tipo: 'larga', ob: false, label: 'Piensa en algún momento de estas semanas en el que te hayas sentido bien con cómo actuaste. ¿Qué pasó?', ayuda: 'Puede ser algo pequeño: una frase que te salió, un día que no gritaste, un abrazo a tiempo…' },
+        { id: 'ultima_vez', tipo: 'larga', ob: true, label: 'Cuéntame la última vez que hubo un momento difícil.', ayuda: ESCENA_AYUDA }
+      ] });
+    }
+    if (sesion === 6) {
+      pantallas.push({ titulo: 'Tus notas', entrada: 'Piensa en estos últimos días y marca un número del 0 al 10. Las mismas notas del primer día, para ver juntas cuánto has avanzado.', preguntas: NOTAS.filter(function (n) { return !n.pareja || pareja; }) });
+      pantallas.push({ titulo: 'Lo que has conseguido', preguntas: [
         { id: 'cambiado', tipo: 'larga', ob: true, label: 'Piensa en cómo actuabas antes de empezar. ¿Qué ha cambiado o mejorado? ¿Y qué te gustaría seguir cambiando?' }
       ] });
     }
+    var min = sesion === 6 ? '6 min' : (sesion === 4 ? '4 min' : '2 min');
     return {
       tipo: balance ? 'balance' : 'previo',
       sesion: sesion,
       titulo: balance ? 'Cuestionario de balance' : 'Antes de nuestra sesión',
       inicio: balance
-        ? ['Esta vez el cuestionario es un poco más largo, unos 10 minutos.', 'Vamos a ver cuánto has avanzado desde que empezamos.', 'Cuanto más me cuentes, más en contexto llegaré y mejor podré ayudarte.']
-        : ['Antes de nuestra próxima sesión, cuéntame cómo han ido estos días.', 'Son unos 3 minutos.', 'Cuanto más me cuentes, más en contexto llegaré y mejor podré ayudarte.'],
+        ? ['Antes de nuestra sesión, cuéntame cómo han ido estos días y cuánto has avanzado.', 'Son unos ' + parseInt(min, 10) + ' minutos.', 'Cuanto más me cuentes, más en contexto llegaré y mejor podré ayudarte.']
+        : ['Antes de nuestra próxima sesión, cuéntame cómo han ido estos días.', 'Son unos 2 minutos.', 'Cuanto más me cuentes, más en contexto llegaré y mejor podré ayudarte.'],
       firma: '— Paloma',
-      duracion: balance ? '10 min' : '3 min',
-      pantallas: corto,
+      duracion: min,
+      pantallas: pantallas,
       cierre: ['¡Gracias! Ya lo tengo. Lo leo antes de nuestra sesión.']
     };
   }

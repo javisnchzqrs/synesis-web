@@ -241,7 +241,7 @@
       titulo = 'Sesión ' + p.n + ' · ' + fechaSesion(p.inicio);
       var ini = new Date(p.inicio).getTime(), abierta = Date.now() >= ini - 15 * 60e3;
       if (pre) {
-        sub = 'Reservada. Antes, tu cuestionario (' + (pre.tipo === 'balance' ? '10' : '3') + ' min)';
+        sub = 'Reservada. Antes, tu cuestionario (' + definicion(pre.tipo, pre.sesion).duracion + ')';
         accion = '<a class="boton" href="#/cuestionario/' + pre.tipo + '/' + pre.sesion + '">' + (pre.empezado ? 'Seguir con el cuestionario' : 'Rellenar cuestionario') + '</a>';
         if (abierta && p.url) accion += '<a class="boton linea" href="' + esc(p.url) + '" target="_blank" rel="noopener">Entrar a la sesión</a>';
       } else if (abierta && p.url) {
@@ -289,12 +289,13 @@
       if (term.length) {
         h += '<section class="tarjeta"><h2>Cómo han ido los días</h2><div class="grafico">' + grafica([{ color: '#D08770', valores: notas.map(function (n) { return n.termometro; }) }], et) + '</div></section>';
       }
-      var pri = notas[0].notas || {}, ult = notas[notas.length - 1].notas || {};
+      var conNotas = notas.filter(function (n) { return n.notas && Object.keys(n.notas).length; });
+      var pri = (conNotas[0] || {}).notas || {}, ult = (conNotas[conNotas.length - 1] || {}).notas || {};
       var filas = P.notas.filter(function (q) { return pri[q.id] != null || ult[q.id] != null; }).map(function (q) {
         var a = pri[q.id], b = ult[q.id], dif = (a != null && b != null) ? b - a : 0;
-        return '<li><span>' + esc(q.corto) + '</span><div class="barras"><i style="width:' + ((a || 0) * 10) + '%"></i>' + (notas.length > 1 ? '<i class="hoy" style="width:' + ((b || 0) * 10) + '%"></i>' : '') + '</div><b>' + (notas.length > 1 ? (a != null ? a : '–') + ' → ' + (b != null ? b : '–') : a) + (dif > 0 ? ' <em>+' + dif + '</em>' : '') + '</b></li>';
+        return '<li><span>' + esc(q.corto) + '</span><div class="barras"><i style="width:' + ((a || 0) * 10) + '%"></i>' + (conNotas.length > 1 ? '<i class="hoy" style="width:' + ((b || 0) * 10) + '%"></i>' : '') + '</div><b>' + (conNotas.length > 1 ? (a != null ? a : '–') + ' → ' + (b != null ? b : '–') : a) + (dif > 0 ? ' <em>+' + dif + '</em>' : '') + '</b></li>';
       }).join('');
-      if (filas) h += '<section class="tarjeta"><h2>Tus notas</h2><p class="sub">' + (notas.length > 1 ? 'Tu inicio y tu último cuestionario.' : 'Tu punto de partida.') + '</p><ul class="notas">' + filas + '</ul></section>';
+      if (filas) h += '<section class="tarjeta"><h2>Tus notas</h2><p class="sub">' + (conNotas.length > 1 ? 'Tu inicio y tu balance final.' : 'Tu punto de partida. Las vuelves a medir antes de la última sesión.') + '</p><ul class="notas">' + filas + '</ul></section>';
     }
     app.innerHTML = h + '</main>';
   }
