@@ -113,6 +113,7 @@ body{padding-bottom:96px}
 /* Botón flotante */
 .flotante{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(520px,calc(100% - 32px));display:flex;gap:10px;z-index:5}
 .flotante button{flex:1;min-height:54px;border-radius:18px;border:0;background:var(--antracita);color:var(--beige);font-weight:700;font-size:16px;box-shadow:0 8px 24px rgba(58,58,58,.25);display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.flotante{transition:opacity .2s,transform .2s}.flotante.oculto{opacity:0;pointer-events:none;transform:translateX(-50%) translateY(20px)}
 .flotante button .dot{width:9px;height:9px;border-radius:50%;background:var(--terra);box-shadow:0 0 0 4px rgba(208,135,112,.3)}
 /* Modo momento difícil */
 .sos{position:fixed;inset:0;background:#2f3a33;color:#F3EDE4;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px calc(32px + env(safe-area-inset-bottom));text-align:center}
@@ -140,7 +141,7 @@ body{padding-bottom:96px}
 <main class="pagina v2">
 
   <section class="hero">
-    <div class="meta"><span class="pill">Sesión 1</span><span>21 de diciembre</span><span>·</span><span>Lectura de 4 min</span></div>
+    <div class="meta"><span class="pill">Sesión 1</span><span>19 de diciembre</span><span>·</span><span>Lectura de 4 min</span></div>
     <h1>Tu plan, Marta</h1>
     <div class="foco"><small>Tu foco hasta el martes</small>
       <p>Darte cuenta de cuándo te enciendes y parar antes de reaccionar.</p>
@@ -300,6 +301,9 @@ body{padding-bottom:96px}
     var ics = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Metodo Synesis//ES\r\nBEGIN:VEVENT\r\nUID:synesis-demo-s2\r\nDTSTART;TZID=Europe/Madrid:20261229T170000\r\nDTEND;TZID=Europe/Madrid:20261229T180000\r\nSUMMARY:Sesión 2 con Paloma · Método Synesis\r\nDESCRIPTION:Dos días antes te llega un cuestionario de 2 minutos.\r\nEND:VEVENT\r\nEND:VCALENDAR';
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'sesion-2-synesis.ics'; a.click();
   };
+
+  // El botón flotante se esconde mientras se ve el de la tarjeta de frases
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { $('.flotante').classList.toggle('oculto', es[0].isIntersecting); }).observe($('#abrirSos'));
 
   // Momento difícil
   var tiempos = [];
