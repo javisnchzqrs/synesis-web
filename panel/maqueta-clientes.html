@@ -1,0 +1,39 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Maqueta · Clientes Synesis 12</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css?v=17"></head><body>
+<div style="background:#D08770;color:#fff;text-align:center;font:600 13px 'DM Sans',sans-serif;padding:4px">MAQUETA con datos inventados · Clientes Synesis 12</div>
+<div id="app"><div class="marco"><main class="contenido" id="cont">Cargando…</main></div></div>
+<div id="capa" class="capa" hidden></div><div id="aviso" class="aviso" role="status" hidden></div>
+<script type="module">
+const L = 'L1';
+const now = Date.now(), H = 36e5;
+const DB = {
+  prog_familias: [{ lead_id: L, codigo: 'c0de', enviado_at: new Date(now - 5 * 864e5).toISOString(), sesiones_total: 7 }],
+  leads: [{ id: L, nombre: 'Marta López', telefono: '600000000', hijo: 'Leo, 3 años', email: 'marta@ejemplo.com' }],
+  prog_adultos: [{ id: 'A1', lead_id: L, email: 'marta@ejemplo.com', nombre: 'Marta', rol: 'madre', activo_at: new Date(now - 9 * 864e5).toISOString() }, { id: 'A2', lead_id: L, email: 'jorge@ejemplo.com', nombre: 'Jorge', rol: 'padre', activo_at: null }],
+  prog_cuestionarios: [{ id: 'C1', adulto_id: 'A1', lead_id: L, tipo: 'inicial', sesion: 1, completado_at: new Date(now - 8 * 864e5).toISOString(), respuestas: { peque: 'Leo, 3', situaciones: ['Rabietas', 'No obedece'], situaciones_cuentame: 'Sobre todo por la tarde', control: 3, n1: 4, n4: 6 } }],
+  sesiones: [{ id: 'S1', lead_id: L, tipo: 'incluida', estado: 'hecha', inicio: new Date(now - 7 * 864e5).toISOString(), fin: new Date(now - 7 * 864e5 + H).toISOString() }, { id: 'S2', lead_id: L, tipo: 'incluida', estado: 'reservada', inicio: new Date(now + 2 * 864e5).toISOString(), fin: new Date(now + 2 * 864e5 + H).toISOString(), url_reunion: 'https://cal.com/x' }],
+  prog_planes: [{ id: 'P1', lead_id: L, sesion: 1, estado: 'borrador', origen: 'ia', contenido: { secciones: [{ titulo: 'Lo que vimos', tipo: 'texto', texto: 'Hola', items: [] }, { titulo: 'Para ver', tipo: 'lista', texto: '', items: ['Clase 4 — porque sí | https://skool.com/x'] }], firma: 'Paloma', nota_ia: 'Revisar infancia' } }],
+  prog_fichas: [{ lead_id: L, sesion: 1, contenido: '## 1. La familia\n- **Marta**, madre\n| a | b |\n|---|---|\n| 1 | 2 |\n> cita', generada_at: new Date(now - 8 * 864e5).toISOString() }],
+  grabaciones: [{ fireflies_id: 'g1', lead_id: L, sesion_id: 'S1', fecha: new Date(now - 7 * 864e5).toISOString(), duracion_min: 55, resumen: 'Resumen de la sesión', puntos: '- uno\n- dos', transcripcion: [{ s: 'Paloma', t: 'Hola' }] }],
+  actividades: [{ created_at: new Date(now - 864e5).toISOString(), tipo: 'programa', datos: { evento: 'plan_borrador_ia', sesion: 1 } }],
+  ventas: [{ importe_total: 497, modalidad: 'unico', pagos: [{ numero: 1, importe: 497, vence: '2026-12-20', cobrado_at: '2026-12-20' }] }],
+  tareas_lead: [{ id: 't', titulo: 'Invitar a Skool a Marta', vence_at: new Date().toISOString() }],
+  prog_notas: [{ adulto_id: 'A1', sesion: 1, fecha: '2026-12-10', control: 3, termometro: null, notas: { n1: 4, n4: 6 } }]
+};
+
+const q = (t) => { const o = { then: (r) => r({ data: DB[t] || [], error: null }) }; ['select', 'eq', 'in', 'order', 'limit', 'neq', 'update', 'insert'].forEach((k) => (o[k] = () => o)); return o; };
+const sb = { from: q, auth: { getSession: async () => ({ data: { session: { access_token: 'x' } } }) } };
+const m = await import('/_prueba/clientes.js?v=1');
+const capa = document.getElementById('capa');
+const ctx = { avisar: (t) => { const a = document.getElementById('aviso'); a.textContent = t + ' (maqueta: no se guarda nada)'; a.hidden = false; setTimeout(() => (a.hidden = true), 2500); }, fallo: (e) => console.error(e), repintar: () => pintar(),
+  ventana: (html, alMontar) => { capa.innerHTML = '<div class="ventana" role="dialog">' + html + '</div>'; capa.hidden = false; const cerrar = () => { capa.hidden = true; capa.innerHTML = ''; }; capa.onclick = (e) => { if (e.target === capa) cerrar(); }; capa.querySelectorAll('[data-cerrar]').forEach((b) => (b.onclick = cerrar)); alMontar && alMontar(capa.firstElementChild, cerrar); } };
+async function pintar() {
+  const partes = location.hash.replace(/^#\/?/, '').split('/');
+  const r = partes[0] === 'clientes' ? partes.slice(1) : [];
+  document.getElementById('cont').innerHTML = await m.vista(sb, r);
+  m.enlazar(sb, ctx); window.scrollTo(0, 0);
+}
+addEventListener('hashchange', pintar); pintar();
+</script></body></html>
