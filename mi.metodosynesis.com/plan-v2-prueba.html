@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Tu programa · Método Synesis</title>
+<meta name="theme-color" content="#F3EDE4">
+<link rel="icon" href="https://app.metodosynesis.com/media/fotos/isotipo-192.png">
+<link rel="apple-touch-icon" href="https://app.metodosynesis.com/media/fotos/isotipo-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&display=swap">
+<link rel="stylesheet" href="app.css?v=5">
+<script>(function () {
+  var hoy = new Date(); hoy.setHours(17, 0, 0, 0);
+  var d = function (k) { var x = new Date(hoy); x.setDate(x.getDate() + k); return x.toISOString(); };
+  var dia = function (k) { var x = new Date(hoy); x.setDate(x.getDate() + k); return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); };
+  var plan = { v: 2, tipo: 'inicio', foco: 'Darte cuenta de cuándo te enciendes y parar antes de reaccionar',
+    lo_que_vimos: 'Las rabietas de Leo al salir de la escuela son el momento más difícil de tu día. A esa hora llega con hambre, cansancio y muchos estímulos.\n\nTú también llegas a esa hora sin reservas.\n\nPor eso vamos a empezar por ti, no por Leo.',
+    objetivo: 'acompañar las rabietas de Leo sin gritar', metas: [{ titulo: 'Parar antes de reaccionar', estado: 'activa', nota: '' }, { titulo: 'Acompañar la rabieta a su altura', estado: 'siguiente', nota: '' }, { titulo: 'Hablarlo con Leo cuando ha pasado', estado: 'siguiente', nota: '' }],
+    pasos: [{ accion: 'Merienda en el coche y sin recados a la salida del cole', cuando: 'Cada día, al recogerle', donde: 'En el coche', porque: 'Leo llega con el depósito vacío.' }, { accion: 'Tres respiraciones antes de abrir la boca', cuando: 'Cuando notes el calor', donde: 'Donde estés', porque: 'Cada intento entrena.' }],
+    frases: [{ frase: 'Estoy aquí, no me voy. Cuando estés listo, te abrazo.', para: 'peque', nota: 'Voz baja, a su altura' }, { frase: 'No me está retando, está desbordado.', para: 'ti', nota: '' }],
+    para_ver: [{ id: 'clase-3', porque: 'Es justo tu paso 2.', primero: true }, { id: 'rec-momento', porque: 'Para practicar en calma.', primero: false }],
+    observar: 'A qué hora y dónde pasan las rabietas.', bien: 'Cuando Leo se calma, le pides perdón.', firma: 'Lo estás haciendo mejor de lo que crees.' };
+  var D = { adulto: { nombre: 'marta prueba' }, total_sesiones: 6, cuestionarios: [{ tipo: 'inicial', completado_at: d(-10), respuestas: {} }], notas: [],
+    sesiones: [{ inicio: d(-9), fin: d(-9) }, { inicio: d(5), fin: d(5), url: 'https://meet.example/x' }],
+    planes: [{ sesion: 1, publicado_at: d(-8), visto_at: null, contenido: plan }],
+    marcas: [{ sesion: 1, paso: 0, fecha: dia(-9) }, { sesion: 1, paso: 0, fecha: dia(-1) }], observaciones: { '1': 'El martes en el súper' },
+    biblioteca: [{ id: 'clase-3', titulo: 'Clase 3 · Cuando el fuego sube', tipo: 'clase', url: 'https://www.skool.com/x' }, { id: 'rec-momento', titulo: 'Un momento para ti', tipo: 'recurso', url: 'https://www.skool.com/y' }],
+    config: {} };
+  window.__llamadas = [];
+  window.supabase = { createClient: function () { return {
+    auth: { getSession: function () { return Promise.resolve({ data: { session: { user: {} } } }); }, signOut: function () { return Promise.resolve(); } },
+    rpc: function (fn, a) { window.__llamadas.push([fn, a]); return Promise.resolve({ data: fn === 'es_equipo' ? false : fn === 'prog_mi_programa' ? D : null, error: null }); }
+  }; } };
+})();
+</script>
+<script src="preguntas.js?v=3" defer></script>
+<script src="app.js?v=7" defer></script>
+</head>
+<body>
+<div id="app" aria-live="polite"><div class="cargando"><span class="punto"></span></div></div>
+</body>
+</html>

@@ -240,6 +240,7 @@ async function vistaFamilia(sb, id, pestana, extra) {
   if (!f) return `<a class="volver" href="#/clientes">Volver</a><div class="vacio">Esta familia no está en Synesis 12.</div>`;
   const notas = await sb.from('prog_notas').select('adulto_id, sesion, fecha, control, termometro, notas').eq('lead_id', id).order('fecha');
   f.notas = notas.data || [];
+  if (pestana === 'plan') { const bb = await sb.from('prog_biblioteca').select('id, titulo, tipo, tema, activo').order('orden'); f.bib = bb.data || []; }
   f.acts = acts.data || []; f.ventas = ventas.data || []; f.tareas = tareas.data || [];
   await cargarPreguntas();
   pestana = PESTANAS.some(([k]) => k === pestana) ? pestana : 'resumen';
@@ -350,6 +351,27 @@ function plantilla(n) {
   const s = PLANTILLA[n === 1 ? 1 : n === 6 ? 6 : n >= 7 ? 7 : 'n'];
   return { secciones: s.map(([titulo, tipo, texto]) => ({ titulo, tipo, texto: tipo === 'texto' ? (texto || '') : '', items: [] })), firma: 'Lo estás haciendo mejor de lo que crees. — Paloma' };
 }
+function plantillaV2(n) {
+  return { v: 2, tipo: n === 1 ? 'inicio' : n === 6 ? 'cierre' : n >= 7 ? 'seguimiento' : 'medio', foco: '', lo_que_vimos: '', objetivo: '', metas: [{ titulo: '', estado: 'activa', nota: '' }], pasos: [{ accion: '', cuando: '', donde: '', porque: '' }], frases: [{ frase: '', para: 'peque', nota: '' }], para_ver: [], observar: '', bien: '', firma: 'Lo estás haciendo mejor de lo que crees.' };
+}
+function editorV2(c, bib) {
+  const campo = (id, label, val, tipo, ayuda) => `<div class="campo"><label for="${id}">${label}${ayuda ? ` <span class="tipo">${ayuda}</span>` : ''}</label>${tipo === 'area' ? `<textarea id="${id}" data-v2="${id.slice(3)}" rows="${Math.min(10, Math.max(3, Math.ceil(String(val || '').length / 90) + 1))}">${esc(val || '')}</textarea>` : `<input id="${id}" data-v2="${id.slice(3)}" value="${esc(val || '')}">`}</div>`;
+  const quitar = (lista, i) => `<button type="button" class="btn btn-chico btn-peligro" data-quitar="${lista}" data-i="${i}" title="Quitar">✕</button>`;
+  const fila = (html) => `<div class="fila-v2" style="display:grid;gap:6px;padding:10px;border:1px solid var(--linea);border-radius:10px;margin-bottom:8px">${html}</div>`;
+  const sel = (attr, ops, v) => `<select ${attr}>${ops.map(([k, t]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+  const metas = (c.metas || []).map((m, i) => fila(`<div style="display:grid;grid-template-columns:1fr 130px auto;gap:6px"><input placeholder="Meta (máx. 8 palabras)" data-l="metas" data-i="${i}" data-k="titulo" value="${esc(m.titulo)}">${sel(`data-l="metas" data-i="${i}" data-k="estado"`, [['activa', 'Activa'], ['siguiente', 'Siguiente'], ['hecha', 'Conseguida']], m.estado)}${quitar('metas', i)}</div><input placeholder="Nota corta (opcional)" data-l="metas" data-i="${i}" data-k="nota" value="${esc(m.nota)}">`)).join('');
+  const pasos = (c.pasos || []).map((p, i) => fila(`<div style="display:grid;grid-template-columns:1fr auto;gap:6px"><input placeholder="Paso ${i + 1}: qué hacer (empieza con verbo)" data-l="pasos" data-i="${i}" data-k="accion" value="${esc(p.accion)}">${quitar('pasos', i)}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><input placeholder="⏰ Cuándo" data-l="pasos" data-i="${i}" data-k="cuando" value="${esc(p.cuando)}"><input placeholder="📍 Dónde" data-l="pasos" data-i="${i}" data-k="donde" value="${esc(p.donde)}"></div><textarea rows="2" placeholder="Por qué le ayuda, en su caso" data-l="pasos" data-i="${i}" data-k="porque">${esc(p.porque)}</textarea>`)).join('');
+  const frases = (c.frases || []).map((p, i) => fila(`<div style="display:grid;grid-template-columns:1fr 130px auto;gap:6px"><input placeholder="La frase, tal cual se dice" data-l="frases" data-i="${i}" data-k="frase" value="${esc(p.frase)}">${sel(`data-l="frases" data-i="${i}" data-k="para"`, [['peque', 'Para su peque'], ['ti', 'Para el adulto']], p.para)}${quitar('frases', i)}</div><input placeholder="Cómo o cuándo decirla (opcional)" data-l="frases" data-i="${i}" data-k="nota" value="${esc(p.nota)}">`)).join('');
+  const opsBib = (bib || []).filter((b) => b.tipo !== 'bienvenida').map((b) => [b.id, (b.activo ? '' : '(sin vídeo) ') + b.titulo + (b.tipo === 'recurso' ? ' · recurso' : '')]);
+  const ver = (c.para_ver || []).map((p, i) => fila(`<div style="display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center">${sel(`data-l="para_ver" data-i="${i}" data-k="id"`, [['', 'Elige un vídeo o recurso…'], ...opsBib], p.id)}<label style="font-size:13px;display:flex;gap:4px;align-items:center"><input type="checkbox" data-l="para_ver" data-i="${i}" data-k="primero" ${p.primero ? 'checked' : ''}> Primero</label>${quitar('para_ver', i)}</div><input placeholder="Por qué se lo recomiendas, en su caso" data-l="para_ver" data-i="${i}" data-k="porque" value="${esc(p.porque)}">`)).join('');
+  const bloque = (t, h, lista, txt) => `<div class="sec"><h3 style="font-size:14px;margin:0 0 8px">${t}</h3>${h}${lista ? `<button type="button" class="btn btn-chico" data-anadir="${lista}">+ ${txt}</button>` : ''}</div>`;
+  return campo('v2-foco', 'Foco hasta la próxima sesión', c.foco, 'input', 'una frase, máx. 15 palabras · es lo primero que ven') +
+    campo('v2-lo_que_vimos', c.tipo === 'cierre' ? 'Lo que has conseguido' : 'Lo que vimos', c.lo_que_vimos, 'area') +
+    campo('v2-objetivo', 'Objetivo del programa', c.objetivo, 'input') +
+    bloque('Metas', metas, 'metas', 'Añadir meta') + bloque('Pasos (máx. 2-3) · la familia los marca cada día', pasos, (c.pasos || []).length < 3 ? 'pasos' : '', 'Añadir paso') +
+    bloque('Frases · la primera sale en «Momento difícil»', frases, 'frases', 'Añadir frase') + bloque('Para ver (de la formación de Skool)', ver, (c.para_ver || []).length < 3 ? 'para_ver' : '', 'Añadir vídeo o recurso') +
+    `<div class="sec">${campo('v2-observar', 'Esta semana, observa', c.observar, 'area')}${campo('v2-bien', 'Algo que ya haces bien', c.bien, 'area')}${campo('v2-firma', 'Firma', c.firma, 'input')}</div>`;
+}
 const TIPO_TXT = { texto: 'texto', pasos: 'pasos · uno por línea', frases: 'frases · una por línea', lista: 'una por línea · «Título | enlace» para vídeos' };
 function tabPlan(f, r, nSel) {
   const hechasN = r.ss.filter((s) => s.hecha).map((s) => s.n);
@@ -359,16 +381,16 @@ function tabPlan(f, r, nSel) {
   if (!n) n = (f.planes.filter((p) => p.estado === 'borrador').sort((a, b) => b.sesion - a.sesion)[0] || {}).sesion || opciones[opciones.length - 1] || 1;
   if (!opciones.includes(n)) opciones.push(n);
   const pl = planDe(f, n);
-  const c = pl?.contenido?.secciones ? JSON.parse(JSON.stringify(pl.contenido)) : plantilla(n);
+  const c = pl?.contenido && (pl.contenido.v === 2 || pl.contenido.secciones) ? JSON.parse(JSON.stringify(pl.contenido)) : plantillaV2(n);
   D.plan = { n, pl, c };
   const sel = `<div class="selector-ses">${opciones.sort((a, b) => a - b).map((k) => { const p = planDe(f, k); return `<a href="#/clientes/familia/${f.lead.id}/plan/${k}" class="${k === n ? 'activa' : ''} ${p?.estado === 'borrador' ? 'borrador' : ''}">S${k}${p ? (p.estado === 'borrador' ? ' · borrador' : ' · enviado') : ''}</a>`; }).join('')}</div>`;
   const estado = pl ? (pl.estado === 'publicado' ? `Enviado el ${esc(fDia.format(new Date(pl.publicado_at)))}${pl.visto_at ? ` · la familia lo vio ${hace(pl.visto_at)}` : ' · la familia aún no lo ha abierto'}. Si lo cambias, ve la versión nueva al momento.` : `Borrador${pl.origen === 'ia' ? ' escrito por la IA con la grabación de la sesión' : ''}. La familia todavía no lo ve.`) : 'Aún no hay plan de esta sesión. Empiezas desde la plantilla: las secciones vacías no se muestran a la familia.';
-  const secs = c.secciones.map((s, i) => `<div class="sec"><div class="campo" style="margin-bottom:6px"><label for="ps-t${i}">Sección <span class="tipo">${esc(TIPO_TXT[s.tipo] || s.tipo)}</span></label><input id="ps-t${i}" data-tit="${i}" value="${esc(s.titulo)}"></div>
+  const secs = (c.secciones || []).map((s, i) => `<div class="sec"><div class="campo" style="margin-bottom:6px"><label for="ps-t${i}">Sección <span class="tipo">${esc(TIPO_TXT[s.tipo] || s.tipo)}</span></label><input id="ps-t${i}" data-tit="${i}" value="${esc(s.titulo)}"></div>
       <div class="campo"><textarea data-sec="${i}" rows="${s.tipo === 'texto' ? Math.min(10, Math.max(3, Math.ceil(String(s.texto || '').length / 90) + 1)) : Math.max(3, (s.items || []).length + 1)}">${esc(s.tipo === 'texto' ? s.texto || '' : (s.items || []).join('\n'))}</textarea></div></div>`).join('');
   return `<div style="max-width:860px">${sel}<div class="bloque plan-ed"><h2>Plan de la sesión ${n}</h2><p style="margin:0 0 12px;color:var(--tinta-suave)">${estado}</p>
       ${c.nota_ia ? `<div class="nota-ia"><b>Para revisar (nota de la IA):</b> ${esc(c.nota_ia)}</div>` : ''}
-      ${secs}
-      <div class="sec"><div class="campo"><label for="ps-firma">Firma</label><input id="ps-firma" value="${esc(c.firma || '')}"></div></div>
+      ${c.v === 2 ? `<div id="ed-v2">${editorV2(c, f.bib)}</div>` : `${secs}
+      <div class="sec"><div class="campo"><label for="ps-firma">Firma</label><input id="ps-firma" value="${esc(c.firma || '')}"></div></div>`}
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn" id="ps-guardar">${pl?.estado === 'publicado' ? 'Guardar cambios' : 'Guardar borrador'}</button>
         ${pl?.estado === 'publicado' ? '' : '<button class="btn btn-principal" id="ps-enviar">Enviar a la familia</button>'}
         <button class="btn" id="ps-ver">Ver cómo lo verá la familia</button></div>
@@ -557,7 +579,20 @@ export function enlazar(sb, ctx) {
   // Editor del plan
   if (D.pestana === 'plan' && D.plan) {
     const { n, pl, c } = D.plan;
+    const leerV2 = () => {
+      $$('[data-v2]').forEach((el) => { c[el.dataset.v2] = el.value.trim(); });
+      $$('[data-l]').forEach((el) => { const it = c[el.dataset.l][+el.dataset.i]; if (it) it[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value.trim(); });
+      c.metas = (c.metas || []).filter((m) => m.titulo); c.pasos = (c.pasos || []).filter((p) => p.accion); c.frases = (c.frases || []).filter((p) => p.frase); c.para_ver = (c.para_ver || []).filter((p) => p.id);
+      return c;
+    };
+    const NUEVO = { metas: { titulo: '', estado: 'siguiente', nota: '' }, pasos: { accion: '', cuando: '', donde: '', porque: '' }, frases: { frase: '', para: 'peque', nota: '' }, para_ver: { id: '', porque: '', primero: false } };
+    const atarV2 = () => {
+      $$('[data-anadir]').forEach((b) => (b.onclick = () => { $$('[data-v2]').forEach((el) => { c[el.dataset.v2] = el.value; }); $$('[data-l]').forEach((el) => { const it = c[el.dataset.l][+el.dataset.i]; if (it) it[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value; }); (c[b.dataset.anadir] ||= []).push({ ...NUEVO[b.dataset.anadir] }); $('#ed-v2').innerHTML = editorV2(c, f.bib); atarV2(); }));
+      $$('[data-quitar]').forEach((b) => (b.onclick = () => { $$('[data-v2]').forEach((el) => { c[el.dataset.v2] = el.value; }); $$('[data-l]').forEach((el) => { const it = c[el.dataset.l][+el.dataset.i]; if (it) it[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value; }); c[b.dataset.quitar].splice(+b.dataset.i, 1); $('#ed-v2').innerHTML = editorV2(c, f.bib); atarV2(); }));
+    };
+    if (c.v === 2) atarV2();
     const leer = () => {
+      if (c.v === 2) return leerV2();
       $$('[data-sec]').forEach((t) => { const s = c.secciones[t.dataset.sec]; const v = t.value; if (s.tipo === 'texto') { s.texto = v.trim(); s.items = []; } else { s.items = v.split('\n').map((x) => x.trim()).filter(Boolean); s.texto = ''; } });
       $$('[data-tit]').forEach((t) => { c.secciones[t.dataset.tit].titulo = t.value.trim(); });
       c.firma = $('#ps-firma').value.trim();
@@ -574,6 +609,17 @@ export function enlazar(sb, ctx) {
     const bv = $('#ps-ver');
     if (bv) bv.onclick = () => {
       const x = leer();
+      if (x.v === 2) {
+        const bibN = (id) => (f.bib || []).find((b) => b.id === id) || {};
+        const h = `<p style="font-size:18px;font-weight:600">${esc(x.foco)}</p>
+          ${(x.pasos || []).map((p, i) => `<h3>Paso ${i + 1}: ${esc(p.accion)}</h3><p>⏰ ${esc(p.cuando)} · 📍 ${esc(p.donde)}</p><p>${esc(p.porque)}</p>`).join('')}
+          ${(x.frases || []).length ? `<h3>Frases</h3><ul>${x.frases.map((p) => `<li>«${esc(p.frase)}» <i>(${p.para === 'ti' ? 'para ti' : 'para su peque'}${p.nota ? ' · ' + esc(p.nota) : ''})</i></li>`).join('')}</ul>` : ''}
+          ${x.lo_que_vimos ? `<h3>${x.tipo === 'cierre' ? 'Lo que has conseguido' : 'Lo que vimos'}</h3>${x.lo_que_vimos.split(/\n+/).map((p) => `<p>${esc(p)}</p>`).join('')}` : ''}
+          ${(x.metas || []).length ? `<h3>Tu camino</h3><p>${esc(x.objetivo)}</p><ol>${x.metas.map((m) => `<li>${esc(m.titulo)} · ${m.estado === 'activa' ? 'en ello' : m.estado === 'hecha' ? 'conseguida' : 'siguiente'}</li>`).join('')}</ol>` : ''}
+          ${(x.para_ver || []).length ? `<h3>Para ver</h3><ul>${x.para_ver.map((p) => `<li><a href="${esc(bibN(p.id).url || '#')}" target="_blank" rel="noopener">${esc(bibN(p.id).titulo || p.id)}</a>${p.primero ? ' (primero)' : ''}: ${esc(p.porque)}</li>`).join('')}</ul>` : ''}
+          ${x.observar ? `<h3>Esta semana, observa</h3><p>${esc(x.observar)}</p>` : ''}${x.bien ? `<h3>Algo que ya haces bien</h3><p>${esc(x.bien)}</p>` : ''}<p><i>${esc(x.firma)}</i></p>`;
+        return ctx.ventana(`<h2>Tu plan · sesión ${n}</h2><p style="color:var(--tinta-suave);margin-top:-6px">Contenido, no diseño: la familia lo ve con el diseño de su página.</p><div class="md vista-plan">${h}</div><div class="pie-ventana"><button class="btn" data-cerrar>Cerrar</button></div>`);
+      }
       const sec = (s) => {
         const items = (s.items || []).filter(Boolean);
         if (!s.texto && !items.length) return '';

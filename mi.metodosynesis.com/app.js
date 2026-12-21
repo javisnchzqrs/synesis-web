@@ -214,7 +214,9 @@
     var planes = E.d.planes || [];
     if (planes.length) {
       var p = planes[planes.length - 1], nuevo = !p.visto_at;
-      var pasos = ((p.contenido && p.contenido.secciones) || []).filter(function (s) { return s.tipo === 'pasos'; })[0];
+      var c2 = p.contenido || {};
+      if (c2.v === 2 && c2.foco) return '<a class="tarjeta-plan" href="#/plan/' + p.sesion + '"><span class="ico">' + ICO.ruta + '</span><div><b>Tu plan' + (nuevo ? ' <em>Nuevo</em>' : '') + '</b><small>' + esc(c2.foco) + '</small></div><span class="flecha">' + ICO.flecha + '</span></a>';
+      var pasos = (c2.secciones || []).filter(function (s) { return s.tipo === 'pasos'; })[0];
       var n = pasos ? (pasos.items || []).filter(Boolean).length : 0;
       return '<a class="tarjeta-plan" href="#/plan/' + p.sesion + '"><span class="ico">' + ICO.ruta + '</span><div><b>Tu plan' + (nuevo ? ' <em>Nuevo</em>' : '') + '</b><small>' +
         (n ? n + (n === 1 ? ' paso' : ' pasos') + ' hasta la próxima sesión' : 'Después de la sesión ' + p.sesion) + '</small></div><span class="flecha">' + ICO.flecha + '</span></a>';
@@ -318,12 +320,139 @@
     var planes = E.d.planes || [], p = planes.filter(function (x) { return x.sesion === n; })[0];
     if (!p) { ir('#/'); return; }
     var c = p.contenido || {};
-    var h = barra('Tu programa') + '<main class="pagina plan"><p class="eti">Después de la sesión ' + n + ' · ' + fechaLarga(p.publicado_at) + '</p><h1 class="titulo">Tu plan</h1>' +
-      (c.secciones || []).map(seccionPlan).join('') + (c.firma ? '<p class="firma">' + esc(c.firma) + '</p>' : '');
-    var otros = planes.filter(function (x) { return x.sesion !== n; });
-    if (otros.length) h += '<section class="otros"><h2>Planes anteriores</h2>' + otros.reverse().map(function (x) { return '<a class="enlace-fila" href="#/plan/' + x.sesion + '"><div><b>Plan de la sesión ' + x.sesion + '</b><small>' + fechaLarga(x.publicado_at) + '</small></div><span class="flecha">' + ICO.flecha + '</span></a>'; }).join('') + '</section>';
-    app.innerHTML = h + '</main>';
+    if (c.v === 2) { vistaPlanV2(n, p, c, planes); }
+    else {
+      var h = barra('Tu programa') + '<main class="pagina plan"><p class="eti">Después de la sesión ' + n + ' · ' + fechaLarga(p.publicado_at) + '</p><h1 class="titulo">Tu plan</h1>' +
+        (c.secciones || []).map(seccionPlan).join('') + (c.firma ? '<p class="firma">' + esc(c.firma) + '</p>' : '') + otrosPlanes(planes, n);
+      app.innerHTML = h + '</main>';
+    }
     if (!p.visto_at) rpc('prog_marcar_plan_visto', { p_sesion: n }).then(function () { p.visto_at = new Date().toISOString(); }).catch(function () {});
+  }
+  function otrosPlanes(planes, n) {
+    var otros = planes.filter(function (x) { return x.sesion !== n; });
+    return otros.length ? '<section class="otros"><h2>Planes anteriores</h2>' + otros.slice().reverse().map(function (x) { return '<a class="enlace-fila" href="#/plan/' + x.sesion + '"><div><b>Plan de la sesión ' + x.sesion + '</b><small>' + fechaLarga(x.publicado_at) + '</small></div><span class="flecha">' + ICO.flecha + '</span></a>'; }).join('') + '</section>' : '';
+  }
+  function diaISO(d) { var x = new Date(d); return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); }
+  function vistaPlanV2(n, p, c, planes) {
+    var FOTO = 'https://app.metodosynesis.com/media/fotos/paloma-recurso.jpg';
+    var ss = sesiones(), ses = ss[n - 1] || null, prox = ss[n] || null;
+    var actual = planes[planes.length - 1] && planes[planes.length - 1].sesion === n;
+    var a = E.d.adulto || {}, nom = primerNombre(a.nombre);
+    var base = ses ? new Date(ses.inicio) : new Date(p.publicado_at); base.setHours(0, 0, 0, 0);
+    var hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+    var fin = prox && !prox.hecha ? new Date(prox.inicio) : null;
+    var dias = Math.max(0, Math.round((hoy - base) / 864e5)), semana = Math.floor(dias / 7);
+    var marcas = {}; (E.d.marcas || []).forEach(function (m) { if (m.sesion === n) marcas[m.paso + '|' + m.fecha] = true; });
+    var bib = {}; (E.d.biblioteca || []).forEach(function (b) { bib[b.id] = b; });
+    var pasos = c.pasos || [], frases = c.frases || [], metas = c.metas || [], ver = (c.para_ver || []).filter(function (x) { return bib[x.id]; });
+    var palabras = [c.foco, c.lo_que_vimos, c.observar, c.bien].concat(pasos.map(function (x) { return x.accion + ' ' + x.porque; })).join(' ').split(/\s+/).length;
+    var fp = frases.filter(function (f) { return f.para !== 'ti'; })[0] || frases[0];
+    var hastaTxt = fin ? (Math.round((new Date(fin).setHours(0, 0, 0, 0) - hoy) / 864e5) <= 6 ? 'hasta el ' + new Date(fin).toLocaleDateString('es-ES', { weekday: 'long' }) : 'hasta el ' + fechaLarga(fin)) : 'hasta la próxima sesión';
+    var h = barra('Tu programa') + '<main class="pagina plan v2"><section class="hero"><div class="meta"><span class="pill">Sesión ' + n + '</span><span>' + fechaLarga(ses ? ses.inicio : p.publicado_at) + '</span><span>·</span><span>Lectura de ' + Math.max(1, Math.round(palabras / 200)) + ' min</span></div>' +
+      '<h1>Tu plan' + (nom ? ', ' + esc(nom) : '') + '</h1>' +
+      (c.foco ? '<div class="foco"><small>Tu foco ' + esc(hastaTxt) + '</small><p>' + esc(c.foco) + '</p><div class="por"><img src="' + FOTO + '" alt="">Preparado por Paloma después de vuestra sesión</div></div>' : '') + '</section>';
+    if (pasos.length) h += '<section class="sec"><div class="sec-cab"><h2>' + (pasos.length === 1 ? 'Tu paso' : 'Tus ' + pasos.length + ' pasos') + '</h2><span>' + (actual ? 'Márcalos cada día' : 'Plan anterior') + '</span></div><div id="pasos"></div></section>';
+    if (frases.length) h += '<section class="sec"><div class="frases-c"><small>Para el momento difícil</small><div class="carrusel" id="carrusel">' + frases.map(function (f) { return '<div class="frase"><q>' + esc(f.frase) + '</q><p>' + esc((f.para === 'ti' ? 'Para ti' : 'Para tu peque') + (f.nota ? '. ' + f.nota : '')) + '</p></div>'; }).join('') + '</div>' +
+      (frases.length > 1 ? '<div class="puntos-c" id="puntosC">' + frases.map(function (_, i) { return '<i class="' + (i ? '' : 'on') + '"></i>'; }).join('') + '</div>' : '') + '<button class="btn-sos" id="abrirSos" type="button">Estoy en un momento difícil</button></div></section>';
+    if (c.lo_que_vimos) {
+      var ps = String(c.lo_que_vimos).split(/\n+/).filter(Boolean);
+      h += '<section class="sec"><div class="sec-cab"><h2>' + (c.tipo === 'cierre' ? 'Lo que has conseguido' : 'Lo que vimos') + '</h2></div><div class="leer' + (ps.length > 1 ? ' cerrado' : '') + '" id="leer"><p>' + esc(ps[0]) + '</p>' +
+        (ps.length > 1 ? '<div class="resto">' + ps.slice(1).map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') + '</div><button class="mas" id="mas" type="button">Seguir leyendo</button>' : '') + '</div></section>';
+    }
+    if (metas.length) {
+      var ia = metas.map(function (m) { return m.estado; }).indexOf('activa');
+      h += '<section class="sec"><div class="sec-cab"><h2>Tu camino</h2>' + (ia >= 0 ? '<span>Meta ' + (ia + 1) + ' de ' + metas.length + '</span>' : '') + '</div><div class="camino">' + (c.objetivo ? '<p class="obj">Tu objetivo: <b>' + esc(c.objetivo) + '</b></p>' : '') +
+        '<ol class="metas">' + metas.map(function (m, i) { return '<li class="' + (m.estado === 'activa' ? 'activa' : m.estado === 'hecha' ? 'hecha' : 'bloq') + '"><span class="bola">' + (m.estado === 'hecha' ? '✓' : i + 1) + '</span><div><b>' + esc(m.titulo) + '</b><small>' + esc(m.nota || (m.estado === 'activa' ? 'En ello ahora' : m.estado === 'hecha' ? 'Conseguida' : 'Más adelante')) + '</small></div></li>'; }).join('') + '</ol></div></section>';
+    }
+    if (ver.length) h += '<section class="sec"><div class="sec-cab"><h2>Para ver ' + (actual ? 'esta semana' : '') + '</h2><span>En Skool</span></div><div class="medios">' + ver.map(function (x) {
+      var b = bib[x.id], v = b.tipo !== 'recurso';
+      return '<a class="medio" href="' + esc(b.url) + '" target="_blank" rel="noopener"><div class="miniatura ' + (v ? 'v' : 'r') + '">' + (v ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>') + '</div>' +
+        '<div><span class="tipo">' + (v ? 'Vídeo' : 'Recurso') + (x.primero && ver.length > 1 ? ' · Primero este' : '') + '</span><b>' + esc(b.titulo) + '</b>' + (x.porque ? '<small>' + esc(x.porque) + '</small>' : '') + '</div></a>';
+    }).join('') + '</div></section>';
+    if (c.observar) h += '<section class="sec"><div class="sec-cab"><h2>' + (actual ? 'Esta semana, observa' : 'Para observar') + '</h2></div><div class="observa"><p>' + esc(c.observar) + '</p>' +
+      (actual ? '<textarea id="obs" placeholder="Apúntalo aquí cuando pase. Paloma lo leerá antes de vuestra próxima sesión.">' + esc((E.d.observaciones || {})[String(n)] || '') + '</textarea><div class="guardado" id="obsOk"></div>' : ((E.d.observaciones || {})[String(n)] ? '<p class="tuyo">Tú apuntaste: «' + esc(E.d.observaciones[String(n)]) + '»</p>' : '')) + '</div></section>';
+    if (c.bien) h += '<section class="sec"><div class="bien"><span class="ic">🌱</span><div><h2>Algo que ya haces bien</h2><p>' + esc(c.bien) + '</p></div></div></section>';
+    if (actual && fin) {
+      var f = new Date(fin);
+      h += '<section class="sec"><div class="sec-cab"><h2>Próxima sesión</h2></div><div class="proxima"><div class="cal"><small>' + f.toLocaleDateString('es-ES', { weekday: 'short' }).replace('.', '') + '</small><b>' + f.getDate() + '</b></div><div><h3>' + esc(fechaSesion(prox.inicio)) + ' · ' + fechaLarga(prox.inicio) + '</h3><p>Dos días antes te llega un cuestionario de 2 minutos.</p><a href="#" id="ics">Añadir a mi calendario</a></div></div></section>';
+    }
+    h += '<div class="firma-f"><img src="' + FOTO + '" alt=""><p>' + esc(c.firma || 'Lo estás haciendo mejor de lo que crees.') + '<small>Paloma</small></p></div>' + otrosPlanes(planes, n) + '</main>';
+    if (fp) h += '<div class="flotante"><button id="abrirSos2" type="button"><span class="dot"></span>Momento difícil</button></div>' +
+      '<div class="sos" id="sos" role="dialog" aria-modal="true" aria-label="Momento difícil"><button class="cerrar" id="cerrarSos" type="button" aria-label="Cerrar">✕</button>' +
+      '<div id="sosPaso1" class="sos-paso"><span class="eti2">Primero tú</span><div class="circulo" id="circulo"><span id="circTxt">Respira</span></div><h2 id="sosTit">Tres respiraciones. Nada más.</h2><p>No te está retando: está desbordado.</p></div>' +
+      '<div id="sosPaso2" class="sos-paso" style="display:none"><span class="eti2">' + (fp.para === 'ti' ? 'Ahora, dítelo' : 'Ahora, a su altura') + '</span><p class="frase-sos">«' + esc(fp.frase) + '»</p><p>' + esc(fp.nota || 'Pocas palabras. Voz baja. No hace falta arreglar nada ahora.') + '</p><button class="listo" id="listo" type="button">Ya ha pasado</button></div></div>';
+    h += '<div class="toast" id="toast"></div>';
+    app.innerHTML = h; document.body.style.overflow = '';
+    function toast(t) { var el = $('#toast'); if (!el) return; el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove('on'); }, 1900); }
+
+    // Pasos con registro diario: la semana en curso desde el día de la sesión
+    function pintarPasos() {
+      var cont = $('#pasos'); if (!cont) return;
+      var ini = new Date(base); ini.setDate(ini.getDate() + 7 * semana);
+      cont.innerHTML = pasos.map(function (x, i) {
+        var hechos = 0, celdas = '';
+        for (var d = 0; d < 7; d++) {
+          var f = new Date(ini); f.setDate(f.getDate() + d);
+          var k = i + '|' + diaISO(f), hecho = !!marcas[k], futuro = f > hoy || (fin && f >= new Date(new Date(fin).setHours(0, 0, 0, 0)));
+          if (hecho) hechos++;
+          celdas += '<button type="button" class="' + (hecho ? 'hecho ' : '') + (+f === +hoy ? 'hoy ' : '') + (futuro || !actual ? 'futuro' : '') + '" data-p="' + i + '" data-f="' + diaISO(f) + '" aria-pressed="' + hecho + '" aria-label="' + (hecho ? 'Hecho' : 'Marcar') + ' el ' + f.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric' }) + '"><i>' + (hecho ? '✓' : '') + '</i><span>' + 'LMXJVSD'.charAt((f.getDay() + 6) % 7) + '</span></button>';
+        }
+        var det = [x.cuando ? '⏰ ' + x.cuando : '', x.donde ? '📍 ' + x.donde : ''].filter(Boolean);
+        return '<article class="paso-c"><div class="top"><span class="num">' + (i + 1) + '</span><div><h3>' + esc(x.accion) + '</h3>' + (det.length ? '<div class="detalle">' + det.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' : '') + (x.porque ? '<p class="porque">' + esc(x.porque) + '</p>' : '') + '</div></div>' +
+          '<div class="semana">' + celdas + '</div><div class="racha">' + (hechos ? (hechos === 1 ? '1 día hecho' + (semana === 0 ? '. ¡Buen comienzo!' : ' esta semana') : hechos + ' días hechos esta semana') : (semana > 0 ? 'Semana ' + (semana + 1) : '')) + '</div></article>';
+      }).join('');
+      cont.querySelectorAll('.semana button').forEach(function (b) {
+        b.onclick = function () {
+          var i = +b.dataset.p, f = b.dataset.f, k = i + '|' + f, nuevo = !marcas[k];
+          if (nuevo) marcas[k] = true; else delete marcas[k];
+          pintarPasos();
+          if (nuevo) { if (navigator.vibrate) navigator.vibrate(12); toast(f === diaISO(hoy) ? '¡Hecho hoy! Paloma lo verá' : 'Apuntado'); }
+          rpc('prog_marcar_paso', { p_sesion: n, p_paso: i, p_fecha: f, p_hecho: nuevo }).then(function () {
+            E.d.marcas = (E.d.marcas || []).filter(function (m) { return !(m.sesion === n && m.paso === i && m.fecha === f); });
+            if (nuevo) E.d.marcas.push({ sesion: n, paso: i, fecha: f });
+          }).catch(function () { if (nuevo) delete marcas[k]; else marcas[k] = true; pintarPasos(); toast('No se ha guardado. Prueba otra vez.'); });
+        };
+      });
+    }
+    pintarPasos();
+    var car = $('#carrusel');
+    if (car && $('#puntosC')) car.addEventListener('scroll', function () { var i = Math.round(car.scrollLeft / car.clientWidth); app.querySelectorAll('#puntosC i').forEach(function (x, k) { x.classList.toggle('on', k === i); }); });
+    if ($('#mas')) $('#mas').onclick = function () { var l = $('#leer'); l.classList.toggle('cerrado'); this.textContent = l.classList.contains('cerrado') ? 'Seguir leyendo' : 'Leer menos'; };
+    var obs = $('#obs'), tObs;
+    if (obs) obs.addEventListener('input', function () {
+      clearTimeout(tObs); var v = obs.value; $('#obsOk').textContent = '';
+      tObs = setTimeout(function () { rpc('prog_guardar_observacion', { p_sesion: n, p_texto: v }).then(function () { (E.d.observaciones = E.d.observaciones || {})[String(n)] = v; $('#obsOk').textContent = '✓ Guardado. Paloma lo leerá antes de la sesión'; }).catch(function () { $('#obsOk').textContent = 'No se ha guardado. Revisa tu conexión.'; }); }, 800);
+    });
+    if ($('#ics')) $('#ics').onclick = function (e) {
+      e.preventDefault();
+      var z = function (d) { return new Date(d).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); };
+      var ini = prox.inicio, fi = prox.fin || new Date(new Date(ini).getTime() + 36e5);
+      var ics = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Metodo Synesis//ES\r\nBEGIN:VEVENT\r\nUID:synesis-s' + (n + 1) + '-' + z(ini) + '\r\nDTSTAMP:' + z(Date.now()) + '\r\nDTSTART:' + z(ini) + '\r\nDTEND:' + z(fi) + '\r\nSUMMARY:Sesión ' + (n + 1) + ' con Paloma · Método Synesis\r\n' + (prox.url ? 'LOCATION:' + prox.url + '\r\n' : '') + 'DESCRIPTION:Dos días antes te llega un cuestionario de 2 minutos.\r\nEND:VEVENT\r\nEND:VCALENDAR';
+      var l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); l.download = 'sesion-' + (n + 1) + '-synesis.ics'; document.body.appendChild(l); l.click(); l.remove();
+    };
+    var flo = app.querySelector('.flotante'), b1 = $('#abrirSos');
+    if (flo && b1 && 'IntersectionObserver' in window) new IntersectionObserver(function (es) { flo.classList.toggle('oculto', es[0].isIntersecting); }).observe(b1);
+    var tiempos = [];
+    function limpiar() { tiempos.forEach(clearTimeout); tiempos = []; }
+    function abrirSos() {
+      limpiar(); var sos = $('#sos'); if (!sos) return;
+      sos.classList.add('on'); document.body.style.overflow = 'hidden';
+      $('#sosPaso1').style.display = 'flex'; $('#sosPaso2').style.display = 'none';
+      var ci = $('#circulo'), tx = $('#circTxt'), t = 400; ci.className = 'circulo'; tx.textContent = 'Respira'; $('#sosTit').textContent = 'Tres respiraciones. Nada más.';
+      for (var r = 0; r < 3; r++) (function (k) {
+        tiempos.push(setTimeout(function () { ci.className = 'circulo inhala'; tx.textContent = 'Inhala'; $('#sosTit').textContent = 'Respiración ' + (k + 1) + ' de 3'; }, t));
+        tiempos.push(setTimeout(function () { ci.className = 'circulo sosten'; tx.textContent = 'Sostén'; }, t + 4000));
+        tiempos.push(setTimeout(function () { ci.className = 'circulo suelta'; tx.textContent = 'Suelta'; }, t + 5500));
+        t += 11500;
+      })(r);
+      tiempos.push(setTimeout(function () { $('#sosPaso1').style.display = 'none'; $('#sosPaso2').style.display = 'flex'; }, t));
+    }
+    function cerrarSos() { limpiar(); var sos = $('#sos'); if (sos) sos.classList.remove('on'); document.body.style.overflow = ''; }
+    if (b1) b1.onclick = abrirSos;
+    if ($('#abrirSos2')) $('#abrirSos2').onclick = abrirSos;
+    if ($('#cerrarSos')) $('#cerrarSos').onclick = cerrarSos;
+    if ($('#listo')) $('#listo').onclick = function () { cerrarSos(); toast('Lo has sostenido. Eso cuenta.'); };
+    window.addEventListener('hashchange', cerrarSos, { once: true });
   }
 
   /* ---------- cierre del día ---------- */
@@ -696,6 +825,7 @@
     app.innerHTML = barraAdmin(true) + '<main class="pagina admin"><p class="sub">Cargando…</p></main>';
     q('prog_planes').select('contenido,estado,publicado_at').eq('lead_id', id).eq('sesion', n).maybeSingle().then(function (r) {
       var p = r.data, c = (p && p.contenido && p.contenido.secciones) ? p.contenido : plantillaPlan(n);
+      if (!p || !(p.contenido && p.contenido.secciones)) { app.innerHTML = barraAdmin(true) + '<main class="pagina admin"><p class="eti"><a href="#/admin/f/' + id + '">← Volver a la familia</a></p><h1 class="titulo">Plan de S' + n + '</h1><p class="sub">Los planes se preparan y se envían desde el panel, en Clientes.</p><a class="boton" href="https://panel.metodosynesis.com/#/clientes/familia/' + id + '/plan/' + n + '">Abrir en el panel</a></main>'; return; }
       var h = barraAdmin(true) + '<main class="pagina admin"><p class="eti"><a href="#/admin/f/' + id + '">← Volver a la familia</a></p><h1 class="titulo">Plan de S' + n + '</h1>' +
         '<p class="sub">' + (p ? (p.estado === 'publicado' ? 'Publicado. Si lo cambias, la familia ve la versión nueva.' : 'Borrador: la familia todavía no lo ve.') : 'Plantilla vacía. Las secciones vacías no se muestran.') + ' En pasos, frases y «Para ver», una línea por elemento. Para enlazar: Título | https://…</p><form id="f-plan">';
       c.secciones.forEach(function (s, i) {
