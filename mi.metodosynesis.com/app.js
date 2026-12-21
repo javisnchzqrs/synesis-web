@@ -166,6 +166,39 @@
     };
   }
 
+  function vistaUnirse(codigo) {
+    app.innerHTML = '<main class="acceso"><img class="logo" src="' + LOGO + '" alt="Método Synesis"><h1>Te doy la bienvenida 🌱</h1><p class="sub">Crea tu acceso a vuestra página del programa. Cada uno entra con su propio email.</p>' +
+      '<form id="f" novalidate><label class="campo"><span>Tu nombre</span><input name="nombre" autocomplete="given-name" required></label>' +
+      '<label class="campo"><span>Tu email</span><input name="email" type="email" autocomplete="email" required></label>' +
+      '<label class="campo"><span>Crea tu contraseña</span><input name="clave" type="password" autocomplete="new-password" minlength="8" required></label>' +
+      '<p class="ayuda">Al menos 8 caracteres. La usarás siempre para entrar.</p><div id="m"></div><button class="boton" type="submit">Crear mi acceso</button></form>' +
+      '<p class="pie"><button class="enlace" id="ya" type="button">Ya tengo acceso</button></p>' + LEGAL + '</main>';
+    $('#ya').onclick = function () { history.replaceState(null, '', location.pathname + '#/'); vistaEntrar(); };
+    var ERR = {
+      ya_existe: 'Ya tienes acceso con ese email. Entra con tu contraseña desde «Ya tengo acceso».',
+      otra_familia: 'Ese email ya está en el programa con otra familia. Escríbele a Paloma.',
+      completa: 'Esta familia ya tiene sus accesos. Si es un error, escríbele a Paloma.',
+      enlace: 'Este enlace no es válido. Pídele a Paloma el enlace de vuestra familia.'
+    };
+    $('#f').onsubmit = function (e) {
+      e.preventDefault();
+      var b = this.querySelector('button'), nombre = this.nombre.value.trim(), email = this.email.value.trim().toLowerCase(), clave = this.clave.value;
+      if (!nombre) { $('#m').innerHTML = '<p class="aviso error">Escribe tu nombre.</p>'; return; }
+      if (!/^\S+@\S+\.\S+$/.test(email)) { $('#m').innerHTML = '<p class="aviso error">Revisa el email.</p>'; return; }
+      if (clave.length < 8) { $('#m').innerHTML = '<p class="aviso error">La contraseña necesita al menos 8 caracteres.</p>'; return; }
+      b.disabled = true; $('#m').innerHTML = '';
+      fetch(N8N + 'prog-unirse', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ codigo: codigo, nombre: nombre, email: email }) })
+        .then(function (r) { return r.json().catch(function () { return {}; }); })
+        .then(function (j) {
+          if (!j.ok) { var err = new Error(j.error || 'fallo'); err.codigo = j.error; throw err; }
+          return post('prog-activar', { token: j.token, clave: clave });
+        })
+        .then(function (j) { return sb.auth.signInWithPassword({ email: j.email, password: clave }); })
+        .then(function (r) { if (r.error) throw r.error; history.replaceState(null, '', location.pathname + '#/'); return arrancar(); })
+        .catch(function (err) { b.disabled = false; $('#m').innerHTML = '<p class="aviso error">' + esc(ERR[err && err.codigo] || 'No se ha podido crear el acceso. Prueba otra vez o escríbele a Paloma.') + '</p>'; });
+    };
+  }
+
   /* ---------- inicio de la familia ---------- */
   function tarjetaMetrica() {
     var pts = puntosControl();
@@ -261,7 +294,7 @@
         var a = pri[q.id], b = ult[q.id], dif = (a != null && b != null) ? b - a : 0;
         return '<li><span>' + esc(q.corto) + '</span><div class="barras"><i style="width:' + ((a || 0) * 10) + '%"></i>' + (notas.length > 1 ? '<i class="hoy" style="width:' + ((b || 0) * 10) + '%"></i>' : '') + '</div><b>' + (notas.length > 1 ? (a != null ? a : '–') + ' → ' + (b != null ? b : '–') : a) + (dif > 0 ? ' <em>+' + dif + '</em>' : '') + '</b></li>';
       }).join('');
-      if (filas) h += '<section class="tarjeta"><h2>Tus 7 notas</h2><p class="sub">' + (notas.length > 1 ? 'Tu inicio y tu último cuestionario.' : 'Tu punto de partida.') + '</p><ul class="notas">' + filas + '</ul></section>';
+      if (filas) h += '<section class="tarjeta"><h2>Tus notas</h2><p class="sub">' + (notas.length > 1 ? 'Tu inicio y tu último cuestionario.' : 'Tu punto de partida.') + '</p><ul class="notas">' + filas + '</ul></section>';
     }
     app.innerHTML = h + '</main>';
   }
@@ -475,11 +508,12 @@
       q('prog_cuestionarios').select('id,adulto_id,lead_id,tipo,sesion,paso,completado_at,updated_at'),
       q('prog_planes').select('lead_id,sesion,estado,publicado_at,visto_at'),
       q('prog_fichas').select('lead_id,sesion,generada_at'),
-      q('prog_config').select('clave,valor')
+      q('prog_config').select('clave,valor'),
+      q('prog_familias').select('lead_id,codigo,enviado_at')
     ]).then(function (r) {
       r.forEach(function (x) { if (x.error) throw x.error; });
       A.clientes = r[0].data; A.adultos = r[1].data; A.cuest = r[2].data; A.planes = r[3].data; A.fichas = r[4].data;
-      A.config = {}; r[5].data.forEach(function (c) { A.config[c.clave] = c.valor; });
+      A.config = {}; r[5].data.forEach(function (c) { A.config[c.clave] = c.valor; }); A.familias = r[6].data;
       var ids = {}; A.clientes.forEach(function (c) { ids[c.lead_id] = 1; }); A.adultos.forEach(function (a) { ids[a.lead_id] = 1; });
       var lista = Object.keys(ids);
       if (!lista.length) { A.leads = []; A.sesiones = []; return; }
@@ -497,11 +531,12 @@
     var estado, tono = '';
     var sinAcceso = ad.filter(function (a) { return !a.activo_at; }).length, sinCuest = ad.filter(function (a) { var c = ini(a); return !(c && c.completado_at); }).length;
     var planPend = hechas > 0 && !planes.filter(function (p) { return p.sesion === hechas && p.estado === 'publicado'; }).length;
-    if (!ad.length) { estado = 'Sin adultos'; tono = 'aviso'; }
+    var fam = (A.familias || []).filter(function (x) { return x.lead_id === id; })[0];
+    if (!ad.length) { estado = fam && fam.enviado_at ? 'Enlace enviado · nadie dado de alta' : 'Enlace por enviar'; tono = 'aviso'; }
     else if (planPend) { estado = 'Plan de S' + hechas + ' por publicar'; tono = 'aviso'; }
     else if (hechas >= TOTAL) estado = 'Programa terminado';
     else if (prox) estado = 'S' + prox.n + ' · ' + fechaSesion(prox.inicio);
-    else if (sinCuest === ad.length) estado = sinAcceso === ad.length ? (ad.some(function (a) { return a.acceso_enviado_at; }) ? 'Acceso enviado' : 'Acceso por enviar') : 'Cuestionario pendiente';
+    else if (sinCuest === ad.length) estado = sinAcceso === ad.length ? 'Sin entrar todavía' : 'Cuestionario pendiente';
     else { estado = 'S' + (hechas + 1) + ' por reservar'; tono = 'aviso'; }
     return { lead: l, adultos: ad, sesiones: ses, hechas: hechas, proxima: prox, planes: planes, estado: estado, tono: tono, ini: ini };
   }
@@ -526,16 +561,12 @@
     };
     $('#salir2').onclick = function () { sb.auth.signOut().then(function () { location.hash = '#/'; vistaEntrar(); }); };
   }
-  function enlaceAcceso(a) { return (A.config.area_url || 'https://mi.metodosynesis.com/') + (a.activo_at ? '' : '#/activar/' + a.token); }
-  function textoWhatsapp(a) {
-    var n = primerNombre(a.nombre);
-    return a.activo_at
-      ? 'Hola' + (n ? ', ' + n : '') + ' 🌱\nTu página del programa: ' + enlaceAcceso(a) + '\nEntra con tu email y tu contraseña.'
-      : '¡Te doy la bienvenida a Synesis! 🌱\nTu página: ' + enlaceAcceso(a) + '\nAhí tienes tu cuestionario (unos 15 min). Cuanto más me cuentes, más a tu medida podré preparar nuestra primera sesión. No hace falta escribir bonito: cuéntamelo como me lo contarías hablando.\nCuando termines el cuestionario, podrás reservar tu primera sesión.';
+  function textoWhatsappFamilia(enlace) {
+    return '¡Te doy la bienvenida a Synesis! 🌱\nVuestra página: ' + enlace + '\nEntra, crea tu acceso con tu email y haz tu cuestionario (unos 10 min). Cuanto más me cuentes, más a tu medida podré preparar nuestra primera sesión.\nSi tu pareja también participa, pásale este mismo enlace: se da de alta con su email y queda dentro de vuestra familia.\nCuando termines el cuestionario, podrás reservar tu primera sesión.';
   }
-  function linkWhatsapp(a, tel) {
-    var t = String(tel || '').replace(/\D/g, ''); if (t && t.length === 9) t = '34' + t;
-    return 'https://wa.me/' + t + '?text=' + encodeURIComponent(textoWhatsapp(a));
+  function linkWhatsappFamilia(enlace, lead) {
+    var t = String(lead.telefono || '').replace(/\D/g, ''); if (t && t.length === 9) t = '34' + t;
+    return 'https://wa.me/' + t + '?text=' + encodeURIComponent(textoWhatsappFamilia(enlace));
   }
   function md(t) {
     var out = [], lista = false, tabla = false;
@@ -575,16 +606,18 @@
     if (!f.lead.id && !f.adultos.length) { ir('#/admin'); return; }
     var peque = f.lead.hijo || '';
     var h = barraAdmin(true) + '<main class="pagina admin"><h1 class="titulo">' + esc(f.lead.nombre || 'Familia') + '</h1><p class="sub">' + esc(f.estado) + (peque ? ' · ' + esc(peque) : '') + '</p>';
-    // Adultos
-    h += '<section class="tarjeta"><h2>Adultos</h2><div class="adultos">' + f.adultos.map(function (a) {
-      var c = f.ini(a), est = a.activo_at ? (c && c.completado_at ? 'Cuestionario hecho' : (c && c.paso ? 'Cuestionario a medias (paso ' + c.paso + ')' : 'Ha entrado · cuestionario pendiente')) : (a.acceso_enviado_at ? 'Acceso enviado el ' + fechaLarga(a.acceso_enviado_at) : 'Acceso sin enviar');
-      return '<div class="adulto"><div><b>' + esc(a.nombre || a.email) + (a.rol ? ' · ' + a.rol : '') + '</b><small>' + esc(a.email) + '</small><small>' + esc(est) + '</small></div><div class="botones">' +
-        '<button class="mini" data-acceso="' + a.id + '" type="button">' + (a.acceso_enviado_at ? 'Reenviar acceso' : 'Enviar acceso') + '</button>' +
-        '<a class="mini" href="' + esc(linkWhatsapp(a, a.telefono)) + '" target="_blank" rel="noopener">' + ICO.wa + ' WhatsApp</a>' +
-        '<button class="mini" data-copiar="' + a.id + '" type="button">Copiar enlace</button>' +
-        (c && (c.completado_at || c.paso) ? '<a class="mini" href="#/admin/f/' + id + '/r/' + a.id + '">Respuestas</a>' : '') + '</div></div>';
-    }).join('') + '</div><div id="m-ad"></div>' +
-      '<details class="anadir"><summary>Añadir otro adulto</summary><form id="f-ad" novalidate><label class="campo"><span>Nombre</span><input name="nombre" required></label><label class="campo"><span>Email</span><input name="email" type="email" required></label><label class="campo"><span>Teléfono (opcional)</span><input name="tel" type="tel"></label><button class="boton linea bloque" type="submit">Añadir</button></form></details></section>';
+    // Enlace de la familia y adultos
+    var fam = (A.familias || []).filter(function (x) { return x.lead_id === id; })[0];
+    var enlaceFam = fam ? (A.config.area_url || 'https://mi.metodosynesis.com/') + '#/unirse/' + fam.codigo : '';
+    h += '<section class="tarjeta"><h2>Enlace de la familia</h2><p class="sub">Cada adulto se da de alta con su email y queda dentro de esta familia. Uno solo para los dos.</p>' +
+      (fam ? '<div class="botones bloque"><button class="mini" id="env-fam" type="button">' + (fam.enviado_at ? 'Reenviar por email' : 'Enviar por email') + '</button>' +
+        (f.lead.telefono ? '<a class="mini" href="' + esc(linkWhatsappFamilia(enlaceFam, f.lead)) + '" target="_blank" rel="noopener">' + ICO.wa + ' WhatsApp</a>' : '') +
+        '<button class="mini" id="copiar-fam" type="button">Copiar enlace</button></div>' + (fam.enviado_at ? '<p class="nota" style="text-align:left">Email enviado el ' + fechaLarga(fam.enviado_at) + '.</p>' : '') : '<p class="sub">Sin enlace todavía.</p>') +
+      '<div id="m-ad"></div><h2 class="bloque">Adultos</h2>' + (f.adultos.length ? '<div class="adultos">' + f.adultos.map(function (a) {
+      var c = f.ini(a), est = a.activo_at ? (c && c.completado_at ? 'Cuestionario hecho' : (c && c.paso ? 'Cuestionario a medias (paso ' + c.paso + ')' : 'Ha entrado · cuestionario pendiente')) : 'Sin entrar todavía';
+      return '<div class="adulto"><div><b>' + esc(a.nombre || a.email) + (a.rol ? ' · ' + a.rol : '') + '</b><small>' + esc(a.email) + '</small><small>' + esc(est) + '</small></div>' +
+        (c && (c.completado_at || c.paso) ? '<div class="botones"><a class="mini" href="#/admin/f/' + id + '/r/' + a.id + '">Respuestas</a></div>' : '') + '</div>';
+    }).join('') + '</div>' : '<p class="sub">Aún no se ha dado de alta nadie.</p>') + '</section>';
     // Gráficas
     h += '<section class="tarjeta"><h2>Control de cada adulto</h2><div id="graficas"><p class="sub">Cargando…</p></div></section>';
     // Sesiones
@@ -602,28 +635,16 @@
     }
     h += '<section class="tarjeta"><h2>Planes</h2>' + botonesPlan + '</section></main>';
     app.innerHTML = h;
-    $$('[data-acceso]').forEach(function (b) {
-      b.onclick = function () {
-        b.disabled = true; b.textContent = 'Enviando…';
-        sb.auth.getSession().then(function (s) { return post('prog-acceso', { adulto_id: b.dataset.acceso, t: s.data.session.access_token }); })
-          .then(function () { return cargarAdmin(); }).then(function () { vistaAdminFamilia(id); $('#m-ad').innerHTML = '<p class="aviso">Acceso enviado por email.</p>'; })
-          .catch(function () { b.disabled = false; b.textContent = 'Enviar acceso'; $('#m-ad').innerHTML = '<p class="aviso error">No se ha podido enviar. Copia el enlace y mándalo por WhatsApp.</p>'; });
-      };
-    });
-    $$('[data-copiar]').forEach(function (b) {
-      b.onclick = function () {
-        var a = f.adultos.filter(function (x) { return x.id === b.dataset.copiar; })[0];
-        (navigator.clipboard ? navigator.clipboard.writeText(enlaceAcceso(a)) : Promise.reject()).then(function () { b.textContent = 'Copiado'; }).catch(function () { window.prompt('Copia el enlace', enlaceAcceso(a)); });
-      };
-    });
-    $('#f-ad').onsubmit = function (e) {
-      e.preventDefault();
-      var nombre = this.nombre.value.trim(), email = this.email.value.trim().toLowerCase(), tel = this.tel.value.trim();
-      if (!nombre || !/^\S+@\S+\.\S+$/.test(email)) { $('#m-ad').innerHTML = '<p class="aviso error">Pon nombre y un email válido.</p>'; return; }
-      q('prog_adultos').insert({ lead_id: id, nombre: nombre, email: email, telefono: tel || null }).then(function (r) {
-        if (r.error) { $('#m-ad').innerHTML = '<p class="aviso error">' + (String(r.error.message).indexOf('duplicate') > -1 ? 'Ese email ya está en el programa.' : 'No se ha podido añadir.') + '</p>'; return; }
-        cargarAdmin().then(function () { vistaAdminFamilia(id); });
-      });
+    var bEnv = $('#env-fam');
+    if (bEnv) bEnv.onclick = function () {
+      bEnv.disabled = true; bEnv.textContent = 'Enviando…';
+      sb.auth.getSession().then(function (ss) { return post('prog-acceso', { lead_id: id, t: ss.data.session.access_token }); })
+        .then(function () { return cargarAdmin(); }).then(function () { vistaAdminFamilia(id); $('#m-ad').innerHTML = '<p class="aviso">Enlace enviado por email a ' + esc(f.lead.email || '') + '.</p>'; })
+        .catch(function () { bEnv.disabled = false; bEnv.textContent = 'Enviar por email'; $('#m-ad').innerHTML = '<p class="aviso error">No se ha podido enviar. Copia el enlace y mándalo por WhatsApp.</p>'; });
+    };
+    var bCop = $('#copiar-fam');
+    if (bCop) bCop.onclick = function () {
+      (navigator.clipboard ? navigator.clipboard.writeText(enlaceFam) : Promise.reject()).then(function () { bCop.textContent = 'Copiado'; }).catch(function () { window.prompt('Copia el enlace', enlaceFam); });
     };
     // Gráficas: notas de todos los adultos (solo equipo)
     q('prog_notas').select('adulto_id,fecha,sesion,control,termometro,notas').eq('lead_id', id).order('fecha').then(function (r) {
@@ -743,8 +764,9 @@
   }
   function alCambiarRuta() {
     var h = location.hash;
-    var m = h.match(/^#\/activar\/([0-9a-f-]{36})/);
+    var m = h.match(/^#\/activar\/([0-9a-f-]{36})/), u = h.match(/^#\/unirse\/([0-9a-f-]{36})/);
     if (m) { sb.auth.signOut({ scope: 'local' }).catch(function () {}).then(function () { vistaActivar(m[1]); }); return; }
+    if (u) { sb.auth.signOut({ scope: 'local' }).catch(function () {}).then(function () { vistaUnirse(u[1]); }); return; }
     if (!E.d && !E.equipo) return arrancar();
     if (E.equipo) { if (/^#\/admin\/f\/[^/]+$/.test(h) || h === '#/admin') return cargarAdmin().then(rutaAdmin); return rutaAdmin(); }
     if (h === '#/' || h === '' || h === '#') return cargar().then(rutaFamilia).catch(function () { rutaFamilia(); });
@@ -753,8 +775,9 @@
   function iniciar() {
     sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'synesis-programa' } });
     window.addEventListener('hashchange', alCambiarRuta);
-    var m = location.hash.match(/^#\/activar\/([0-9a-f-]{36})/);
+    var m = location.hash.match(/^#\/activar\/([0-9a-f-]{36})/), u = location.hash.match(/^#\/unirse\/([0-9a-f-]{36})/);
     if (m) { sb.auth.signOut({ scope: 'local' }).catch(function () {}).then(function () { vistaActivar(m[1]); }); return; }
+    if (u) { sb.auth.signOut({ scope: 'local' }).catch(function () {}).then(function () { vistaUnirse(u[1]); }); return; }
     arrancar();
   }
   if (window.supabase) iniciar(); else window.addEventListener('load', iniciar);
