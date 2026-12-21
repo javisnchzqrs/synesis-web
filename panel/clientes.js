@@ -21,7 +21,7 @@ const dias = (d) => Math.floor((Date.now() - new Date(d)) / 864e5);
 const hace = (d) => { const n = dias(d); return n <= 0 ? 'hoy' : n === 1 ? 'ayer' : `hace ${n} días`; };
 const primerNombre = (n) => String(n || '').trim().split(/\s+/)[0] || '';
 const telWa = (t) => { let n = String(t || '').replace(/[^0-9]/g, ''); if (n.startsWith('00')) n = n.slice(2); if (n.length === 9) n = '34' + n; return n; };
-const wa = (tel, txt) => tel ? `https://wa.me/${tel}?text=${encodeURIComponent(txt)}` : '';
+const wa = (tel, txt) => `https://wa.me/${tel || ''}?text=${encodeURIComponent(txt)}`;
 const ICO_WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.2.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.4-.2z"/></svg>';
 
 // Preguntas del área (para poner el texto de cada pregunta en las respuestas)
@@ -153,7 +153,7 @@ function queToca(f) {
       : { tono: 'urgente', titulo: `S${sinPlan.n} sin plan`, texto: 'No ha llegado la grabación de esta sesión. Escribe el plan a mano o revisa Fireflies.', boton: { txt: 'Escribir el plan', href: `${fam}/plan/${sinPlan.n}` } };
   }
   // 3. Nadie dado de alta
-  if (!f.adultos.length) return { tono: 'aviso', titulo: f.familia.enviado_at ? 'Esperando a que se den de alta' : 'Enviar el enlace del área', texto: f.familia.enviado_at ? `Enlace enviado ${hace(f.familia.enviado_at)}. Si tarda, recuérdaselo por WhatsApp.` : 'Es el primer paso: con el enlace cada adulto crea su acceso y hace su cuestionario.', boton: { txt: 'Ver enlace', href: fam }, wa: wa(telWa(f.lead.telefono), `Hola ${nom} 🌱 Te dejo de nuevo el enlace de tu página del programa: ${AREA}#/unirse/${f.familia.codigo}\nEntra, crea tu acceso y haz tu cuestionario (unos 10 min).`) };
+  if (!f.adultos.length) return { tono: 'aviso', titulo: f.familia.enviado_at ? 'Esperando a que se den de alta' : 'Enviar el enlace del área', texto: f.familia.enviado_at ? `Enlace enviado ${hace(f.familia.enviado_at)}. Si tarda, recuérdaselo por WhatsApp.` : 'Es el primer paso: con el enlace cada adulto crea su acceso y hace su cuestionario.', boton: { txt: 'Ver enlace', href: fam }, wa: wa(telWa(f.lead.telefono), `Hola ${nom} 🌱 Te dejo de nuevo el enlace de tu página del programa: ${AREA}#/unirse/${f.familia.codigo}\nAhí vas a tener todo el programa: tus sesiones, el plan que te preparo después de cada una y cómo vas avanzando.\nEntra, crea tu acceso y haz tu cuestionario (unos 10 min).`) };
   // 4. Cuestionario inicial pendiente
   const sinIni = f.adultos.filter((a) => !inicialHecho(f, a));
   if (r.hechas === 0 && sinIni.length) return { tono: 'aviso', titulo: 'Cuestionario inicial pendiente', texto: sinIni.map((a) => a.nombre || a.email).join(' y ') + (sinIni.length > 1 ? ' aún no lo han terminado.' : ' aún no lo ha terminado.') + ' Sin él no hay ficha previa de la S1.', boton: { txt: 'Ver adultos', href: fam }, wa: wa(telWa(f.lead.telefono), `Hola ${nom} 🌱 ¿Qué tal? Te recuerdo que tienes pendiente tu cuestionario inicial (unos 10 min) en tu página: ${AREA}\nCon él preparo nuestra primera sesión a tu medida.`) };
@@ -273,12 +273,12 @@ function estadoAdulto(f, a) {
 function bloqueEnlace(f) {
   const enlace = `${AREA}#/unirse/${f.familia.codigo}`;
   const tel = telWa(f.lead.telefono);
-  const txt = `¡Te doy la bienvenida a Synesis! 🌱\nVuestra página: ${enlace}\nEntra, crea tu acceso con tu email y haz tu cuestionario (unos 10 min). Cuanto más me cuentes, más a tu medida podré preparar nuestra primera sesión.\nSi tu pareja también participa, pásale este mismo enlace: se da de alta con su email y queda dentro de vuestra familia.\nCuando termines el cuestionario, podrás reservar tu primera sesión.`;
+  const txt = `¡Te doy la bienvenida a Synesis! 🌱\nVuestra página: ${enlace}\nEn esta página vas a tener todo el programa: tus sesiones, el plan que te preparo después de cada una y cómo vas avanzando.\nEntra, crea tu acceso con tu email y haz tu cuestionario (unos 10 min). Cuanto más me cuentes, más a tu medida podré preparar nuestra primera sesión.\nSi tu pareja también participa, pásale este mismo enlace: se da de alta con su email y queda dentro de vuestra familia.\nCuando termines el cuestionario, podrás reservar tu primera sesión.`;
   return `<div class="bloque"><h2>Adultos y enlace de la familia</h2>
     ${f.adultos.length ? `<ul class="pendientes adultos">${f.adultos.map((a) => `<li><span><b>${esc(a.nombre || a.email)}${a.rol ? ' · ' + esc(a.rol) : ''}</b><br><small>${esc(estadoAdulto(f, a))}${a.ultima_actividad_at ? ` · entró ${hace(a.ultima_actividad_at)}` : ''}</small></span></li>`).join('')}</ul>` : '<p style="margin:0 0 10px;color:var(--tinta-suave)">Aún no se ha dado de alta nadie.</p>'}
     <p style="margin:12px 0 8px;color:var(--tinta-suave);font-size:13px">Un enlace para toda la familia: cada adulto se da de alta con su email.${f.familia.enviado_at ? ` Email enviado ${hace(f.familia.enviado_at)}.` : ''}</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-chico" id="cf-env">${f.familia.enviado_at ? 'Reenviar por email' : 'Enviar por email'}</button>
-      ${tel ? `<a class="btn btn-chico" href="${esc(wa(tel, txt))}" target="_blank" rel="noopener">${ICO_WA}WhatsApp</a>` : ''}
+      <a class="btn btn-chico" href="${esc(wa(tel, txt))}" target="_blank" rel="noopener"${tel ? '' : ' title="Esta familia no tiene teléfono guardado: elige el chat en WhatsApp"'}>${ICO_WA}WhatsApp</a>
       <button class="btn btn-chico" data-copiar="${esc(enlace)}">Copiar enlace</button></div></div>`;
 }
 const EVENTOS = { ficha_previa: (d) => `Ficha previa de S${d.sesion} lista`, plan_borrador_ia: (d) => `Borrador del plan de S${d.sesion} (IA)` };
