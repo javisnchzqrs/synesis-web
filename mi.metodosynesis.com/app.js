@@ -374,7 +374,7 @@
     if (c.bien) h += '<section class="sec"><div class="bien"><span class="ic">🌱</span><div><h2>Algo que ya haces bien</h2><p>' + esc(c.bien) + '</p></div></div></section>';
     if (actual && fin) {
       var f = new Date(fin);
-      h += '<section class="sec"><div class="sec-cab"><h2>Próxima sesión</h2></div><div class="proxima"><div class="cal"><small>' + f.toLocaleDateString('es-ES', { weekday: 'short' }).replace('.', '') + '</small><b>' + f.getDate() + '</b></div><div><h3>' + esc(fechaSesion(prox.inicio)) + ' · ' + fechaLarga(prox.inicio) + '</h3><p>Dos días antes te llega un cuestionario de 2 minutos.</p><a href="#" id="ics">Añadir a mi calendario</a></div></div></section>';
+      h += '<section class="sec"><div class="sec-cab"><h2>Próxima sesión</h2></div><div class="proxima"><div class="cal"><small>' + f.toLocaleDateString('es-ES', { weekday: 'short' }).replace('.', '') + '</small><b>' + f.getDate() + '</b></div><div><h3>' + esc((function (x) { var t = x.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }); return t.charAt(0).toUpperCase() + t.slice(1) + ', ' + x.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }); })(f)) + '</h3><p>Dos días antes te llega un cuestionario de 2 minutos.</p><a href="#" id="ics">Añadir a mi calendario</a></div></div></section>';
     }
     h += '<div class="firma-f"><img src="' + FOTO + '" alt=""><p>' + esc(c.firma || 'Lo estás haciendo mejor de lo que crees.') + '<small>Paloma</small></p></div>' + otrosPlanes(planes, n) + '</main>';
     if (fp) h += '<div class="flotante"><button id="abrirSos2" type="button"><span class="dot"></span>Momento difícil</button></div>' +
