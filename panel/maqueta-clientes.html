@@ -25,7 +25,7 @@ const DB = {
 
 const q = (t) => { const o = { then: (r) => r({ data: DB[t] || [], error: null }) }; ['select', 'eq', 'in', 'order', 'limit', 'neq', 'update', 'insert'].forEach((k) => (o[k] = () => o)); return o; };
 const sb = { from: q, auth: { getSession: async () => ({ data: { session: { access_token: 'x' } } }) } };
-const m = await import('/_prueba/clientes.js?v=1');
+const m = await import('/_prueba/clientes.js?v=2');
 const capa = document.getElementById('capa');
 const ctx = { avisar: (t) => { const a = document.getElementById('aviso'); a.textContent = t + ' (maqueta: no se guarda nada)'; a.hidden = false; setTimeout(() => (a.hidden = true), 2500); }, fallo: (e) => console.error(e), repintar: () => pintar(),
   ventana: (html, alMontar) => { capa.innerHTML = '<div class="ventana" role="dialog">' + html + '</div>'; capa.hidden = false; const cerrar = () => { capa.hidden = true; capa.innerHTML = ''; }; capa.onclick = (e) => { if (e.target === capa) cerrar(); }; capa.querySelectorAll('[data-cerrar]').forEach((b) => (b.onclick = cerrar)); alMontar && alMontar(capa.firstElementChild, cerrar); } };

@@ -43,6 +43,11 @@ function estilos() {
   const st = document.createElement('style');
   st.id = 'estilos-clientes';
   st.textContent = `
+.pestanas { overflow-x: auto; }
+.pestana { white-space: nowrap; }
+.pestana .chip { margin-left: 4px; }
+.vista-plan h3 { font-size: 15px; margin: 16px 0 6px; }
+.vista-plan p, .vista-plan li { font-size: 14px; }
 .fam-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
 .fam-tarjeta { display: block; background: var(--blanco); border: 1px solid var(--linea); border-radius: var(--radio); padding: 16px 18px; text-decoration: none; color: inherit; box-shadow: var(--sombra); }
 .fam-tarjeta:hover { border-color: var(--salvia); }
@@ -243,7 +248,7 @@ async function vistaFamilia(sb, id, pestana, extra) {
   const tel = telWa(f.lead.telefono);
   const cab = `<div class="fam-cab"><div><h1>${esc(f.lead.nombre)}</h1>
       <div class="datos"><span>${esc(f.lead.hijo || '')}</span><span>${r.semana ? `Semana ${r.semana} de 12` : 'Sin empezar'}</span><span>${r.hechas} de ${r.total} sesiones${r.total > 6 ? ` (${r.total - 6} extra)` : ''}</span>${r.proxima ? `<span>Próxima: S${r.proxima.n}, ${esc(fDiaHora.format(new Date(r.proxima.inicio)))}</span>` : ''}</div></div>
-      <div class="acciones">${tel ? `<a class="btn" href="https://wa.me/${tel}" target="_blank" rel="noopener">${ICO_WA}WhatsApp</a>` : ''}<a class="btn" href="${AREA}#/admin/f/${f.lead.id}" target="_blank" rel="noopener" title="Así lo ve la familia, con tu vista">Su página</a><button class="btn" id="cf-mas1">+1 sesión</button></div></div>`;
+      <div class="acciones">${tel ? `<a class="btn" href="https://wa.me/${tel}" target="_blank" rel="noopener">${ICO_WA}WhatsApp</a>` : ''}<button class="btn" id="cf-mas1">+1 sesión</button></div></div>`;
   const tabs = `<nav class="pestanas" aria-label="Secciones de la familia">${PESTANAS.map(([k, t]) => {
     const borr = k === 'plan' && f.planes.some((p) => p.estado === 'borrador');
     return `<a href="#/clientes/familia/${f.lead.id}/${k}" class="pestana ${k === pestana ? 'activa' : ''}">${t}${borr ? ' <span class="chip alerta">1</span>' : ''}</a>`;
@@ -307,7 +312,7 @@ function tabSesiones(f, r) {
     const etiq = n === 4 || n === 6 ? ' · balance' : n >= 7 ? ' · seguimiento' : n === 1 ? ' · diagnóstico' : '';
     if (!s) { tarjetas.push(`<div class="ses-tarjeta futura"><div class="cab"><h3>Sesión ${n}<span style="font-weight:400;color:var(--tinta-suave)">${etiq}</span></h3><span class="chip">Por reservar</span></div></div>`); continue; }
     const futura = !s.hecha;
-    const estado = s.estado === 'hecha' ? '<span class="chip ok">Hecha</span>' : futura ? `<span class="chip">${esc(fDiaHora.format(new Date(s.inicio)))}</span>` : '<span class="chip alerta">¿Se hizo?</span>';
+    const estado = s.estado === 'hecha' ? '<span class="chip ok">Hecha</span>' : futura ? '<span class="chip">Reservada</span>' : '<span class="chip alerta">¿Se hizo?</span>';
     const cuest = n === 1
       ? f.adultos.map((a) => `${esc(primerNombre(a.nombre) || a.email)} ${inicialHecho(f, a) ? '✓' : '· pendiente'}`).join(' · ')
       : activos.map((a) => `${esc(primerNombre(a.nombre) || a.email)} ${previoHecho(f, a, n) ? '✓' : '· pendiente'}`).join(' · ');
@@ -366,7 +371,7 @@ function tabPlan(f, r, nSel) {
       <div class="sec"><div class="campo"><label for="ps-firma">Firma</label><input id="ps-firma" value="${esc(c.firma || '')}"></div></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn" id="ps-guardar">${pl?.estado === 'publicado' ? 'Guardar cambios' : 'Guardar borrador'}</button>
         ${pl?.estado === 'publicado' ? '' : '<button class="btn btn-principal" id="ps-enviar">Enviar a la familia</button>'}
-        <a class="btn" href="${AREA}#/admin/f/${f.lead.id}/plan/${n}" target="_blank" rel="noopener">Ver cómo queda</a></div>
+        <button class="btn" id="ps-ver">Ver cómo lo verá la familia</button></div>
       ${pl?.estado === 'publicado' ? '' : '<p style="margin:10px 0 0;color:var(--tinta-suave);font-size:13px">Al enviarlo, la familia lo ve en su página y recibe un email con el enlace (en unos minutos).</p>'}</div></div>`;
 }
 
@@ -565,6 +570,19 @@ export function enlazar(sb, ctx) {
       const q = pl ? sb.from('prog_planes').update(fila).eq('id', pl.id) : sb.from('prog_planes').insert(fila);
       const { error } = await q;
       if (error) throw error;
+    };
+    const bv = $('#ps-ver');
+    if (bv) bv.onclick = () => {
+      const x = leer();
+      const sec = (s) => {
+        const items = (s.items || []).filter(Boolean);
+        if (!s.texto && !items.length) return '';
+        let h = `<h3>${esc(s.titulo)}</h3>`;
+        if (s.texto) h += String(s.texto).split(/\n+/).map((p) => `<p>${esc(p)}</p>`).join('');
+        if (items.length) h += `<${s.tipo === 'pasos' ? 'ol' : 'ul'}>${items.map((t) => { const m = String(t).match(/^(.*?)\s*\|\s*(https?:\/\/\S+)\s*$/); return `<li>${m ? `<a href="${esc(m[2])}" target="_blank" rel="noopener">${esc(m[1])}</a>` : esc(s.tipo === 'frases' ? '«' + String(t).replace(/^[«"]|[»"]$/g, '') + '»' : t)}</li>`; }).join('')}</${s.tipo === 'pasos' ? 'ol' : 'ul'}>`;
+        return h;
+      };
+      ctx.ventana(`<h2>Tu plan · sesión ${n}</h2><div class="md vista-plan">${x.secciones.map(sec).join('')}${x.firma ? `<p><i>${esc(x.firma)}</i></p>` : ''}</div><div class="pie-ventana"><button class="btn" data-cerrar>Cerrar</button></div>`);
     };
     const bg = $('#ps-guardar');
     if (bg) bg.onclick = async () => { bg.disabled = true; try { await guardar(false); ctx.avisar('Guardado'); ctx.repintar(); } catch (e) { bg.disabled = false; ctx.fallo(e); } };
