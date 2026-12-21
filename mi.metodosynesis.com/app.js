@@ -47,7 +47,7 @@
     return fetch(N8N + ruta, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || j.ok === false) throw new Error(j.error || 'fallo'); return j; }); });
   }
-  function cargar() { return rpc('prog_mi_programa').then(function (d) { E.d = d; return d; }); }
+  function cargar() { return rpc('prog_mi_programa').then(function (d) { E.d = d; TOTAL = d.total_sesiones || 6; return d; }); }
 
   /* ---------- lógica del programa ---------- */
   function cuestionario(tipo, sesion) { return (E.d.cuestionarios || []).filter(function (c) { return c.tipo === tipo && c.sesion === sesion; })[0]; }
@@ -510,7 +510,7 @@
       q('prog_planes').select('lead_id,sesion,estado,publicado_at,visto_at'),
       q('prog_fichas').select('lead_id,sesion,generada_at'),
       q('prog_config').select('clave,valor'),
-      q('prog_familias').select('lead_id,codigo,enviado_at')
+      q('prog_familias').select('lead_id,codigo,enviado_at,sesiones_total')
     ]).then(function (r) {
       r.forEach(function (x) { if (x.error) throw x.error; });
       A.clientes = r[0].data; A.adultos = r[1].data; A.cuest = r[2].data; A.planes = r[3].data; A.fichas = r[4].data;
@@ -533,13 +533,14 @@
     var sinAcceso = ad.filter(function (a) { return !a.activo_at; }).length, sinCuest = ad.filter(function (a) { var c = ini(a); return !(c && c.completado_at); }).length;
     var planPend = hechas > 0 && !planes.filter(function (p) { return p.sesion === hechas && p.estado === 'publicado'; }).length;
     var fam = (A.familias || []).filter(function (x) { return x.lead_id === id; })[0];
+    var total = (fam && fam.sesiones_total) || 6;
     if (!ad.length) { estado = fam && fam.enviado_at ? 'Enlace enviado · nadie dado de alta' : 'Enlace por enviar'; tono = 'aviso'; }
     else if (planPend) { estado = 'Plan de S' + hechas + ' por publicar'; tono = 'aviso'; }
-    else if (hechas >= TOTAL) estado = 'Programa terminado';
+    else if (hechas >= total) estado = 'Programa terminado';
     else if (prox) estado = 'S' + prox.n + ' · ' + fechaSesion(prox.inicio);
     else if (sinCuest === ad.length) estado = sinAcceso === ad.length ? 'Sin entrar todavía' : 'Cuestionario pendiente';
     else { estado = 'S' + (hechas + 1) + ' por reservar'; tono = 'aviso'; }
-    return { lead: l, adultos: ad, sesiones: ses, hechas: hechas, proxima: prox, planes: planes, estado: estado, tono: tono, ini: ini };
+    return { lead: l, adultos: ad, sesiones: ses, hechas: hechas, proxima: prox, planes: planes, estado: estado, tono: tono, ini: ini, total: total };
   }
   function barraAdmin(atras) {
     return '<header class="barra"><' + (atras ? 'a class="atras" href="#/admin">' + ICO.atras + ' Familias</a' : 'img class="logo" src="' + LOGO + '" alt="Método Synesis"') + '><span class="admin-eti">Vista de Paloma</span></header>';
@@ -551,7 +552,7 @@
     if (!fams.length) h += '<div class="aviso">Todavía no hay familias. Aparecen al registrar en el panel una venta de Synesis 12.</div>';
     h += '<div class="familias">' + fams.map(function (f) {
       return '<a class="familia" href="#/admin/f/' + f.lead.id + '"><div><b>' + esc(f.lead.nombre || f.lead.email || 'Familia') + '</b><small>' + f.adultos.map(function (a) { return esc(primerNombre(a.nombre) || a.email) + (a.rol ? ' (' + a.rol + ')' : ''); }).join(' · ') + '</small></div>' +
-        '<div class="der"><span class="chip ' + f.tono + '">' + esc(f.estado) + '</span><small>' + f.hechas + '/' + TOTAL + ' sesiones</small></div></a>';
+        '<div class="der"><span class="chip ' + f.tono + '">' + esc(f.estado) + '</span><small>' + f.hechas + '/' + f.total + ' sesiones</small></div></a>';
     }).join('') + '</div>' +
       '<section class="tarjeta bloque"><h2>Enlace de formación (Skool)</h2><p class="sub">El botón «Formación y recursos» de las familias lleva aquí.</p><label class="campo"><input id="skool" type="url" placeholder="https://www.skool.com/tu-comunidad" value="' + esc(A.config.skool_url || '') + '"></label><div id="m"></div><button class="boton linea bloque" id="g-skool" type="button">Guardar enlace</button></section>' +
       '<p class="pie"><button class="enlace" id="salir2" type="button">Salir</button></p></main>';
@@ -622,14 +623,14 @@
     // Gráficas
     h += '<section class="tarjeta"><h2>Control de cada adulto</h2><div id="graficas"><p class="sub">Cargando…</p></div></section>';
     // Sesiones
-    h += '<section class="tarjeta"><h2>Sesiones (' + f.hechas + '/' + TOTAL + ')</h2>' + (f.sesiones.length ? '<ul class="lista-ses">' + f.sesiones.map(function (s) {
+    h += '<section class="tarjeta"><h2>Sesiones (' + f.hechas + '/' + f.total + ')</h2>' + (f.sesiones.length ? '<ul class="lista-ses">' + f.sesiones.map(function (s) {
       var pl = f.planes.filter(function (p) { return p.sesion === s.n; })[0];
       return '<li><b>S' + s.n + '</b><span>' + fechaSesion(s.inicio) + '</span><span class="chip ' + (s.hecha && !(pl && pl.estado === 'publicado') ? 'aviso' : '') + '">' + (s.hecha ? (pl ? (pl.estado === 'publicado' ? 'Plan publicado' + (pl.visto_at ? ' · visto' : '') : 'Plan en borrador') : 'Plan sin hacer') : 'Reservada') + '</span></li>';
     }).join('') + '</ul>' : '<p class="sub">Sin sesiones reservadas todavía.</p>') + '</section>';
     // Fichas y planes
     var fichas = A.fichas.filter(function (x) { return x.lead_id === id; });
     h += '<section class="tarjeta"><h2>Fichas previas</h2>' + (fichas.length ? fichas.map(function (x) { return '<a class="enlace-fila" href="#/admin/f/' + id + '/ficha/' + x.sesion + '"><div><b>Ficha previa de S' + x.sesion + '</b><small>' + fechaLarga(x.generada_at) + '</small></div><span class="flecha">' + ICO.flecha + '</span></a>'; }).join('') : '<p class="sub">Se genera sola en unos minutos cuando un adulto termina el cuestionario.</p>') + '</section>';
-    var maxPlan = Math.min(TOTAL, Math.max(1, f.hechas + (f.proxima ? 0 : 0)));
+    var maxPlan = Math.min(f.total, Math.max(1, f.hechas + (f.proxima ? 0 : 0)));
     var botonesPlan = ''; for (var n = 1; n <= Math.max(maxPlan, f.planes.length ? Math.max.apply(null, f.planes.map(function (p) { return p.sesion; })) : 1); n++) {
       var pl = f.planes.filter(function (p) { return p.sesion === n; })[0];
       botonesPlan += '<a class="enlace-fila" href="#/admin/f/' + id + '/plan/' + n + '"><div><b>Plan de S' + n + '</b><small>' + (pl ? (pl.estado === 'publicado' ? 'Publicado el ' + fechaLarga(pl.publicado_at) : 'Borrador') : 'Sin empezar') + '</small></div><span class="flecha">' + ICO.flecha + '</span></a>';
