@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F3EDE4">
+<title>Tu plan · Método Synesis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css?v=6">
+<style>
+:root{--terra-c:#F6E3DC;--sombra:0 1px 2px rgba(58,58,58,.05),0 8px 24px rgba(58,58,58,.07)}
+body{padding-bottom:96px}
+.demo-aviso{background:#3A3A3A;color:#F3EDE4;font-size:12.5px;text-align:center;padding:6px 12px}
+.pagina.v2{padding-top:0}
+/* Cabecera del plan */
+.hero{padding:8px 0 6px}
+.hero .meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;color:var(--suave);font-weight:500}
+.hero .meta .pill{background:var(--claro);color:var(--salvia-d);padding:4px 10px;border-radius:999px;font-weight:700;font-size:12.5px}
+.hero h1{font-size:34px;letter-spacing:-.035em;line-height:1.05;margin:10px 0 14px}
+.foco{background:var(--tarjeta);border-radius:22px;padding:18px 18px 16px;box-shadow:var(--sombra);position:relative;overflow:hidden}
+.foco::after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,var(--claro),transparent 70%)}
+.foco small{font-size:12.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--suave);font-weight:700}
+.foco p{font-size:22px;line-height:1.25;letter-spacing:-.02em;font-weight:600;margin-top:6px;position:relative;z-index:1}
+.foco .por{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13.5px;color:var(--suave);position:relative;z-index:1}
+.foco .por img{width:26px;height:26px;border-radius:50%;object-fit:cover;object-position:top}
+/* Secciones */
+.sec{margin-top:28px}
+.sec-cab{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.sec-cab h2{font-size:19px}
+.sec-cab span{font-size:13px;color:var(--suave);font-weight:500}
+/* Pasos con registro */
+.paso-c{background:var(--tarjeta);border-radius:20px;padding:16px;box-shadow:var(--sombra);margin-bottom:12px}
+.paso-c .top{display:grid;grid-template-columns:34px 1fr;gap:12px}
+.paso-c .num{width:34px;height:34px;border-radius:50%;background:var(--salvia-d);color:#fff;font-weight:700;display:grid;place-items:center}
+.paso-c h3{font-size:17px;line-height:1.3;letter-spacing:-.01em}
+.paso-c .detalle{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.paso-c .detalle span{display:inline-flex;align-items:center;gap:5px;font-size:13px;background:var(--beige);border-radius:999px;padding:4px 10px;color:var(--tinta)}
+.paso-c .porque{font-size:14.5px;color:var(--suave);margin-top:10px}
+.semana{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--linea)}
+.semana button{display:grid;justify-items:center;gap:4px;background:none;border:0;cursor:pointer;font-size:11.5px;color:var(--suave);font-weight:500;padding:0}
+.semana i{width:30px;height:30px;border-radius:50%;border:1.5px dashed rgba(58,58,58,.25);display:grid;place-items:center;font-style:normal;transition:transform .15s,background .2s}
+.semana button.hecho i{background:var(--salvia-d);border:0;color:#fff}
+.semana button.hoy span{color:var(--tinta);font-weight:700}
+.semana button.futuro{opacity:.35;pointer-events:none}
+.semana button:active i{transform:scale(.88)}
+.racha{font-size:13px;color:var(--salvia-d);font-weight:600;margin-top:10px;min-height:18px}
+/* Frases */
+.frases-c{background:var(--antracita);color:var(--beige);border-radius:22px;padding:20px 18px 16px;box-shadow:var(--sombra)}
+.frases-c small{font-size:12.5px;text-transform:uppercase;letter-spacing:.08em;opacity:.7;font-weight:700}
+.carrusel{display:grid;grid-auto-flow:column;grid-auto-columns:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-top:8px}
+.carrusel::-webkit-scrollbar{display:none}
+.frase{scroll-snap-align:start;padding-right:8px}
+.frase q{display:block;font-size:22px;line-height:1.3;letter-spacing:-.015em;font-weight:600;quotes:"«" "»"}
+.frase p{font-size:14px;opacity:.75;margin-top:8px}
+.puntos-c{display:flex;gap:6px;margin-top:14px}
+.puntos-c i{width:6px;height:6px;border-radius:6px;background:rgba(243,237,228,.3);transition:width .2s}
+.puntos-c i.on{width:18px;background:var(--beige)}
+.btn-sos{margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border-radius:14px;border:0;background:var(--terra);color:#fff;font-weight:700;font-size:15.5px;cursor:pointer}
+/* Lo que vimos */
+.leer{background:var(--tarjeta);border-radius:20px;padding:16px 18px;box-shadow:var(--sombra)}
+.leer p{font-size:16px;margin-top:10px}
+.leer p:first-child{margin-top:0}
+.leer.cerrado .resto{display:none}
+.mas{background:none;border:0;color:var(--salvia-d);font-weight:700;font-size:15px;margin-top:10px;cursor:pointer;padding:0}
+/* Camino */
+.camino{background:var(--tarjeta);border-radius:20px;padding:16px 18px;box-shadow:var(--sombra)}
+.camino .obj{font-size:15px;color:var(--suave)}
+.camino .obj b{color:var(--tinta);font-weight:600}
+.metas{list-style:none;margin-top:14px;display:grid;gap:0}
+.metas li{display:grid;grid-template-columns:26px 1fr;gap:12px;position:relative;padding-bottom:16px}
+.metas li:not(:last-child)::before{content:"";position:absolute;left:12px;top:26px;bottom:2px;width:2px;background:var(--linea)}
+.metas .bola{width:26px;height:26px;border-radius:50%;border:2px solid var(--linea);background:var(--tarjeta);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--suave)}
+.metas li.activa .bola{border-color:var(--salvia-d);background:var(--salvia-d);color:#fff;box-shadow:0 0 0 5px var(--claro)}
+.metas li b{display:block;font-size:15.5px;font-weight:600}
+.metas li small{font-size:13px;color:var(--suave)}
+.metas li.bloq b{color:var(--suave);font-weight:500}
+/* Para ver */
+.medios{display:grid;gap:10px}
+.medio{display:grid;grid-template-columns:96px 1fr;gap:14px;background:var(--tarjeta);border-radius:18px;padding:10px;box-shadow:var(--sombra);text-decoration:none;color:inherit;align-items:center}
+.miniatura{height:72px;border-radius:12px;display:grid;place-items:center;color:#fff;position:relative;overflow:hidden}
+.miniatura.v{background:linear-gradient(135deg,#6d9278,#3f5e49)}
+.miniatura.r{background:linear-gradient(135deg,#D08770,#a9573f)}
+.miniatura svg{width:28px;height:28px}
+.miniatura em{position:absolute;bottom:5px;right:6px;font-style:normal;font-size:10.5px;font-weight:700;background:rgba(0,0,0,.35);padding:1px 6px;border-radius:6px}
+.medio b{display:block;font-size:15px;line-height:1.3}
+.medio small{display:block;font-size:13.5px;color:var(--suave);margin-top:3px;line-height:1.35}
+.medio .tipo{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--salvia-d);font-weight:700}
+/* Observar */
+.observa{background:var(--claro);border-radius:20px;padding:16px 18px}
+.observa p{font-size:16px}
+.observa textarea{width:100%;margin-top:12px;border:1.5px solid rgba(58,58,58,.12);border-radius:14px;padding:12px;min-height:84px;background:#fff;resize:vertical;font-size:15px}
+.observa .guardado{font-size:13px;color:var(--salvia-d);font-weight:600;margin-top:6px;min-height:18px}
+/* Bien */
+.bien{background:var(--terra-c);border-radius:20px;padding:16px 18px;display:grid;grid-template-columns:36px 1fr;gap:12px}
+.bien .ic{font-size:24px;line-height:1}
+.bien h2{font-size:16px}
+.bien p{font-size:15.5px;margin-top:4px}
+/* Próxima */
+.proxima{background:var(--tarjeta);border-radius:20px;padding:16px 18px;box-shadow:var(--sombra);display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:center}
+.cal{border-radius:14px;overflow:hidden;text-align:center;background:var(--beige)}
+.cal small{display:block;background:var(--terra);color:#fff;font-size:11px;font-weight:700;padding:3px 0;text-transform:uppercase}
+.cal b{display:block;font-size:22px;padding:4px 0 6px}
+.proxima h3{font-size:16px}
+.proxima p{font-size:14px;color:var(--suave);margin-top:2px}
+.proxima a{display:inline-block;margin-top:8px;font-weight:700;font-size:14.5px;color:var(--salvia-d);text-decoration:none}
+.firma-f{display:flex;align-items:center;gap:12px;margin-top:28px;padding:16px 4px;border-top:1px solid var(--linea)}
+.firma-f img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:top}
+.firma-f p{font-size:15.5px;font-style:italic}
+.firma-f small{display:block;font-style:normal;font-size:13px;color:var(--suave)}
+/* Botón flotante */
+.flotante{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(520px,calc(100% - 32px));display:flex;gap:10px;z-index:5}
+.flotante button{flex:1;min-height:54px;border-radius:18px;border:0;background:var(--antracita);color:var(--beige);font-weight:700;font-size:16px;box-shadow:0 8px 24px rgba(58,58,58,.25);display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.flotante button .dot{width:9px;height:9px;border-radius:50%;background:var(--terra);box-shadow:0 0 0 4px rgba(208,135,112,.3)}
+/* Modo momento difícil */
+.sos{position:fixed;inset:0;background:#2f3a33;color:#F3EDE4;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px calc(32px + env(safe-area-inset-bottom));text-align:center}
+.sos.on{display:flex;animation:entra .3s ease-out}
+.sos .cerrar{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;background:rgba(255,255,255,.1);border:0;color:inherit;width:40px;height:40px;border-radius:50%;font-size:20px;cursor:pointer}
+.sos .eti2{font-size:13px;text-transform:uppercase;letter-spacing:.1em;opacity:.7;font-weight:700}
+.circulo{width:220px;height:220px;border-radius:50%;margin:30px 0;display:grid;place-items:center;position:relative}
+.circulo::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(143,175,154,.55),rgba(143,175,154,.12));transform:scale(.55);transition:transform 4s ease-in-out}
+.circulo.inhala::before{transform:scale(1)}
+.circulo.sostén::before{transform:scale(1)}
+.circulo.suelta::before{transform:scale(.55);transition-duration:6s}
+.circulo span{position:relative;font-size:22px;font-weight:600}
+.sos h2{font-size:24px;line-height:1.25;max-width:420px}
+.sos p{opacity:.8;margin-top:10px;max-width:400px}
+.sos .frase-sos{font-size:26px;line-height:1.3;font-weight:600;max-width:440px;margin-top:6px}
+.sos .listo{margin-top:30px;min-height:52px;padding:0 28px;border-radius:16px;border:0;background:#F3EDE4;color:#2f3a33;font-weight:700;font-size:16px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:var(--antracita);color:var(--beige);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;transition:.25s;z-index:30;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="demo-aviso">Ejemplo con un plan escrito por la IA a partir de una sesión de prueba (familia inventada).</div>
+<header class="barra"><a class="atras" href="#">← Tu programa</a><img class="logo" src="https://app.metodosynesis.com/media/fotos/logo-principal.svg" alt="Método Synesis"></header>
+<main class="pagina v2">
+
+  <section class="hero">
+    <div class="meta"><span class="pill">Sesión 1</span><span>21 de diciembre</span><span>·</span><span>Lectura de 4 min</span></div>
+    <h1>Tu plan, Marta</h1>
+    <div class="foco"><small>Tu foco hasta el martes</small>
+      <p>Darte cuenta de cuándo te enciendes y parar antes de reaccionar.</p>
+      <div class="por"><img src="https://app.metodosynesis.com/media/fotos/paloma-recurso.jpg" alt="">Preparado por Paloma después de vuestra sesión</div></div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-cab"><h2>Tus 2 pasos</h2><span>Márcalos cada día</span></div>
+    <div id="pasos"></div>
+  </section>
+
+  <section class="sec">
+    <div class="frases-c"><small>Para el momento difícil</small>
+      <div class="carrusel" id="carrusel"></div>
+      <div class="puntos-c" id="puntosC"></div>
+      <button class="btn-sos" id="abrirSos">Estoy en un momento difícil</button></div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-cab"><h2>Lo que vimos</h2><span>1 min</span></div>
+    <div class="leer cerrado" id="leer">
+      <p>Las rabietas de Leo al salir de la escuela son el momento más difícil de tu día. No es casualidad que pase justo ahí: a esa hora llega con hambre, cansancio y muchos estímulos encima. Su cerebro todavía no puede frenarse solo, así que se desborda por cosas que a nosotros nos parecen pequeñas, como unas galletas en el súper.</p>
+      <div class="resto">
+        <p>El problema es que tú también llegas a esa hora sin reservas. Y cuando los dos llegáis al límite a la vez, es muy fácil que salte la chispa.</p>
+        <p>Por eso vamos a empezar por ti, no por Leo. Cuando tú puedas mantenerte más tranquila en esos momentos, todo lo demás se mueve solo.</p>
+      </div>
+      <button class="mas" id="mas">Seguir leyendo</button>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-cab"><h2>Tu camino</h2><span>Meta 1 de 3</span></div>
+    <div class="camino"><p class="obj">Tu objetivo: <b>acompañar las rabietas de Leo sin gritar.</b></p>
+      <ol class="metas">
+        <li class="activa"><span class="bola">1</span><div><b>Parar antes de reaccionar</b><small>En ello desde hoy</small></div></li>
+        <li class="bloq"><span class="bola">2</span><div><b>Acompañar la rabieta a su altura</b><small>Cuando la meta 1 te salga la mayoría de las veces</small></div></li>
+        <li class="bloq"><span class="bola">3</span><div><b>Hablarlo con Leo cuando ha pasado</b><small>Más adelante</small></div></li>
+      </ol></div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-cab"><h2>Para ver esta semana</h2><span>En Skool</span></div>
+    <div class="medios">
+      <a class="medio" href="https://www.skool.com/metodo-synesis-6838/classroom/25cd0873?md=cea9a601d1434d5f8ff54475120685e8" target="_blank" rel="noopener">
+        <div class="miniatura v"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+        <div><span class="tipo">Vídeo · Primero este</span><b>Cuando el fuego sube</b><small>Las 5 herramientas para cuando notas el calor en el pecho. Es justo tu paso 2.</small></div></a>
+      <a class="medio" href="https://www.skool.com/metodo-synesis-6838/classroom/25cd0873?md=fc4cf0c7e2dc49ee801bcb9c954ad6ab" target="_blank" rel="noopener">
+        <div class="miniatura r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <div><span class="tipo">Recurso</span><b>Un momento para ti</b><small>Una respiración guiada para practicar en calma, y que te salga sola cuando la necesites.</small></div></a>
+      <a class="medio" href="https://www.skool.com/metodo-synesis-6838/classroom/317f6875?md=40ec64e69b0040baa27885d8c0775019" target="_blank" rel="noopener">
+        <div class="miniatura v"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+        <div><span class="tipo">Vídeo · Si te queda tiempo</span><b>El cerebro en construcción</b><small>Para entender por qué Leo no puede frenarse solo a la salida del cole.</small></div></a>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-cab"><h2>Esta semana, observa</h2></div>
+    <div class="observa"><p>A qué hora y dónde pasan las rabietas, y qué estabas haciendo tú justo antes. No hace falta cambiar nada todavía: solo mirar.</p>
+      <textarea id="obs" placeholder="Apúntalo aquí cuando pase. Paloma lo leerá antes de vuestra próxima sesión."></textarea>
+      <div class="guardado" id="obsOk"></div></div>
+  </section>
+
+  <section class="sec">
+    <div class="bien"><span class="ic">🌱</span><div><h2>Algo que ya haces bien</h2>
+      <p>Cuando Leo se calma, le pides perdón por haber gritado. Eso es reparar, y es de lo más importante que puedes hacer: le enseñas que los errores se arreglan.</p></div></div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-cab"><h2>Próxima sesión</h2></div>
+    <div class="proxima"><div class="cal"><small>Mar</small><b>29</b></div>
+      <div><h3>Martes 29 de diciembre, 17:00</h3><p>Dos días antes te llega un cuestionario de 2 minutos.</p><a href="#" id="ics">Añadir a mi calendario</a></div></div>
+  </section>
+
+  <div class="firma-f"><img src="https://app.metodosynesis.com/media/fotos/paloma-recurso.jpg" alt=""><p>Lo estás haciendo mejor de lo que crees.<small>Paloma · me tienes por WhatsApp de lunes a viernes</small></p></div>
+</main>
+
+<div class="flotante"><button id="abrirSos2"><span class="dot"></span>Momento difícil</button></div>
+
+<div class="sos" id="sos" role="dialog" aria-modal="true" aria-label="Momento difícil">
+  <button class="cerrar" id="cerrarSos" aria-label="Cerrar">✕</button>
+  <div id="sosPaso1" style="display:flex;flex-direction:column;align-items:center">
+    <span class="eti2">Primero tú</span>
+    <div class="circulo" id="circulo"><span id="circTxt">Respira</span></div>
+    <h2 id="sosTit">Tres respiraciones. Nada más.</h2>
+    <p id="sosSub">Él no te está retando: está desbordado.</p>
+  </div>
+  <div id="sosPaso2" style="display:none;flex-direction:column;align-items:center">
+    <span class="eti2">Ahora, a su altura</span>
+    <p class="frase-sos">«Estoy aquí, no me voy. Cuando estés listo, te abrazo.»</p>
+    <p>Pocas palabras. Voz baja. No hace falta arreglar nada ahora.</p>
+    <button class="listo" id="listo">Ya ha pasado</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var guardar = function (k, v) { try { localStorage.setItem('plan-demo-' + k, JSON.stringify(v)); } catch (e) {} };
+  var leer = function (k, d) { try { var v = localStorage.getItem('plan-demo-' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+  var toast = function (t) { var el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove('on'); }, 1900); };
+
+  // Pasos con registro diario (semana desde el día de la sesión)
+  var PASOS = [
+    { t: 'Merienda en el coche y sin recados a la salida del cole', d: [['⏰', 'Cada día, al recogerle'], ['📍', 'En el coche, antes de arrancar']], p: 'Leo llega con el depósito vacío. Si llega con algo en el estómago, le cuesta menos frenarse.' },
+    { t: 'Tres respiraciones antes de abrir la boca', d: [['⏰', 'Cuando notes el calor en el pecho'], ['📍', 'Donde estés']], p: 'Y por dentro: «él no me está retando, está desbordado». Si no te sale, también vale: cada intento entrena.' }
+  ];
+  var DIAS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+  var inicio = new Date(); inicio.setHours(0, 0, 0, 0); inicio.setDate(inicio.getDate() - 2);
+  var hoyIdx = 2;
+  var reg = leer('reg', [[true, true, false, false, false, false, false], [true, false, false, false, false, false, false]]);
+  function pintarPasos() {
+    $('#pasos').innerHTML = PASOS.map(function (p, i) {
+      var hechos = reg[i].filter(Boolean).length;
+      return '<article class="paso-c"><div class="top"><span class="num">' + (i + 1) + '</span><div><h3>' + p.t + '</h3><div class="detalle">' + p.d.map(function (x) { return '<span>' + x[0] + ' ' + x[1] + '</span>'; }).join('') + '</div><p class="porque">' + p.p + '</p></div></div>' +
+        '<div class="semana">' + DIAS.map(function (_, d) {
+          var f = new Date(inicio); f.setDate(f.getDate() + d);
+          var cls = (reg[i][d] ? 'hecho ' : '') + (d === hoyIdx ? 'hoy ' : '') + (d > hoyIdx ? 'futuro' : '');
+          return '<button class="' + cls + '" data-p="' + i + '" data-d="' + d + '" aria-label="' + (reg[i][d] ? 'Hecho' : 'Marcar') + ' el ' + f.toLocaleDateString('es-ES', { weekday: 'long' }) + '"><i>' + (reg[i][d] ? '✓' : '') + '</i><span>' + 'LMXJVSD'.charAt((f.getDay() + 6) % 7) + '</span></button>';
+        }).join('') + '</div><div class="racha">' + (hechos ? (hechos === 1 ? '1 día hecho. ¡Buen comienzo!' : hechos + ' días hechos esta semana') : '') + '</div></article>';
+    }).join('');
+    document.querySelectorAll('.semana button').forEach(function (b) {
+      b.onclick = function () {
+        var i = +b.dataset.p, d = +b.dataset.d;
+        reg[i][d] = !reg[i][d]; guardar('reg', reg);
+        if (reg[i][d]) { if (navigator.vibrate) navigator.vibrate(12); toast(d === hoyIdx ? '¡Hecho hoy! Paloma lo verá' : 'Apuntado'); }
+        pintarPasos();
+      };
+    });
+  }
+  pintarPasos();
+
+  // Frases (carrusel)
+  var FRASES = [
+    ['Estoy aquí, no me voy. Cuando estés listo, te abrazo.', 'Para Leo. Voz baja, pocas palabras, a su altura.'],
+    ['Él no me está retando, está desbordado.', 'Para ti, antes de reaccionar.'],
+    ['Puedo parar un momento antes de hablar.', 'Para ti, cuando notes que te enciendes.']
+  ];
+  $('#carrusel').innerHTML = FRASES.map(function (f) { return '<div class="frase"><q>' + f[0] + '</q><p>' + f[1] + '</p></div>'; }).join('');
+  $('#puntosC').innerHTML = FRASES.map(function (_, i) { return '<i class="' + (i ? '' : 'on') + '"></i>'; }).join('');
+  $('#carrusel').addEventListener('scroll', function () {
+    var i = Math.round(this.scrollLeft / this.clientWidth);
+    document.querySelectorAll('#puntosC i').forEach(function (x, k) { x.classList.toggle('on', k === i); });
+  });
+
+  // Lo que vimos
+  $('#mas').onclick = function () { $('#leer').classList.toggle('cerrado'); this.textContent = $('#leer').classList.contains('cerrado') ? 'Seguir leyendo' : 'Leer menos'; };
+
+  // Observa
+  $('#obs').value = leer('obs', '');
+  var tObs;
+  $('#obs').addEventListener('input', function () { clearTimeout(tObs); var v = this.value; $('#obsOk').textContent = ''; tObs = setTimeout(function () { guardar('obs', v); $('#obsOk').textContent = '✓ Guardado'; }, 600); });
+
+  // Calendario
+  $('#ics').onclick = function (e) {
+    e.preventDefault();
+    var ics = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Metodo Synesis//ES\r\nBEGIN:VEVENT\r\nUID:synesis-demo-s2\r\nDTSTART;TZID=Europe/Madrid:20261229T170000\r\nDTEND;TZID=Europe/Madrid:20261229T180000\r\nSUMMARY:Sesión 2 con Paloma · Método Synesis\r\nDESCRIPTION:Dos días antes te llega un cuestionario de 2 minutos.\r\nEND:VEVENT\r\nEND:VCALENDAR';
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'sesion-2-synesis.ics'; a.click();
+  };
+
+  // Momento difícil
+  var tiempos = [];
+  function limpiar() { tiempos.forEach(clearTimeout); tiempos = []; }
+  function abrirSos() {
+    limpiar();
+    $('#sos').classList.add('on'); document.body.style.overflow = 'hidden';
+    $('#sosPaso1').style.display = 'flex'; $('#sosPaso2').style.display = 'none';
+    var c = $('#circulo'), txt = $('#circTxt'), t = 400;
+    for (var r = 0; r < 3; r++) {
+      (function (n) {
+        tiempos.push(setTimeout(function () { c.className = 'circulo inhala'; txt.textContent = 'Inhala'; $('#sosTit').textContent = 'Respiración ' + (n + 1) + ' de 3'; }, t));
+        tiempos.push(setTimeout(function () { c.className = 'circulo sostén'; txt.textContent = 'Sostén'; }, t + 4000));
+        tiempos.push(setTimeout(function () { c.className = 'circulo suelta'; txt.textContent = 'Suelta'; }, t + 5500));
+      })(r);
+      t += 11500;
+    }
+    tiempos.push(setTimeout(function () { $('#sosPaso1').style.display = 'none'; $('#sosPaso2').style.display = 'flex'; }, t));
+  }
+  function cerrarSos() { limpiar(); $('#sos').classList.remove('on'); document.body.style.overflow = ''; }
+  $('#abrirSos').onclick = abrirSos; $('#abrirSos2').onclick = abrirSos;
+  $('#cerrarSos').onclick = cerrarSos;
+  $('#listo').onclick = function () { cerrarSos(); toast('Lo has sostenido. Eso cuenta.'); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') cerrarSos(); });
+})();
+</script>
+</body>
+</html>
