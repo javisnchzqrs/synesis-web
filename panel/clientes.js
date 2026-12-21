@@ -327,7 +327,7 @@ function tabSesiones(f, r) {
         ${s.estado !== 'hecha' && !futura ? `<div class="ses-fila"><span>¿Cómo fue?</span><span>Marca si se hizo para que cuente.</span><span class="botones"><button class="btn btn-chico" data-ses="${s.id}" data-ses-estado="hecha">Hecha</button><button class="btn btn-chico" data-ses="${s.id}" data-ses-estado="no_asistio">No vino</button></span></div>` : ''}
         ${futura && s.url_reunion ? `<div class="ses-fila"><span>Videollamada</span><span>${esc(fDiaHora.format(new Date(s.inicio)))}</span><span class="botones"><a class="btn btn-chico btn-principal" href="${esc(s.url_reunion)}" target="_blank" rel="noopener">Entrar</a></span></div>` : ''}
         <div class="ses-fila"><span>${n === 1 ? 'Cuestionario inicial' : 'Cuestionario previo'}</span><span>${cuest || '—'}</span><span class="botones">${tieneCuest ? `<a class="btn btn-chico" href="#/clientes/familia/${f.lead.id}/cuestionarios">Ver respuestas</a>` : ''}</span></div>
-        <div class="ses-fila"><span>Ficha previa</span><span>${ficha ? `Lista ${hace(ficha.generada_at)}` : 'Llega al terminar el cuestionario'}</span><span class="botones">${ficha ? `<button class="btn btn-chico" data-ficha="${n}">Ver ficha</button>` : ''}</span></div>
+        <div class="ses-fila"><span>Ficha previa</span><span>${ficha ? `Lista ${hace(ficha.generada_at)}` : 'Llega al terminar el cuestionario'}</span><span class="botones">${ficha ? `${guionDe(ficha.contenido) ? `<button class="btn btn-chico btn-principal" data-guion="${n}">Modo sesión</button>` : ''}<button class="btn btn-chico" data-ficha="${n}">Ver ficha</button>` : ''}</span></div>
         ${!futura ? `<div class="ses-fila"><span>Grabación</span><span>${g ? `${g.duracion_min ? Math.round(g.duracion_min) + ' min' : 'Grabada'}${g.resumen_corto || g.resumen ? ' · ' + esc(String(g.resumen_corto || g.resumen).slice(0, 110)) + '…' : ''}` : 'No ha llegado'}</span><span class="botones">${g ? `<button class="btn btn-chico" data-grab="${esc(g.fireflies_id)}">Ver resumen</button>` : ''}</span></div>` : ''}
         ${!futura || pl ? `<div class="ses-fila"><span>Plan</span><span>${plEstado}</span><span class="botones"><a class="btn btn-chico${pl && pl.estado === 'borrador' ? ' btn-principal' : ''}" href="#/clientes/familia/${f.lead.id}/plan/${n}">${pl ? (pl.estado === 'borrador' ? 'Revisar y enviar' : 'Ver o editar') : 'Escribir'}</a></span></div>` : ''}
       </div></div>`);
@@ -477,6 +477,46 @@ function tabDatos(f) {
       <div class="bloque"><h2>Ficha completa</h2><p style="margin:0 0 10px;color:var(--tinta-suave)">Llamada de venta, auditoría, notas, historial y pagos.</p><a class="btn" href="#/lead/${l.id}">Abrir ficha del lead</a></div></div></div>`;
 }
 
+// Guion de la sesión: el apartado «Guion de la sesión» de la ficha previa, para tenerlo abierto en la llamada
+function guionDe(t) {
+  const ls = String(t || '').split('\n');
+  const i = ls.findIndex((l) => /^#{1,2}\s.*guion/i.test(l.trim()));
+  if (i < 0) return '';
+  let j = ls.findIndex((l, k) => k > i && /^#{1,2}\s/.test(l.trim()));
+  if (j < 0) j = ls.length;
+  return ls.slice(i + 1, j).join('\n').trim();
+}
+function modoSesion(fi, familia) {
+  const g = guionDe(fi.contenido);
+  if (!g) return false;
+  const inl = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*]+)\*/g, '$1<i>$2</i>');
+  const clave = `guion-${fi.lead_id || familia}-${fi.sesion}`;
+  let n = 0, cuerpo = '';
+  for (const raw of g.split('\n')) {
+    const x = raw.trim(); let m;
+    if (!x) continue;
+    if ((m = x.match(/^#{3,}\s+(.*)/))) cuerpo += `<h2>${inl(m[1])}</h2>`;
+    else if ((m = x.match(/^(?:[-*•]|\d+[.)])\s+(.*)/))) cuerpo += `<label class="it"><input type="checkbox" data-k="${n++}"><span>${inl(m[1])}</span></label>`;
+    else cuerpo += `<p>${inl(x)}</p>`;
+  }
+  const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Guion S${fi.sesion} · ${esc(familia)}</title>
+<style>body{font-family:'DM Sans',system-ui,sans-serif;background:#F3EDE4;color:#3A3A3A;margin:0;padding:20px 22px 60px;font-size:19px;line-height:1.45}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;position:sticky;top:0;background:#F3EDE4;padding:6px 0 10px;border-bottom:1px solid rgba(58,58,58,.12)}
+header b{font-size:22px}header small{color:#7a7a7a;font-size:14px}header button{border:0;background:none;color:#4f7a5c;font:inherit;font-size:14px;cursor:pointer}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:#4f7a5c;margin:26px 0 8px}
+.it{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start;padding:9px 10px;margin:0 -10px;border-radius:12px;cursor:pointer}
+.it:hover{background:rgba(255,255,255,.6)}.it input{width:20px;height:20px;margin-top:4px;accent-color:#4f7a5c}
+.it:has(input:checked) span{opacity:.45;text-decoration:line-through}p{margin:8px 0;color:#555}</style></head>
+<body><header><div><b>S${fi.sesion} · ${esc(familia)}</b><br><small>Guion de la sesión · solo para ti</small></div><button id="borrar">Desmarcar todo</button></header>${cuerpo}
+<script>(function(){var K=${JSON.stringify(clave)},st={};try{st=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+document.querySelectorAll('input[data-k]').forEach(function(c){c.checked=!!st[c.dataset.k];c.onchange=function(){st[c.dataset.k]=c.checked;try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}}});
+document.getElementById('borrar').onclick=function(){st={};try{localStorage.removeItem(K)}catch(e){}document.querySelectorAll('input[data-k]').forEach(function(c){c.checked=false})};})();<\/script></body></html>`;
+  const w = window.open('', `guion-${fi.sesion}`, 'width=520,height=860');
+  if (!w) return null;
+  w.document.open(); w.document.write(html); w.document.close(); w.focus();
+  return true;
+}
+
 // Markdown sencillo para la ficha previa
 function md(t) {
   const inl = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*]+)\*/g, '$1<i>$2</i>');
@@ -544,7 +584,14 @@ export function enlazar(sb, ctx) {
   $$('[data-ficha]').forEach((b) => (b.onclick = () => {
     const fi = f.fichas.find((x) => x.sesion === Number(b.dataset.ficha));
     if (!fi) return;
-    ctx.ventana(`<h2>Ficha previa · S${fi.sesion}</h2><p style="color:var(--tinta-suave);margin-top:-6px">Solo para ti. Generada ${esc(hace(fi.generada_at))}.</p><div class="md">${md(fi.contenido)}</div><div class="pie-ventana"><button class="btn" data-cerrar>Cerrar</button></div>`);
+    ctx.ventana(`<h2>Ficha previa · S${fi.sesion}</h2><p style="color:var(--tinta-suave);margin-top:-6px">Solo para ti. Generada ${esc(hace(fi.generada_at))}.</p><div class="md">${md(fi.contenido)}</div><div class="pie-ventana">${guionDe(fi.contenido) ? `<button class="btn btn-principal" data-guion="${fi.sesion}">Modo sesión</button>` : ''}<button class="btn" data-cerrar>Cerrar</button></div>`, (el) => {
+      const bg = el.querySelector('[data-guion]');
+      if (bg) bg.onclick = () => { if (modoSesion(fi, f.lead.nombre) === null) ctx.avisar('Permite las ventanas emergentes para abrir el guion'); };
+    });
+  }));
+  $$('[data-guion]').forEach((b) => (b.onclick = () => {
+    const fi = f.fichas.find((x) => x.sesion === Number(b.dataset.guion));
+    if (fi && modoSesion(fi, f.lead.nombre) === null) ctx.avisar('Permite las ventanas emergentes para abrir el guion');
   }));
   $$('[data-grab]').forEach((b) => (b.onclick = () => {
     const g = f.grabs.find((x) => x.fireflies_id === b.dataset.grab);
