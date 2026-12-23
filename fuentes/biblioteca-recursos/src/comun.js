@@ -33,7 +33,7 @@ export function escena(op = {}) {
   const contra = new THREE.DirectionalLight(0x9fc7b0, 1.1); contra.position.set(-4, 2.5, -4); sc.add(contra);
   const mira = { x: 0, y: 0, tx: 0, ty: 0, giro: 0, vel: 0 }, fns = []; let W = 0, H = 0;
   function talla() { const b = cv.parentNode.getBoundingClientRect(); if (Math.abs(b.width - W) < 1 && Math.abs(b.height - H) < 1) return; W = b.width; H = b.height; r.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); }
-  talla(); new ResizeObserver(talla).observe(cv.parentNode);
+  talla(); new ResizeObserver(() => { talla(); r.render(sc, cam); }).observe(cv.parentNode);
   let bajo = null;
   cv.addEventListener('pointerdown', (e) => { bajo = { x: e.clientX, y: e.clientY, u: e.clientX }; });
   addEventListener('pointermove', (e) => { mira.tx = e.clientX / innerWidth * 2 - 1; mira.ty = e.clientY / innerHeight * 2 - 1; if (bajo) { mira.vel = (e.clientX - bajo.u) * 0.011; mira.giro += mira.vel; bajo.u = e.clientX; } });

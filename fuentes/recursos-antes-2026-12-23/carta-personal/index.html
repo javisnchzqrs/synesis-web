@@ -285,6 +285,7 @@ body, .elementor-widget-container, .elementor-widget-html, .elementor-column-wra
 <span class="eyebrow">Tu carta personal</span>
 <h2 class="h2" style="margin-bottom:8px;">Esto es lo que necesitabas leer</h2>
 <p style="font-size:14px;color:#6a6a6a;margin-bottom:20px;line-height:1.6;">Léela con calma. Sin prisa.</p>
+<div id="cs-pdf-area">
 <div class="perfil-badge" id="cs-perfil-badge"></div>
 <div class="carta-wrap">
 <div class="carta-top">
@@ -304,7 +305,8 @@ body, .elementor-widget-container, .elementor-widget-html, .elementor-column-wra
 <div class="carta-firma-sub" style="margin-top:6px;">Synesis · Método de crianza consciente</div>
 </div>
 </div>
-<button class="btn" onclick="window.print()" style="background:var(--antracita);">🖨 Guardar o imprimir mi carta</button>
+</div>
+<button class="btn" id="cs-pdf" onclick="csPdf()" style="background:var(--antracita);">⬇ Descargar mi carta en PDF</button>
 <button class="btn-ghost" onclick="csReiniciar()">Volver a empezar →</button>
 </div>
 </div>
@@ -423,7 +425,15 @@ body, .elementor-widget-container, .elementor-widget-html, .elementor-column-wra
     if(!ok){ if(val) val.classList.add('show'); return; }
     if(val) val.classList.remove('show');
     if(step===4){
-      var perfil = calcularPerfil();
+      mostrarCarta(calcularPerfil());
+    } else {
+      csGo('cs-s'+(step+1));
+    }
+  };
+
+  // PINTAR LA CARTA DE UN PERFIL
+  function mostrarCarta(perfil) {
+    {
       var carta = cartas[perfil];
       var badge = document.getElementById('cs-perfil-badge');
       var texto = document.getElementById('cs-carta-texto');
@@ -438,9 +448,56 @@ body, .elementor-widget-container, .elementor-widget-html, .elementor-column-wra
         fecha.textContent = d.getDate()+' de '+meses[d.getMonth()]+' de '+d.getFullYear();
       }
       csGo('cs-s5');
-    } else {
-      csGo('cs-s'+(step+1));
     }
+  }
+
+  // ENLACE DIRECTO A UNA CARTA: ?carta=desbordado|duda|patron|conflicto|exigente
+  var cartaUrl = new URLSearchParams(location.search).get('carta');
+  if (cartaUrl && cartas[cartaUrl]) { setTimeout(function(){ mostrarCarta(cartaUrl); }, 0); }
+
+  // DESCARGAR EN PDF (librerías alojadas junto a esta página, se cargan solo al pulsar)
+  var base = location.pathname.replace(/\/?(index\.html)?$/, '/');
+  var libs = null;
+  function cargar(src) {
+    return new Promise(function(ok, ko){
+      var s = document.createElement('script');
+      s.src = src; s.onload = ok; s.onerror = ko;
+      document.head.appendChild(s);
+    });
+  }
+  window.csPdf = function() {
+    var b = document.getElementById('cs-pdf');
+    var txt = b.innerHTML;
+    b.disabled = true; b.innerHTML = 'Preparando tu PDF…';
+    libs = libs || Promise.all([cargar(base + 'html2canvas.min.js'), cargar(base + 'jspdf.umd.min.js')]);
+    var copia = null;
+    libs.then(function(){
+      // Copia invisible de la carta a ancho fijo: el PDF sale igual en iPhone, Android u ordenador
+      var area = document.getElementById('cs-pdf-area');
+      copia = area.cloneNode(true);
+      copia.querySelectorAll('[id]').forEach(function(e){ e.removeAttribute('id'); });
+      copia.id = 'cs-pdf-copia';
+      copia.style.cssText = 'position:absolute;left:0;top:0;width:600px;z-index:-1;pointer-events:none;';
+      document.getElementById('carta-syn').appendChild(copia);
+      return html2canvas(copia, {
+        scale: 2, backgroundColor: '#F3EDE4', useCORS: true,
+        windowWidth: 800, scrollX: 0, scrollY: -window.scrollY
+      });
+    }).then(function(canvas){
+      // Una sola página tan alta como la carta: sin cortes, se lee con scroll
+      var m = 10, w = 150;                          // margen y ancho de la carta, en mm
+      var h = canvas.height * w / canvas.width;     // alto proporcional, en mm
+      var pdf = new window.jspdf.jsPDF({ unit: 'mm', format: [w + 2*m, h + 2*m], orientation: 'portrait' });
+      pdf.setFillColor(243, 237, 228); pdf.rect(0, 0, w + 2*m, h + 2*m, 'F');
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', m, m, w, h);
+      pdf.save('mi-carta-synesis.pdf');
+      if (window.dataLayer) window.dataLayer.push({ event: 'carta_pdf' });
+    }).catch(function(){
+      window.print(); // plan B si algo falla
+    }).then(function(){
+      if (copia) copia.remove();
+      b.disabled = false; b.innerHTML = txt;
+    });
   };
 
   // NAVEGACIÓN

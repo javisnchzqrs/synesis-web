@@ -275,13 +275,13 @@
     var t0 = Date.now(); prog(p.id);
     rpc('bib_avance', { p_token: token, p_pieza: p.id, p_bloques: [], p_duracion: null, p_hecho: false }).catch(function () {});
     var s = siguienteDe(p.id);
-    poner('<main class="uso">' + cab(AL_CAMINO, '<span>' + esc(p.titulo) + '</span>') + '<iframe src="' + esc(p.url + '?p=' + (E.usuario.problema || 'otro') + '&s=' + (s.o ? 'o' : 's') + '&h=' + (hayOferta() ? 1 : 0)) + '" title="' + esc(p.titulo) + '" allow="fullscreen; clipboard-write"></iframe><div class="pie"><button type="button" class="boton">' + (s.o ? 'Terminado, ver qué haría Paloma' : 'Terminado, seguir') + '</button></div></main>');
+    poner('<main class="uso">' + cab(AL_CAMINO, '<span>' + esc(p.titulo) + '</span>') + '<iframe src="' + esc(p.url + '?p=' + (E.usuario.problema || 'otro') + '&s=' + (s.o || (s.libre && hayOferta()) ? 'o' : 's') + '&h=' + (hayOferta() ? 1 : 0)) + '" title="' + esc(p.titulo) + '" allow="fullscreen; clipboard-write"></iframe><div class="pie"><button type="button" class="boton">' + (s.o ? 'Terminado, ver qué haría Paloma' : 'Terminado, seguir') + '</button></div></main>');
     function sigue() { terminar(p.id); s = siguienteDe(p.id); if (s.q) return vistaPregunta(s.q); ir(s.o ? '#/oferta' : s.p ? '#/ver/' + s.p : '#/'); }
     $('.pie .boton').onclick = sigue;
     function oye(ev) { // el recurso avisa: ha llegado a su cierre, quiere seguir o quiere hablar con Paloma
       var m = ev.data, f = $('.uso iframe'); if (ev.origin !== location.origin || !m || !f || ev.source !== f.contentWindow) return;
       if (m.synesis === 'cierre') $('.uso .pie').hidden = !!m.ve;
-      else if (m.synesis === 'seguir') sigue();
+      else if (m.synesis === 'seguir') { if (siguienteDe(p.id).libre && hayOferta()) { terminar(p.id); ir('#/oferta'); } else sigue(); }
       else if (m.synesis === 'hablar' && hayOferta()) { evento('cta_llamada', { desde: p.id }); window.open(utm(RESERVA, { nombre: E.usuario.nombre, email: E.usuario.email }).toString(), '_top'); }
     }
     window.addEventListener('message', oye);
