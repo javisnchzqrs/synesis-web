@@ -40,11 +40,17 @@ export function escena(op = {}) {
   const ray = new THREE.Raycaster(); let tocar = null;
   addEventListener('pointerup', (e) => { if (bajo && tocar && Math.hypot(e.clientX - bajo.x, e.clientY - bajo.y) < 8) { const b = cv.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam); const h = ray.intersectObjects(tocar.objs(), true)[0]; if (h) tocar.fn(h.object, h); } bajo = null; });
   addEventListener('pointercancel', () => { bajo = null; });
-  let ant = performance.now(), t = 0, visible = true, pr = r.getPixelRatio(), cn = 0, cs = 0, saltar = 30; new IntersectionObserver((x) => { visible = x[0].isIntersecting; }).observe(cv);
+  let ant = performance.now(), t = 0, visible = true, pr = r.getPixelRatio(), cn = 0, cs = 0, saltar = 30, previo = 0, previoPr = pr, listo = false; new IntersectionObserver((x) => { visible = x[0].isIntersecting; }).observe(cv);
   function cuadro(ms) {
     requestAnimationFrame(cuadro); const real = ms - ant, dt = Math.min(0.05, real / 1000); ant = ms; if (document.hidden || !visible || (innerWidth < 900 && scrollY > H)) return; t += dt;
-    // Si el móvil va justo, baja la nitidez poco a poco hasta que el movimiento sea fluido
-    if (saltar > 0) saltar--; else if (real < 200) { cs += real; if (++cn === 45) { if (cs / cn > 21 && pr > 1) { pr = Math.max(1, pr - 0.35); r.setPixelRatio(pr); r.setSize(W, H, false); if (pr < 1.4 && sol.shadow.mapSize.x > 512) { sol.shadow.mapSize.set(512, 512); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } } } cn = cs = 0; saltar = 10; } }
+    // Si el móvil va justo, baja la nitidez. Si bajarla no lo hace más fluido, recupera la calidad y no insiste
+    if (saltar > 0) saltar--; else if (!listo && real < 200) {
+      cs += real; if (++cn === 45) {
+        const m = cs / cn, pon = (v) => { pr = v; r.setPixelRatio(v); r.setSize(W, H, false); };
+        if (previo && m > previo * 0.88) { pon(previoPr); listo = true; } else if (m > 21 && pr > 1) { previo = m; previoPr = pr; pon(Math.max(1, pr - 0.5)); } else { previo = 0; if (pr <= 1) listo = true; }
+        cn = cs = 0; saltar = 10;
+      }
+    }
     const k = 1 - Math.exp(-dt * 4); mira.x += (mira.tx - mira.x) * k; mira.y += (mira.ty - mira.y) * k; if (!bajo) { mira.giro += mira.vel; mira.vel *= 0.93; }
     fns.forEach((f) => f(t, dt)); r.render(sc, cam);
   }
