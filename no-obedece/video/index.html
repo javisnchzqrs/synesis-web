@@ -469,6 +469,17 @@
 
 <script>
   const URL_CUESTIONARIO = '/cuestionario/?angulo=no_obedece';
+  // Email del lead (llega de la L1 o del WhatsApp en ?email=). Se pasa al cuestionario para que no tenga que escribirlo otra vez:
+  // si lo reescribe distinto, el cuestionario crea una ficha nueva sin teléfono ni nombre.
+  const EMAIL_LEAD = (function () {
+    let em = '';
+    try { em = (new URLSearchParams(window.location.search).get('email') || '').trim(); } catch (e) {}
+    try { if (em) localStorage.setItem('synesis_email', em); else em = localStorage.getItem('synesis_email') || ''; } catch (e) {}
+    return em;
+  })();
+  function urlCuestionario() {
+    return URL_CUESTIONARIO + (EMAIL_LEAD ? '&email=' + encodeURIComponent(EMAIL_LEAD) : '');
+  }
   const TIEMPO_DESBLOQUEO = 270; // 4:30 en segundos
 
   /* ── FAQ ACORDEÓN ── */
@@ -491,7 +502,7 @@
     document.querySelectorAll('.analisis-cta').forEach(function(cta) {
       cta.classList.remove('locked');
       cta.classList.add('unlocked');
-      cta.setAttribute('href', URL_CUESTIONARIO);
+      cta.setAttribute('href', urlCuestionario());
     });
     document.querySelectorAll('.cta-caption').forEach(function(cap) {
       cap.textContent = 'Es gratis. Lo verás en pantalla en unos minutos.';

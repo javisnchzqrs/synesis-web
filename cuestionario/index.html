@@ -347,9 +347,12 @@
       <textarea class="form-input" id="q_deseo" placeholder="Escríbelo con tus palabras..."></textarea>
     </div>
     <div class="form-group">
-      <label class="form-label">¿Cuál es tu email?</label>
-      <p class="form-hint">Usa el mismo con el que accediste a la clase gratuita.</p>
-      <input type="email" class="form-input" id="q_email" placeholder="tu@email.com">
+      <p class="form-hint" id="q_email_ok" hidden>Te enviaremos tu análisis a <strong id="q_email_txt"></strong>. <a href="#" id="q_email_cambiar" style="color:inherit;text-decoration:underline;">¿No es tu email?</a></p>
+      <div id="q_email_campo">
+        <label class="form-label">¿Cuál es tu email?</label>
+        <p class="form-hint">Usa el mismo con el que accediste a la clase gratuita.</p>
+        <input type="email" class="form-input" id="q_email" placeholder="tu@email.com">
+      </div>
     </div>
     <div class="btn-wrap">
       <button class="btn-next" onclick="enviarCuestionario()" id="btn-enviar">Ver mi análisis</button>
@@ -426,11 +429,24 @@
     ]
   };
 
-  // Si llega desde la L1 genérica con su email en el enlace, se rellena para no tener que escribirlo otra vez
+  // Si ya sabemos su email (enlace desde la L1, el vídeo o WhatsApp, o guardado en este navegador), no se le pide otra vez:
+  // se muestra confirmado. Reescribirlo con una errata creaba una ficha nueva sin teléfono ni nombre.
   document.addEventListener('DOMContentLoaded', function () {
-    const em = new URLSearchParams(window.location.search).get('email');
+    let em = '';
+    try { em = (new URLSearchParams(window.location.search).get('email') || '').trim(); } catch (e) {}
+    if (!em) { try { em = localStorage.getItem('synesis_email') || ''; } catch (e) {} }
     const campo = document.getElementById('q_email');
-    if (em && campo && !campo.value) campo.value = em;
+    if (!em || !campo || campo.value || em.indexOf('@') < 1) return;
+    campo.value = em;
+    document.getElementById('q_email_txt').textContent = em;
+    document.getElementById('q_email_ok').hidden = false;
+    document.getElementById('q_email_campo').hidden = true;
+    document.getElementById('q_email_cambiar').addEventListener('click', function (ev) {
+      ev.preventDefault();
+      document.getElementById('q_email_ok').hidden = true;
+      document.getElementById('q_email_campo').hidden = false;
+      campo.focus();
+    });
   });
 
   function detectarAngulo() {
@@ -496,6 +512,7 @@
   }
 
   function markError(el) {
+    if (el.id === 'q_email') { document.getElementById('q_email_ok').hidden = true; document.getElementById('q_email_campo').hidden = false; }
     el.classList.add('error');
     el.focus();
     setTimeout(() => el.classList.remove('error'), 2000);
