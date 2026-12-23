@@ -582,8 +582,8 @@ export function enlazar(sb, ctx) {
   $('#cf-mas1') && ($('#cf-mas1').onclick = mas1);
   // Reservar una sesión desde el panel (cuando la reserva Paloma y no la familia)
   const reservar = () => {
-    const vivas = r.ss.filter((s) => s.estado !== 'cancelada' && s.estado !== 'no_asistio').length;
-    const n = Math.min(vivas + 1, r.total);
+    const r = D.r;
+    const n = Math.min(r.ss.length + 1, r.total);
     const cal = `https://cal.com/metodo-synesis/sesion-1-a-1?name=${encodeURIComponent(f.lead.nombre || '')}&email=${encodeURIComponent(f.lead.email || '')}`;
     const hoy = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
     ctx.ventana(`<h2>Reservar la S${n} de ${esc(f.lead.nombre)}</h2>
