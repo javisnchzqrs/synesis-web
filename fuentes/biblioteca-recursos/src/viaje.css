@@ -1,0 +1,8 @@
+.puntos{display:flex;gap:6px;margin:2px 0 14px}
+.puntos i{flex:1;height:5px;border-radius:3px;background:rgba(58,58,58,.13)}
+.puntos i.si{background:var(--salvia)}.puntos i.ya{background:var(--salvia-d)}
+.preg{font-size:clamp(23px,6.1vw,29px);line-height:1.2}
+.op b{font-weight:500}
+.frase small{display:block;font-weight:500;font-size:15px;color:var(--salvia-d);margin-bottom:4px}
+textarea{width:100%;margin-top:12px;padding:14px 16px;border:1.5px solid var(--linea);border-radius:16px;background:#fff;font-size:17px;line-height:1.45;resize:vertical}
+.capa{float:right;color:var(--suave);font-weight:500;font-size:16px;line-height:24px}

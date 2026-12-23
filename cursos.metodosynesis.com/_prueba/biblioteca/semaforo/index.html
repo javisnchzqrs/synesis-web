@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>El semáforo emocional · Método Synesis</title>
+<meta name="theme-color" content="#25302b">
+<link rel="icon" href="https://app.metodosynesis.com/media/fotos/isotipo-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap">
+<link rel="stylesheet" href="../recurso.css?v=1">
+<style>.chk{display:grid;grid-template-columns:26px 1fr;gap:14px;align-items:center;line-height:1.38}
+.chk i{width:26px;height:26px;border-radius:50%;border:2px solid rgba(58,58,58,.28);transition:.2s;background:center/15px no-repeat}
+.chk[aria-pressed=true] i{background-color:var(--salvia-d);border-color:var(--salvia-d);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+.no li{display:grid;grid-template-columns:20px 1fr;gap:12px}
+.no li::before{content:"";width:12px;height:12px;margin-top:6px;border-radius:50%;background:#c4553d}
+</style>
+<script type="module" src="../js/semaforo.js?v=1"></script>
+</head>
+<body>
+<div id="escena"><canvas aria-hidden="true"></canvas><p id="rotulo" aria-live="polite"></p></div>
+<main id="hoja"></main>
+</body>
+</html>

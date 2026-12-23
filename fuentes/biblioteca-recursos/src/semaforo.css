@@ -1,0 +1,5 @@
+.chk{display:grid;grid-template-columns:26px 1fr;gap:14px;align-items:center;line-height:1.38}
+.chk i{width:26px;height:26px;border-radius:50%;border:2px solid rgba(58,58,58,.28);transition:.2s;background:center/15px no-repeat}
+.chk[aria-pressed=true] i{background-color:var(--salvia-d);border-color:var(--salvia-d);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+.no li{display:grid;grid-template-columns:20px 1fr;gap:12px}
+.no li::before{content:"";width:12px;height:12px;margin-top:6px;border-radius:50%;background:#c4553d}
