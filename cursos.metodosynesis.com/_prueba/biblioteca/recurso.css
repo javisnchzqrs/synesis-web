@@ -53,3 +53,26 @@ h2{font-size:22px}
   #hoja>*{width:100%}
 }
 @media (prefers-reduced-motion:reduce){.sube>*{animation:none}*{transition:none!important}}
+/* Modo fijo: la escena se queda arriba y el contenido pasa por debajo */
+body.fija{--alto:min(29svh,270px)}
+.tabs{display:flex;gap:4px;margin:0 0 20px;padding:4px;border-radius:16px;background:#e6dfd6;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:1 0 auto;min-height:44px;padding:4px 7px;border:0;border-radius:13px;background:none;font-weight:600;font-size:14px;color:var(--suave)}
+.tabs button[aria-selected=true]{background:#fff;color:var(--antracita);box-shadow:0 1px 3px rgba(58,58,58,.14)}
+.puerta{display:grid;grid-template-columns:1fr 22px;align-items:center;gap:12px}
+.puerta::after{content:"";width:9px;height:9px;border:solid var(--suave);border-width:2px 2px 0 0;transform:rotate(45deg);justify-self:center}
+.puerta.verde{background:var(--claro);border-color:transparent}
+.ac{border-top:1px solid var(--linea)}.ac:last-child{border-bottom:1px solid var(--linea)}
+.ac>button{display:grid;grid-template-columns:1fr 22px;gap:12px;align-items:center;width:100%;min-height:60px;padding:13px 2px;border:0;background:none;text-align:left;font-weight:600;font-size:17.5px;line-height:1.3}
+.ac>button::after{content:"";width:9px;height:9px;border:solid var(--suave);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);justify-self:center;transition:transform .2s}
+.ac>button[aria-expanded=true]::after{transform:rotate(-135deg) translate(-2px,-2px)}
+.ac>div{padding:0 2px 20px}
+.ac>div>*:first-child{margin-top:0}
+@media (max-width:899px){
+  body.fija #escena{height:var(--alto);z-index:3}
+  body.fija #hoja{border-radius:0;padding-top:12px}
+  body.fija .sube>*{animation-name:aparece}
+  body.fija .tabs{position:sticky;top:calc(var(--alto) + 8px);z-index:2;box-shadow:0 0 0 12px var(--beige)}
+}
+@media (min-width:900px){body.fija{--alto:0px}body.fija #hoja,body.viene #hoja{justify-content:flex-start}.tabs{position:sticky;top:20px;z-index:2;box-shadow:0 0 0 20px var(--beige)}}
+@keyframes aparece{from{opacity:0}}
+@media (max-width:420px){.tabs{margin-inline:-10px;gap:0}.tabs button{padding:4px;font-size:13.5px}}

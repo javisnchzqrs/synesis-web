@@ -1,4 +1,4 @@
-import { THREE, C, $, $$, esc, ATRAS, poner, rotulo, vibra, escena, suelo, barro, malla, acerca, mezcla, tope, suave, CALMA } from './comun.js';
+import { THREE, C, $, $$, poner, rotulo, vibra, escena, suelo, barro, malla, acerca, mezcla, tope, suave, CALMA, acordeon } from './comun.js';
 import { FRASES, SITUACIONES, HERRAMIENTAS, CAMBIOS } from './reloj.textos.js';
 
 /* ── Escena: dos relojes. El tuyo es firme. El suyo es blando y se derrite cuando le hablas en minutos ── */
@@ -38,69 +38,59 @@ const modo = { solo: 0, s: 0, quien: 'suyo', blando: 0.75, tiempo: null };
 let mAnt = -1;
 E.cada((t, dt) => {
   acerca(modo, 's', modo.solo, dt, 3.2); acerca(suyo, 'd', modo.blando, dt, modo.blando > suyo.d ? 1.7 : 3); suyo.vivo = CALMA ? 0 : 1; const s = modo.s, q = modo.quien === 'suyo';
-  tuyo.g.position.set(mezcla(-1.16, q ? -3.6 : 0, s), 0, 0); suyo.g.position.set(mezcla(1.16, q ? 0 : 3.6, s), 0.06, 0);
+  tuyo.g.position.set(mezcla(-1.16, q ? -7 : 0, s), 0, 0); suyo.g.position.set(mezcla(1.16, q ? 0 : 7, s), 0.06, 0);
   tuyo.g.scale.setScalar(mezcla(0.98, 1.2, q ? 0 : s)); suyo.g.scale.setScalar(mezcla(0.98, 1.14, q ? s : 0));
   const T = modo.tiempo; if (T) { tuyo.ang = [0, -T.resta() / T.total * Math.PI * 2]; } else { const n = new Date(), mi = n.getMinutes() + n.getSeconds() / 60, tic = Math.floor(t) + suave((t % 1) * 5); tuyo.ang = [-(n.getHours() % 12 + mi / 60) * Math.PI / 6, -tic * Math.PI / 30 - mi * Math.PI / 30]; }
   const loco = suave(suyo.d); suyo.ang = [-0.9 - Math.sin(t * 0.5) * 1.6 * loco, -Math.sin(t * 0.33 + 1) * 5 * loco + 1.05]; if (T && modo.quien === 'tuyo') { const a = Math.max(0.0001, T.resta() / T.total) * Math.PI * 2; if (Math.abs(a - mAnt) > 0.004) { sector.geometry.dispose(); sector.geometry = new THREE.CircleGeometry(0.68, 120, Math.PI / 2 - a, a); mAnt = a; } }
   sector.visible = !!T; tuyo.hora.m.visible = !T;
-  if (tuyo.g.position.x > -3.2) tuyo.pinta(t); if (suyo.g.position.x < 3.2) suyo.pinta(t);
+  if (tuyo.g.position.x > -5) tuyo.pinta(t); if (suyo.g.position.x < 5) suyo.pinta(t);
   [tuyo, suyo].forEach((r, i) => { r.g.rotation.y = mira.x * 0.22 + mira.giro * 0.5 + (i ? -0.12 : 0.12) * (1 - s); r.g.rotation.x = -0.06 + mira.y * 0.08; });
-  const an = cam.aspect; cam.position.set(0, 0.1, mezcla(an > 1.2 ? 9.2 : 9.2 * 1.2 / an, an > 1 ? 9.4 : 8, s)); cam.lookAt(0, s > 0.5 ? mezcla(-0.02, -0.26 * (an > 1 ? 1 : 0.2), s * 2 - 1) : -0.02, 0);
+  const an = cam.aspect; cam.position.set(0, 0.1, mezcla(an > 1.2 ? 9.2 : 9.2 * 1.2 / an, an > 1 ? (modo.quien === 'suyo' ? 10.4 : 8.6) : 8, s)); cam.lookAt(0, s > 0.5 ? mezcla(-0.02, (modo.quien === 'suyo' ? 0.02 : -0.05) * (an > 1 ? 1 : 0.2), s * 2 - 1) : -0.02, 0);
 });
 const ver = (o) => { Object.assign(modo, { tiempo: null }, o); };
 const doble = (si) => { const r = $('#rotulo'); if (si) { r.className = 'dos'; r.innerHTML = '<span>Tu reloj</span><span>El suyo</span>'; r.style.opacity = 1; } else { r.className = ''; rotulo(''); } };
 
 /* ── Pantallas ── */
+let limpia = null; const TABS = [['sit', 'Situaciones'], ['dec', 'Qué decir'], ['tem', 'Temporizador'], ['ent', 'Por qué']];
+function ir(k) { if (limpia) { limpia(); limpia = null; } ({ ini: inicio, ent: entender, sit: situaciones, dec: decir, tem: temporizador })[k](); }
+function pagina(k, html) {
+  const h = poner('<nav class="tabs" role="tablist" aria-label="Secciones">' + TABS.map((t) => '<button role="tab" data-ir="' + t[0] + '" aria-selected="' + (t[0] === k) + '">' + t[1] + '</button>').join('') + '</nav>' + html, 'fija');
+  $$('[data-ir]', h).forEach((b) => { b.onclick = () => ir(b.dataset.ir); }); const n = $('.tabs', h), y = $('[aria-selected=true]', h); n.scrollLeft = y.offsetLeft - 40; return h;
+}
 function inicio() {
   ver({ solo: 0, blando: 0.35 }); doble(true); setTimeout(() => { if (modo.solo === 0) modo.blando = 0.85; }, 900);
-  poner('<h1>Tu peque no vive el tiempo como tú</h1><p class="sub">Para su cerebro, cinco minutos puede ser una eternidad o un instante. Entenderlo cambia cómo le hablas, cómo le avisas y cómo salís del parque.</p><button class="boton" id="ir">Mira qué escucha</button><div class="pie"><button class="texto" id="menu">Ir a lo práctico</button></div>');
-  $('#ir').onclick = () => frase(0); $('#menu').onclick = menu;
+  const P = [['sit', 'Tengo una situación concreta', 'Parque, tele, «luego», juego o prisas'], ['dec', 'Quiero saber qué decirle', 'Frases que sí entiende y 5 herramientas'], ['tem', 'Necesito un temporizador ya', 'Un reloj de color para enseñárselo'], ['ent', 'Quiero entender por qué', 'Cómo vive el tiempo entre los 2 y los 6 años']];
+  const h = poner('<h1>Tu peque no mide el tiempo, lo siente</h1><p class="sub">Por eso «cinco minutos» no le dice nada. Aquí ves qué le llega cuando le avisas y qué puedes decirle para que lo entienda.</p><div class="opciones">' + P.map((p) => '<button class="op puerta" data-ir="' + p[0] + '"><span><b>' + p[1] + '</b><small>' + p[2] + '</small></span></button>').join('') + '</div>', 'alta');
+  $$('[data-ir]', h).forEach((b) => { b.onclick = () => ir(b.dataset.ir); });
 }
-function frase(i) {
-  const f = FRASES[i]; ver({ solo: 0, blando: 0 }); doble(true);
-  const h = poner('<button class="volver">' + ATRAS + 'Volver</button><p class="sub" style="margin-top:0">Tú dices</p><h1>' + f[0] + '</h1><div id="oye"><button class="boton">¿Qué escucha?</button></div>');
-  $('.volver', h).onclick = () => (i ? frase(i - 1) : inicio());
-  $('#oye button').onclick = () => { ver({ solo: 1, quien: 'suyo', blando: 1 }); doble(false); vibra(20); $('#oye').innerHTML = '<div class="sube"><p class="frase">' + f[1] + '</p><button class="boton">' + (i < FRASES.length - 1 ? 'Otra frase' : '¿Y qué hago?') + '</button></div>'; $('#oye button').onclick = () => (i < FRASES.length - 1 ? frase(i + 1) : menu()); };
-}
-function menu() {
-  ver({ solo: 0, blando: 0.6 }); doble(true);
-  const h = poner('<button class="volver">' + ATRAS + 'Volver</button><h1>¿Qué te ayuda ahora?</h1><div class="opciones"><button class="op" data-v="tra"><b>Traducir lo que digo</b><small>De minutos a algo que pueda ver</small></button><button class="op" data-v="tem"><b>Poner un temporizador</b><small>Un reloj de color para enseñárselo a tu peque</small></button><button class="op" data-v="sit"><b>Situaciones del día a día</b><small>Parque, tele, «luego», juego y prisas</small></button><button class="op" data-v="her"><b>Cinco herramientas</b><small>Para avisar, cerrar y cambiar sin guerra</small></button></div>', 'alta');
-  $('.volver', h).onclick = inicio; const V = { tra: () => traduce(0), tem: temporizador, sit: situaciones, her: () => herramienta(0) }; $$('.op', h).forEach((b) => { b.onclick = V[b.dataset.v]; });
-}
-function traduce(i) {
-  const c = CAMBIOS[i]; ver({ solo: 1, quien: 'suyo', blando: 0.95 }); doble(false); rotulo('Así le llega');
-  const h = poner('<button class="volver">' + ATRAS + 'Volver</button><p class="sub" style="margin-top:0">En lugar de</p><h1 id="fr">' + c[0] + '</h1><div id="tr"><button class="boton">Traducir</button></div>');
-  $('.volver', h).onclick = menu;
-  $('#tr button').onclick = () => { modo.blando = 0; rotulo('Ahora lo entiende'); vibra([12, 40, 12]); $('#fr').classList.add('tacha'); $('#tr').innerHTML = '<div class="sube"><p class="frase grande">' + c[1] + '</p><button class="boton">' + (i < CAMBIOS.length - 1 ? 'Siguiente frase' : 'Volver al inicio') + '</button></div>'; $('#tr button').onclick = () => (i < CAMBIOS.length - 1 ? traduce(i + 1) : menu()); };
+function entender() {
+  ver({ solo: 0, blando: 0.8 }); doble(true);
+  const h = pagina('ent', '<div class="par"><p>Preciso y medible. Puedes calcular cuánto falta.</p><p>Difuso y emocional. El tiempo se siente, no se mide.</p></div><h1 class="h">Dos cerebros, dos relojes</h1><p style="margin-top:10px">Tú sabes cuánto duran cinco minutos, entiendes «luego» y puedes esperar, porque tu cerebro racional anticipa, planifica y mide.</p><p style="margin-top:12px">Tu peque vive en el <b>aquí y el ahora</b>. El pasado y el futuro son ideas abstractas que su cerebro todavía no maneja bien. Solo existe lo que está viviendo ahora mismo.</p><div class="bloque"><h2>Tú dices… ¿y qué le llega?</h2><p class="sub" style="margin:4px 0 12px">Toca una frase y mira su reloj.</p><div id="ac">' + FRASES.map((f) => '<div class="ac"><button>' + f[0] + '</button><div><p class="frase">' + f[1] + '</p></div></div>').join('') + '</div></div><button class="boton" data-ir="dec">Qué decirle en su lugar</button>');
+  acordeon($('#ac'), (i) => { ver(i < 0 ? { solo: 0, blando: 0.8 } : { solo: 1, quien: 'suyo', blando: 1 }); doble(i < 0); if (i >= 0) rotulo('Así le llega'); }); $('.boton', h).onclick = () => ir('dec');
 }
 function situaciones() {
   ver({ solo: 1, quien: 'suyo', blando: 0.6 }); doble(false);
-  const h = poner('<button class="volver">' + ATRAS + 'Volver</button><h1>¿Cuál os pasa?</h1><div class="opciones">' + SITUACIONES.map((s, i) => '<button class="op" data-i="' + i + '"><b>' + s.t + '</b></button>').join('') + '</div>', 'alta');
-  $('.volver', h).onclick = menu; $$('.op', h).forEach((b) => { b.onclick = () => situacion(+b.dataset.i, 0); });
+  const h = pagina('sit', '<h1 class="h">¿Cuál os pasa?</h1><p class="sub">Abre la tuya: qué está viviendo tu peque y qué puedes hacer.</p><div id="ac" style="margin-top:16px">' + SITUACIONES.map((s) => '<div class="ac"><button>' + s.t + '</button><div><h3>Lo que suele pasar</h3><p>' + s.suele + '</p><h3>Lo que vive tu peque</h3><p>' + s.vive + '</p><div class="frase"><small>Cómo gestionarlo</small>' + s.haz + '</div></div></div>').join('') + '</div>');
+  let act = null; const mira2 = () => { if (!act) return; const y = $('.frase', act).getBoundingClientRect().top, bien = y < innerHeight * 0.72; modo.blando = bien ? 0 : 1; rotulo(bien ? 'Con algo que puede ver' : 'Su reloj ahora'); };
+  acordeon($('#ac'), (i) => { act = i < 0 ? null : $$('.ac', h)[i]; if (!act) { modo.blando = 0.6; rotulo(''); } else { modo.blando = 1; rotulo('Su reloj ahora'); } }); addEventListener('scroll', mira2, { passive: true }); limpia = () => removeEventListener('scroll', mira2);
 }
-const PASOS = [['suele', 'Lo que suele pasar', 'Lo que vive tu peque'], ['vive', 'Lo que vive tu peque', 'Cómo gestionarlo'], ['haz', 'Cómo gestionarlo', 'Otra situación']];
-function situacion(i, k) {
-  const s = SITUACIONES[i], p = PASOS[k]; doble(k === 0); ver(k === 0 ? { solo: 0, blando: 0.3 } : { solo: 1, quien: 'suyo', blando: k === 1 ? 1 : 0 }); if (k === 1) rotulo('Su reloj ahora'); if (k === 2) rotulo('Con algo que puede ver');
-  const h = poner('<button class="volver">' + ATRAS + 'Volver</button><h1>' + s.t + '</h1><div class="bloque" style="margin-top:18px"><h2>' + p[1] + '</h2>' + (k === 2 ? '<p class="frase" style="margin-top:12px">' + s[p[0]] + '</p>' : '<p>' + s[p[0]] + '</p>') + '</div><button class="boton">' + p[2] + '</button>');
-  $('.volver', h).onclick = () => (k ? situacion(i, k - 1) : situaciones()); $('.boton', h).onclick = () => (k < 2 ? situacion(i, k + 1) : situaciones());
-}
-function herramienta(i) {
-  const x = HERRAMIENTAS[i]; ver({ solo: 1, quien: 'suyo', blando: Math.max(0, 0.8 - i * 0.2) }); doble(false);
-  const h = poner('<button class="volver">' + ATRAS + 'Volver</button><p class="sub" style="margin-top:0">' + (i + 1) + ' de ' + HERRAMIENTAS.length + '</p><h1>' + x.t + '</h1><p class="sub" style="color:var(--antracita)">' + x.d + '</p><div class="frase"><small>' + x.r + '</small>' + x.e.map((e) => '<p>' + e + '</p>').join('') + '</div><button class="boton">' + (i < HERRAMIENTAS.length - 1 ? 'Siguiente herramienta' : 'Terminar') + '</button>' + (x.tem ? '<div class="pie"><button class="texto" id="tem">Probar el temporizador</button></div>' : ''), 'alta');
-  $('.volver', h).onclick = () => (i ? herramienta(i - 1) : menu()); $('.boton', h).onclick = () => (i < HERRAMIENTAS.length - 1 ? herramienta(i + 1) : menu()); if (x.tem) $('#tem').onclick = temporizador;
+function decir() {
+  ver({ solo: 1, quien: 'suyo', blando: 0 }); doble(false); rotulo('Con algo que puede ver');
+  const h = pagina('dec', '<h1 class="h">Cambia minutos por algo que pueda ver</h1><div class="cambios">' + CAMBIOS.map((c) => '<div><p><span class="vo">En lugar de </span>' + c[0] + '</p><b><span class="vo">di </span>' + c[1] + '</b></div>').join('') + '</div><div class="bloque"><h2>5 herramientas para avisar sin guerra</h2><div id="ac" style="margin-top:12px">' + HERRAMIENTAS.map((x) => '<div class="ac"><button>' + x.t + '</button><div><p>' + x.d + '</p><div class="frase"><small>' + x.r + '</small>' + x.e.map((e) => '<p>' + e + '</p>').join('') + '</div>' + (x.tem ? '<button class="boton" data-ir="tem">Abrir el temporizador</button>' : '') + '</div></div>').join('') + '</div></div>');
+  acordeon($('#ac')); $$('.boton', h).forEach((b) => { b.onclick = () => ir('tem'); });
 }
 /* Temporizador visual de verdad */
 let AC, candado;
 function campana() { try { [523.25, 659.25, 783.99].forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(), a = AC.currentTime + i * 0.28; o.frequency.value = f; o.connect(g); g.connect(AC.destination); g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(0.22, a + 0.02); g.gain.exponentialRampToValueAtTime(0.001, a + 1.9); o.start(a); o.stop(a + 2); }); } catch (e) {} }
 function temporizador() {
   let min = 5, fin = 0, id = 0, pausa = 0; const T = { total: 5 * 60e3, resta: () => (fin ? Math.max(0, fin - Date.now()) : pausa || T.total) }; ver({ solo: 1, quien: 'tuyo', tiempo: T }); doble(false); rotulo('');
-  const h = poner('<button class="volver">' + ATRAS + 'Volver</button><h1 id="tit">¿Cuánto queda?</h1><p class="sub" id="sub">Dile: «Cuando el rojo desaparezca del todo, recogemos».</p><div class="seg" id="mins">' + [2, 5, 10, 15].map((m) => '<button type="button" data-m="' + m + '" aria-pressed="' + (m === 5) + '">' + m + ' min</button>').join('') + '</div><button class="boton" id="go">Empezar</button>');
-  const quita = () => { clearInterval(id); if (candado) { candado.release().catch(() => {}); candado = null; } }; $('.volver', h).onclick = () => { quita(); menu(); };
+  const h = pagina('tem', '<h1 id="tit" class="h">¿Cuánto tiempo le das?</h1><p class="sub" id="sub">Dile: «Cuando el rojo desaparezca del todo, recogemos».</p><div class="seg" id="mins">' + [2, 5, 10, 15].map((m) => '<button type="button" data-m="' + m + '" aria-pressed="' + (m === 5) + '">' + m + ' min</button>').join('') + '</div><button class="boton" id="go">Empezar</button>'); document.body.className = 'fija tempo';
+  const quita = () => { clearInterval(id); if (candado) { candado.release().catch(() => {}); candado = null; } fin = 0; }; limpia = quita;
   $$('[data-m]', h).forEach((b) => { b.onclick = () => { min = +b.dataset.m; T.total = min * 60e3; pausa = 0; $$('[data-m]', h).forEach((c) => c.setAttribute('aria-pressed', c === b)); }; });
   $('#go').onclick = async () => {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume();
-    if (fin) { pausa = T.resta(); fin = 0; quita(); $('#go').textContent = 'Seguir'; $('#mins').hidden = false; return; }
-    fin = Date.now() + T.resta(); pausa = 0; $('#mins').hidden = true; $('#go').textContent = 'Parar'; $('#tit').textContent = 'Mirad cómo se va el rojo'; document.body.className = 'plena'; scrollTo(0, 0); try { candado = await navigator.wakeLock.request('screen'); } catch (e) {}
+    if (fin) { pausa = T.resta(); quita(); document.body.className = 'fija tempo'; $('#go').textContent = 'Seguir'; $('#mins').hidden = false; return; }
+    fin = Date.now() + T.resta(); pausa = 0; $('#mins').hidden = true; $('#go').textContent = 'Parar'; $('#tit').textContent = 'Mirad cómo se va el rojo'; document.body.className = 'fija tempo corre'; scrollTo(0, 0); try { candado = await navigator.wakeLock.request('screen'); } catch (e) {}
     id = setInterval(() => { if (T.resta() <= 0) { quita(); fin = 0; pausa = 1; campana(); vibra([80, 60, 80]); if ($('#tit')) { $('#tit').textContent = 'Ya no queda rojo'; $('#sub').textContent = 'Ahora, el cierre: despedíos juntos de lo que estabais haciendo.'; $('#go').textContent = 'Otra vez'; $('#go').onclick = temporizador; } } }, 200);
   };
 }

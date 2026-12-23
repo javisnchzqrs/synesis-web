@@ -45,24 +45,26 @@ for (let i = 0; i < N; i++) {
 const halo = new THREE.PointLight(0xffd9a0, 0, 6, 1.6); sc.add(halo);
 let nivel = 0, zoom = 0, fin = 0, finObj = 0, salto = 0; // nivel = muñeca que se ve delante. ab 0→1: se abre, se aparta y se cierra detrás
 const sitio = (i) => { const l = i % 2 ? 1 : -1, k = Math.floor(i / 2); return [l * (1.15 + k * 0.62) * (1 - i * 0.05), -1.5 - (2 - k) * 0.55]; };
-const filaX = [-1.62, 1.66, -0.98, 1.12, -0.52, 0.66, 0.06], filaZ = [-1.5, -1.25, -0.45, -0.25, 0.35, 0.5, 1.15];
+const FX = [], anchoFila = (() => { let x = 0; for (let i = N - 1; i >= 0; i--) { const r = 0.85 * ESC ** i; x += r; FX[i] = x; x += r + 0.17; } const w = x - 0.17; FX.forEach((v, i) => { FX[i] = v - w / 2; }); return w; })();
+let foco = -1; const cx = { x: 0, y: 1, d: 12 };
 E.cada((t, dt) => {
   zoom += (nivel - zoom) * (1 - Math.exp(-dt * 2.2)); fin += (finObj - fin) * (1 - Math.exp(-dt * 1.7)); salto = Math.max(0, salto - dt * 2.2);
   M.forEach((m, i) => {
     const obj = i < nivel ? 1 : 0; m.ab += Math.sign(obj - m.ab) * Math.min(Math.abs(obj - m.ab), dt / 2.8); const a = m.ab;
     const sube = suave(a / 0.3), va = suave((a - 0.44) / 0.24), cae = suave((a - 0.72) / 0.28), lado = i % 2 ? 1 : -1, an0 = M[i - 1], b0 = an0 ? an0.ab : 1, [sx, sz] = sitio(i), f = suave(fin);
     m.arr.position.y = (sube - cae) * 1.15; m.arr.rotation.z = -lado * (sube - cae) * 0.5; m.arr.position.x = lado * suave((a - 0.08) / 0.26) * (1 - cae) * 1.75;
-    m.g.position.x = mezcla(va * sx, filaX[i], f); m.g.position.z = mezcla(va * sz, filaZ[i], f); m.g.position.y = an0 ? (suave((b0 - 0.24) / 0.2) - suave((b0 - 0.68) / 0.18)) * 1.04 * an0.e : 0;
-    m.g.visible = i <= nivel || a > 0; if (i === nivel) { const b = CALMA ? 0 : Math.sin(t * 1.4) * 0.006; m.g.scale.set(m.e * (1 - b - salto * 0.03 * Math.sin(salto * 9)), m.e * (1 + b + salto * 0.05 * Math.sin(salto * 9)), m.e * (1 - b)); m.g.rotation.y = mira.giro + mira.x * 0.35 + (CALMA ? 0 : Math.sin(t * 0.6) * 0.07) + salto * 0.25 * Math.sin(salto * 7); } else { m.g.rotation.y = mezcla(m.g.rotation.y, i % 2 ? -0.32 : 0.32, 1 - Math.exp(-dt * 2)); }
+    m.g.position.x = mezcla(va * sx, FX[i], f); m.g.position.z = mezcla(va * sz, 0, f); m.g.position.y = an0 ? (suave((b0 - 0.24) / 0.2) - suave((b0 - 0.68) / 0.18)) * 1.04 * an0.e : 0;
+    m.g.visible = i <= nivel || a > 0; if (finObj) { const h = i === foco ? 1 : 0; m.hop += (h - m.hop) * (1 - Math.exp(-dt * 5)); m.g.position.z += m.hop * 0.35 * m.e * f; m.g.scale.setScalar(m.e * (1 + m.hop * 0.05)); m.g.rotation.y = mezcla(m.g.rotation.y, (h ? 0 : foco < 0 ? 0 : i > foco ? 0.4 : -0.4) + mira.x * 0.25, 1 - Math.exp(-dt * 4)); } else if (i === nivel) { const b = CALMA ? 0 : Math.sin(t * 1.4) * 0.006; m.g.scale.set(m.e * (1 - b - salto * 0.03 * Math.sin(salto * 9)), m.e * (1 + b + salto * 0.05 * Math.sin(salto * 9)), m.e * (1 - b)); m.g.rotation.y = mira.giro + mira.x * 0.35 + (CALMA ? 0 : Math.sin(t * 0.6) * 0.07) + salto * 0.25 * Math.sin(salto * 7); } else { m.g.rotation.y = mezcla(m.g.rotation.y, i % 2 ? -0.32 : 0.32, 1 - Math.exp(-dt * 2)); }
   });
-  const e = ESC ** zoom, an = cam.aspect, ang = mezcla(1, 1.18, tope(1.3 - an)), alto = 2.53 * e, d = mezcla(6.9 * ang * (e * 0.86 + 0.14), an > 1 ? 7.9 : 7.9 / Math.max(an, 0.5), suave(fin)), my = mezcla(alto * 0.5, 0.98, suave(fin));
-  cam.position.set(0, my + d * 0.13, d); cam.lookAt(0, my, 0); const u = nivel === N - 1 ? 1 : 0; halo.intensity += (u * 2.4 - halo.intensity) * dt; halo.position.set(0, 0.8, mezcla(1.1, 2.2, fin));
+  const e = ESC ** zoom, an = cam.aspect, ang = mezcla(1, 1.18, tope(1.3 - an)), alto = 2.53 * e, F = suave(fin), d0 = 6.9 * ang * (e * 0.86 + 0.14), fe = foco < 0 ? 1 : ESC ** foco, k = 1 - Math.exp(-dt * 2.4);
+  cx.x += ((foco < 0 ? 0 : FX[foco]) - cx.x) * k; cx.y += ((foco < 0 ? 1.0 : 1.22 * fe) - cx.y) * k; cx.d += ((foco < 0 ? (anchoFila + 0.5) / (0.48 * an) : (6.6 * fe + 0.7) * (an < 1 ? 1.1 : 1)) - cx.d) * k;
+  const d = mezcla(d0, cx.d, F), my = mezcla(alto * 0.5, cx.y, F), px = cx.x * F; cam.position.set(px, my + d * 0.13, d); cam.lookAt(px, my, 0); const u = nivel === N - 1 ? 1 : 0; halo.intensity += (u * 2.4 - halo.intensity) * dt; halo.position.set(FX[6] * F, 0.8, 1.2);
 });
 
 /* ── Preguntas ── */
 const P = DATOS.p, B = DATOS.b; let resp = B.map((b) => b.q.map(() => null));
 function inicio() {
-  resp = B.map((b) => b.q.map(() => null)); nivel = 0; finObj = 0; rotulo('');
+  resp = B.map((b) => b.q.map(() => null)); nivel = 0; finObj = 0; foco = -1; cx.x = 0; rotulo('');
   poner('<h1>Dentro de ti sigue el peque que fuiste</h1><p class="sub">Seis capas y cuatro preguntas en cada una. Al llegar al centro verás qué aprendiste entonces y cómo aparece hoy con tu peque.</p><button class="boton" id="ir">Empezar el viaje</button><p class="sub" style="font-size:15px;text-align:center">Unos 6 minutos. Tus respuestas no se guardan.</p>'); $('#ir').onclick = () => capa(0);
 }
 function capa(b) {
@@ -87,11 +89,19 @@ function calcula() {
 function resultado() {
   const r = calcula(), p = P[r.p]; finObj = 1; const li = (a) => '<ul class="lista">' + a.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>';
   if (r.cero) { rotulo(''); poner('<h1>Creciste con una base segura</h1><p class="sub">Ninguna de las cinco tendencias destaca en tus respuestas. Esa seguridad es justo lo que puedes darle hoy a tu peque.</p><div class="pie"><button class="texto" id="rep">Repetir el viaje</button></div>'); $('#rep').onclick = inicio; return; }
-  const h = poner('<h1>' + esc(p.titulo) + '</h1><p class="sub">Las experiencias de tu infancia han dado forma a tu manera de relacionarte con las emociones, los límites y el vínculo. No es una etiqueta, es una tendencia aprendida. Y todo lo que se aprende puede transformarse.</p>'
-    + '<div class="bloque"><h2>Lo que aprendiste</h2><p>' + esc(p.aprendiste) + '</p></div><div class="frase"><small>El miedo de fondo</small>' + esc(p.miedo) + '</div>'
-    + '<div class="bloque"><h2>Cómo puede aparecer hoy en tu crianza</h2>' + li(p.hoy) + '</div><div class="bloque"><h2>Qué puedes empezar a hacer desde hoy</h2>' + li(p.acciones) + '</div><div class="bloque"><h2>Tus fortalezas</h2>' + li(p.fortalezas) + '</div><div class="bloque"><h2>Posibles riesgos si no se hace consciente</h2>' + li(p.riesgos) + '</div>'
-    + (r.s ? '<div class="bloque"><h2>También hay algo de esto</h2><p>Además de tu tendencia principal, ' + P[r.s].sec + '. En algunas situaciones puedes activar patrones de ambas, especialmente bajo estrés.</p></div>' : '')
-    + '<div class="bloque"><h2><label for="ref">¿Qué te llevas de este viaje?</label></h2><p class="sub" style="margin-top:4px">Escribe solo para ti. No se guarda ni se envía.</p><textarea id="ref" rows="4"></textarea></div><div class="pie"><button class="texto" id="rep">Repetir el viaje</button></div>', 'alta');
+  // Siete tarjetas, una por muñeca: del peque que fuiste a ti hoy
+  const T = [
+    ['Lo que aprendiste', '<p class="gr">' + esc(p.aprendiste) + '</p>' + (r.s ? '<p class="mas">Y ' + P[r.s].sec + '. Puede salir en momentos de estrés.</p>' : '')],
+    ['El miedo de fondo', '<p class="enorme">' + esc(p.miedo) + '</p>'], ['Cómo aparece hoy en tu crianza', li(p.hoy)], ['Tus fortalezas', li(p.fortalezas)], ['Posibles riesgos si no se hace consciente', li(p.riesgos)], ['Qué puedes empezar a hacer hoy', li(p.acciones)],
+    ['¿Qué te llevas de este viaje?', '<p class="mas" style="margin-top:4px">Escribe solo para ti. No se guarda ni se envía.</p><textarea id="ref" rows="5" aria-label="Qué te llevas de este viaje"></textarea>']
+  ];
+  const h = poner('<h1 class="h">' + esc(p.titulo) + '</h1><p class="sub">No es una etiqueta. Es algo que aprendiste, y lo que se aprende puede transformarse.</p><div class="mandos"><button id="an" aria-label="Tarjeta anterior">' + ATRAS + '</button><div class="pts" aria-live="polite"><span id="cu">1 de 7</span></div><button id="si" aria-label="Tarjeta siguiente">' + ATRAS + '</button></div><div class="mazo" tabindex="0" role="group" aria-label="Tu resultado en 7 tarjetas">' + T.map((t, i) => '<section class="tj" style="--c:' + COL[6 - i] + '"><h2>' + t[0] + '</h2>' + t[1] + '</section>').join('') + '</div><div class="pie"><button class="texto" id="rep">Repetir el viaje</button></div>', 'fija final');
+  const mz = $('.mazo', h), tj = $$('.tj', h); let act = 0, listo = false; foco = -1;
+  const pon = (i) => { act = i; if (listo) foco = 6 - i; $('#cu').textContent = (i + 1) + ' de 7'; $('#an').disabled = i === 0; $('#si').disabled = i === 6; tj.forEach((x, k) => { x.classList.toggle('ya', k === i); }); };
+  const va = (i) => { i = Math.min(6, Math.max(0, i)); listo = true; mz.scrollTo({ left: tj[i].offsetLeft - tj[0].offsetLeft, behavior: CALMA ? 'auto' : 'smooth' }); pon(i); vibra(8); };
+  mz.addEventListener('scroll', () => { const i = Math.round(mz.scrollLeft / (tj[1].offsetLeft - tj[0].offsetLeft)); if (i !== act) { listo = true; pon(i); } }, { passive: true });
+  $('#an').onclick = () => va(act - 1); $('#si').onclick = () => va(act + 1); pon(0); setTimeout(() => { if ($('.mazo') === mz && !listo) { listo = true; foco = 6 - act; } }, 2600);
+  E.toca(() => ($('.mazo') ? M.map((m) => m.g) : []), (o) => { while (o.parent && o.parent !== sc) o = o.parent; const i = M.findIndex((m) => m.g === o); if (i >= 0) va(6 - i); });
   rotulo(''); $('#rep').onclick = inicio;
 }
 inicio();

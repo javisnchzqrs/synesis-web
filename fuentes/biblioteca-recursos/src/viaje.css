@@ -6,3 +6,18 @@
 .frase small{display:block;font-weight:500;font-size:15px;color:var(--salvia-d);margin-bottom:4px}
 textarea{width:100%;margin-top:12px;padding:14px 16px;border:1.5px solid var(--linea);border-radius:16px;background:#fff;font-size:17px;line-height:1.45;resize:vertical}
 .capa{float:right;color:var(--suave);font-weight:500;font-size:16px;line-height:24px}
+.h{font-size:clamp(23px,6.3vw,30px)}
+body.final #hoja{padding-top:20px}
+.mazo{display:flex;gap:12px;margin:12px -20px 0;padding:0 20px 4px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;scrollbar-width:none;outline-offset:-3px}
+.mazo::-webkit-scrollbar{display:none}
+.tj{flex:0 0 calc(100% - 26px);scroll-snap-align:start;padding:22px 20px 20px;border-radius:24px;background:color-mix(in srgb,var(--c) 30%,#fffaf2);opacity:.6;transition:opacity .3s}
+.tj.ya{opacity:1}
+.tj h2{font-size:21px}
+.gr{margin-top:10px;font-size:17px;line-height:1.5}.enorme{margin-top:14px;font-size:27px;font-weight:600;line-height:1.24;letter-spacing:-.02em}
+.mas{margin-top:14px;font-size:15.5px;line-height:1.42;color:#54504b}
+.tj .lista li{border-color:rgba(58,58,58,.16);font-size:17px;padding:10px 0}
+.mandos{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+.mandos button{width:46px;height:46px;border:0;border-radius:50%;background:var(--antracita);color:var(--beige);display:grid;place-items:center;transition:opacity .2s}
+.mandos button:disabled{opacity:.22;cursor:default}.mandos svg{width:24px;height:24px}#si svg{transform:scaleX(-1)}
+.pts{font-weight:600;color:var(--suave)}
+@media (min-width:900px){.mazo{margin-inline:0;padding-inline:0;scroll-padding:0}}

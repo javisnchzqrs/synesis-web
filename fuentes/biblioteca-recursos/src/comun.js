@@ -42,7 +42,7 @@ export function escena(op = {}) {
   addEventListener('pointercancel', () => { bajo = null; });
   let ant = performance.now(), t = 0, visible = true, pr = r.getPixelRatio(), cn = 0, cs = 0, saltar = 30, previo = 0, previoPr = pr, listo = false; new IntersectionObserver((x) => { visible = x[0].isIntersecting; }).observe(cv);
   function cuadro(ms) {
-    requestAnimationFrame(cuadro); const real = ms - ant, dt = Math.min(0.05, real / 1000); ant = ms; if (document.hidden || !visible || (innerWidth < 900 && scrollY > H)) return; t += dt;
+    requestAnimationFrame(cuadro); const real = ms - ant, dt = Math.min(0.05, real / 1000); ant = ms; if (document.hidden || !visible || (innerWidth < 900 && scrollY > H && !document.body.classList.contains('fija'))) return; t += dt;
     // Si el móvil va justo, baja la nitidez. Si bajarla no lo hace más fluido, recupera la calidad y no insiste
     if (saltar > 0) saltar--; else if (!listo && real < 200) {
       cs += real; if (++cn === 45) {
@@ -68,3 +68,11 @@ export function piedra(rx, ry, rz, semilla = 1, onda = 0.05, det = 28) {
 }
 export function malla(g, m, padre) { const x = new THREE.Mesh(g, m); x.castShadow = x.receiveShadow = true; if (padre) padre.add(x); return x; }
 export const acerca = (o, k, v, dt, vel = 4) => { o[k] += (v - o[k]) * (1 - Math.exp(-dt * vel)); };
+
+// Acordeón: uno abierto cada vez. avisa(i | -1) mueve la escena
+export function acordeon(caja, avisa) {
+  const bs = [...caja.querySelectorAll('.ac>button')];
+  bs.forEach((b, i) => { b.setAttribute('aria-expanded', 'false'); b.nextElementSibling.hidden = true; b.onclick = () => { const ab = b.getAttribute('aria-expanded') !== 'true'; bs.forEach((c) => { const si = c === b && ab; c.setAttribute('aria-expanded', si); c.nextElementSibling.hidden = !si; }); vibra(8); if (avisa) avisa(ab ? i : -1); if (ab) aVista(b); }; });
+}
+// Baja hasta un elemento dejando sitio a la escena fija y a las pestañas
+export function aVista(el) { const fija = innerWidth < 900 && document.body.classList.contains('fija'), t = document.querySelector('.tabs'), m = (fija ? document.querySelector('#escena').offsetHeight : 0) + (t ? t.offsetHeight + 28 : 14); scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + scrollY - m), behavior: CALMA ? 'auto' : 'smooth' }); }
