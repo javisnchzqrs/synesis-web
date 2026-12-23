@@ -64,7 +64,7 @@
   function ponerToken(t) { memoria.t = t; token = t; try { t ? localStorage.setItem(GUARDA, t) : localStorage.removeItem(GUARDA); } catch (e) {} }
   function rpc(fn, datos, salida) {
     return fetch(RPC + fn, { method: 'POST', keepalive: !!salida, headers: { 'Content-Type': 'application/json', apikey: KEY }, body: JSON.stringify(datos) })
-      .then(function (r) { if (!r.ok) throw new Error(fn + ' ' + r.status); return r.json(); });
+      .then(function (r) { if (!r.ok) throw new Error(fn + ' ' + r.status); return r.status === 204 ? null : r.json(); });
   }
   function evento(tipo, datos) {
     try { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: 'synesis_bib_' + tipo }); } catch (e) {}
@@ -275,7 +275,7 @@
     var t0 = Date.now(); prog(p.id);
     rpc('bib_avance', { p_token: token, p_pieza: p.id, p_bloques: [], p_duracion: null, p_hecho: false }).catch(function () {});
     var s = siguienteDe(p.id);
-    poner('<main class="uso">' + cab(AL_CAMINO, '<span>' + esc(p.titulo) + '</span>') + '<iframe src="' + esc(p.url + '?p=' + (E.usuario.problema || 'otro') + '&s=' + (s.o || (s.libre && hayOferta()) ? 'o' : 's') + '&h=' + (hayOferta() ? 1 : 0)) + '" title="' + esc(p.titulo) + '" allow="fullscreen; clipboard-write"></iframe><div class="pie"><button type="button" class="boton">' + (s.o ? 'Terminado, ver qué haría Paloma' : 'Terminado, seguir') + '</button></div></main>');
+    poner('<main class="uso">' + cab(AL_CAMINO, '<span>' + esc(p.titulo) + '</span>') + '<iframe src="' + esc((PRUEBA ? '/_prueba' : '') + p.url + '?p=' + (E.usuario.problema || 'otro') + '&s=' + (s.o || (s.libre && hayOferta()) ? 'o' : 's') + '&h=' + (hayOferta() ? 1 : 0)) + '" title="' + esc(p.titulo) + '" allow="fullscreen; clipboard-write"></iframe><div class="pie"><button type="button" class="boton">' + (s.o ? 'Terminado, ver qué haría Paloma' : 'Terminado, seguir') + '</button></div></main>');
     function sigue() { terminar(p.id); s = siguienteDe(p.id); if (s.q) return vistaPregunta(s.q); ir(s.o ? '#/oferta' : s.p ? '#/ver/' + s.p : '#/'); }
     $('.pie .boton').onclick = sigue;
     function oye(ev) { // el recurso avisa: ha llegado a su cierre, quiere seguir o quiere hablar con Paloma
@@ -455,8 +455,13 @@
     };
   }
 
+  // Conteo propio de visitas, sin cookies (como comun/visita.js). Solo la puerta de entrada en producción
+  function visita(c) {
+    if (PRUEBA || navigator.webdriver || visita.ya) return; visita.ya = true;
+    rpc('registrar_visita', { p_pagina: 'biblioteca', p_ua: navigator.userAgent, p_utm: { utm_source: q.get('utm_source') || 'instagram', utm_medium: q.get('utm_medium') || 'organic', utm_campaign: q.get('utm_campaign') || 'biblioteca', utm_content: q.get('utm_content') || c || 'directo' } }, true).catch(function () {});
+  }
   function entrada() {
-    var c = (q.get('v') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40);
+    var c = (q.get('v') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40); visita(c);
     if (!c) return vistaEntrada(null);
     rpc('bib_entrada', { p_clave: c }).catch(function () { return null; }).then(function (e) { vistaEntrada(e); });
   }

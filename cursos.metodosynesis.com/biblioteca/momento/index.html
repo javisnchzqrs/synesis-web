@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Un momento para ti · Método Synesis</title>
+<meta name="theme-color" content="#25302b">
+<link rel="icon" href="https://app.metodosynesis.com/media/fotos/isotipo-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
+<style>
+:root{--noche:#25302b;--beige:#F3EDE4;--antracita:#3A3A3A;--salvia:#8FAF9A;--salvia-d:#4f7259;--terra:#D08770;--claro:#E4EFE8;--suave:#66625d;--linea:rgba(58,58,58,.14)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'DM Sans',system-ui,sans-serif;font-size:17px;line-height:1.5;color:var(--antracita);background:var(--beige);-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2{font-weight:700;letter-spacing:-.025em;line-height:1.14;text-wrap:balance}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--salvia);outline-offset:3px}
+
+/* Respirar */
+#respira{position:fixed;inset:0;background:var(--noche);color:var(--beige);overflow:hidden;transition:opacity .8s}
+#respira.fuera{opacity:0}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.voz{position:absolute;left:0;right:0;bottom:0;padding:0 24px calc(26px + env(safe-area-inset-bottom));text-align:center;display:grid;justify-items:center;align-content:end;gap:12px;min-height:226px}
+.voz h1{font-size:clamp(29px,8vw,40px);max-width:15ch}
+.voz p{font-size:17px;color:rgba(243,237,228,.8);max-width:32ch;text-wrap:pretty}
+.fase{font-size:clamp(32px,9vw,44px)!important;font-weight:600;transition:opacity .35s}
+.cuenta{display:flex;gap:10px}
+.cuenta i{width:34px;height:5px;border-radius:5px;background:rgba(243,237,228,.2);overflow:hidden}
+.cuenta i::before{content:"";display:block;height:100%;width:var(--x,0%);background:var(--salvia);border-radius:5px}
+.boton{width:100%;max-width:420px;min-height:56px;padding:13px 22px;border:0;border-radius:18px;background:var(--antracita);color:var(--beige);font-weight:700;font-size:17.5px;margin-top:8px;transition:transform .15s}
+.boton:active{transform:scale(.985)}
+#respira .boton{background:var(--beige);color:var(--noche)}
+.texto{min-height:44px;padding:8px 6px;border:0;background:none;color:inherit;opacity:.75;font-weight:500;font-size:15.5px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.texto:hover{opacity:1}
+.sube{animation:sube .7s cubic-bezier(.22,.8,.3,1) both}
+@keyframes sube{from{opacity:0;transform:translateY(14px)}}
+
+/* Nombrar */
+.pag{max-width:560px;margin:0 auto;padding:30px 20px calc(40px + env(safe-area-inset-bottom))}
+.pag h1{font-size:clamp(28px,7.8vw,38px)}
+.pag .sub{color:var(--suave);margin-top:8px}
+.em{display:grid;gap:10px;margin-top:22px}
+.em button{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:10px 16px;border:1.5px solid var(--linea);border-radius:18px;background:#fff;text-align:left;font-weight:600;font-size:17px;line-height:1.3;transition:.15s}
+.em button:hover{border-color:var(--salvia-d)}
+.em svg{flex:none;width:34px;height:34px}
+
+/* Cómo llega a tu peque */
+.msj{margin-top:12px;font-size:18px;line-height:1.55}
+.caso{margin-top:28px;border-radius:26px;background:var(--noche);color:var(--beige);overflow:hidden}
+.caso .arriba{padding:22px 20px 0}
+.caso h2{font-size:22px}
+.caso .esc{margin-top:8px;color:rgba(243,237,228,.8);font-size:16px}
+.caso .lienzo{position:relative;height:190px}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 16px;padding:4px;border-radius:16px;background:rgba(243,237,228,.1)}
+.par button{min-height:46px;border:0;border-radius:13px;background:none;font-weight:600;font-size:15.5px;color:rgba(243,237,228,.8);transition:.2s}
+.par button[aria-pressed=true]{background:var(--beige);color:var(--noche)}
+.pasa{padding:18px 20px 24px;display:grid;gap:14px;min-height:206px;align-content:start}
+.pasa b{display:block;font-weight:600;font-size:14.5px;color:var(--salvia)}
+.pasa p{font-size:17px;line-height:1.42}
+.prueba{margin-top:28px}
+.prueba h2{font-size:22px}
+.prueba p{margin-top:8px}
+.prueba q{display:block;quotes:none;margin-top:14px;padding:16px 18px;border-radius:18px;background:var(--claro);font-weight:600;font-size:18px;line-height:1.4}
+.ayuda{margin-top:18px;color:var(--suave);font-size:15.5px}
+.fin{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 20px;margin-top:26px}
+@media (prefers-reduced-motion:reduce){.sube{animation:none}}
+.cierre{margin-top:34px;padding:24px 20px 22px;border-radius:24px;background:var(--antracita);color:var(--beige)}.cierre h2{font-size:22px}.cierre p{margin-top:8px;color:rgba(243,237,228,.84)}.cierre .boton{max-width:none;background:var(--beige);color:var(--antracita);margin-top:18px}
+</style>
+</head>
+<body>
+<section id="respira" aria-label="Pausa consciente">
+  <canvas id="lz" aria-hidden="true"></canvas>
+  <div class="voz" id="voz">
+    <h1>Respira conmigo. Solo tres veces.</h1>
+    <p>La forma grande eres tú. El punto pequeño es tu peque.</p>
+    <button class="boton" id="empezar">Empezar</button>
+  </div>
+</section>
+<main id="nombra" hidden></main>
+
+<script>
+var QM = new URLSearchParams(location.search), DENTRO = window.parent !== window;
+function avisa(que, ve) { if (DENTRO) parent.postMessage({ synesis: que, ve: ve }, location.origin); else if (que === 'seguir') location.href = '../index.html'; }
+var CIERRE = '<section class="cierre"><h2>Esto te sirve para hoy</h2><p>Para que ocurra menos, hay que mirar qué lo enciende y qué haces tú justo antes.</p><button class="boton" data-cierre>' + (QM.get('s') === 's' || QM.get('h') === '0' ? 'Seguir mi camino' : 'Ver qué haría Paloma') + '</button></section>';
+function activaCierre() {
+  var b = document.querySelector('[data-cierre]'); b.onclick = function () { avisa('seguir'); };
+  if ('IntersectionObserver' in window) { var o = new IntersectionObserver(function (e) { if (!b.isConnected) { o.disconnect(); avisa('cierre', false); return; } avisa('cierre', e[0].isIntersecting); }); o.observe(b); }
+}
+</script>
+<script>
+(function () {
+  'use strict';
+  var CALMA = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function $(s) { return document.querySelector(s); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  /* ── La forma: aire 0-1 (cuánto aire hay), nervio 0-1 (inquietud) ── */
+  function mezcla(a, b, t) { return a.map(function (x, i) { return Math.round(x + (b[i] - x) * t); }); }
+  var SALVIA = [143, 175, 154], TERRA = [208, 135, 112], BEIGE = [243, 237, 228];
+  function pintora(cv, leer, medida) {
+    var cx = cv.getContext('2d'), W = 0, H = 0, vivo = true, estela = [], n = 0;
+    function talla() { var r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); }
+    talla(); window.addEventListener('resize', talla);
+    function forma(x, y, r, t, onda, fase) {
+      cx.beginPath();
+      for (var i = 0; i <= 72; i++) {
+        var a = i / 72 * Math.PI * 2;
+        var k = 1 + onda * (0.5 * Math.sin(3 * a + t * 0.7 + fase) + 0.32 * Math.sin(5 * a - t * 1.1 + fase * 2) + 0.18 * Math.sin(2 * a + t * 0.45));
+        var px = x + Math.cos(a) * r * k, py = y + Math.sin(a) * r * k; i ? cx.lineTo(px, py) : cx.moveTo(px, py);
+      }
+      cx.closePath();
+    }
+    function cuadro(ms) {
+      if (!vivo) return; requestAnimationFrame(cuadro);
+      var t = ms / 1000, e = leer(t), m = medida(W, H); n = n || e.nervio; n += (e.nervio - n) * 0.03;
+      estela.unshift(e.aire); if (estela.length > 60) estela.pop();
+      cx.clearRect(0, 0, W, H);
+      var c = mezcla(SALVIA, TERRA, Math.min(1, n * 0.75)), onda = CALMA ? 0.012 : 0.02 + n * 0.075, vel = t * (1 + n * 1.6);
+      for (var i = 5; i >= 0; i--) {
+        var aire = estela[Math.min(estela.length - 1, i * 9)], r = m.r * (0.5 + 0.5 * aire) * (0.62 + i * 0.105);
+        forma(m.x, m.y, r, vel, onda * (1 + i * 0.12), i * 0.7);
+        cx.fillStyle = 'rgba(' + c + ',' + (i ? 0.13 : 0.55) + ')'; cx.fill();
+      }
+      // El peque: tiembla según tu inquietud y acaba quieto en el centro
+      var j = CALMA ? 0 : n * m.r * 0.13, lejos = n * m.r * 0.2;
+      var ap = (e.aparte || 0) * m.r, ang = 0.75 + Math.sin(t * 0.18) * 0.12; // en la pausa: empieza apartado y se acerca
+      var px = m.x + Math.cos(ang) * ap + Math.cos(t * 0.9) * lejos + (Math.sin(t * 17) + Math.sin(t * 11.3)) * j * 0.5, py = m.y + Math.sin(ang) * ap + Math.sin(t * 1.3) * lejos * 0.7 + (Math.cos(t * 14.1) + Math.sin(t * 19)) * j * 0.5;
+      forma(px, py, m.r * (0.115 + 0.012 * e.aire), t * (1 + n * 4), CALMA ? 0 : 0.03 + n * 0.2, 1);
+      cx.fillStyle = 'rgb(' + mezcla(BEIGE, [246, 205, 186], n) + ')'; cx.fill();
+    }
+    requestAnimationFrame(cuadro);
+    return function () { vivo = false; window.removeEventListener('resize', talla); };
+  }
+
+  /* ── Tres respiraciones: 4 s coger, 4 s aguantar, 6 s soltar ── */
+  var FASES = [['Coge aire', 4], ['Aguanta', 4], ['Suelta', 6]], RONDA = 14, VUELTAS = 3;
+  var t0 = null, acabado = false, faseAhora = -1, parar = null;
+  function suave(x) { return x < 0 ? 0 : x > 1 ? 1 : 0.5 - Math.cos(Math.PI * x) / 2; }
+  function lectura(t) {
+    if (t0 === null) return { aire: 0.42 + 0.06 * Math.sin(t * 0.8), nervio: 0.02, aparte: 1.02 };
+    if (acabado) return { aire: 0.42 + 0.05 * Math.sin(t * 0.8), nervio: 0.02, aparte: 0 };
+    var s = (performance.now() - t0) / 1000;
+    if (s >= RONDA * VUELTAS) { acabado = true; setTimeout(final, 0); return { aire: 0.3, nervio: 0.02 }; }
+    var v = Math.floor(s / RONDA), x = s - v * RONDA, f = x < 4 ? 0 : x < 8 ? 1 : 2;
+    if (v * 3 + f !== faseAhora) { faseAhora = v * 3 + f; decir(FASES[f][0]); try { navigator.vibrate && navigator.vibrate(f === 2 ? [18, 60, 18] : 22); } catch (e) {} }
+    document.querySelectorAll('.cuenta i').forEach(function (i, k) { i.style.setProperty('--x', (k < v ? 100 : k === v ? x / RONDA * 100 : 0) + '%'); });
+    return { aire: f === 0 ? 0.25 + 0.75 * suave(x / 4) : f === 1 ? 1 : 1 - 0.75 * suave((x - 8) / 6), nervio: 0.02, aparte: 1.02 * (1 - suave(s / (RONDA * VUELTAS - 3))) };
+  }
+  function decir(txt) { var f = $('.fase'); if (!f) return; f.style.opacity = 0; setTimeout(function () { f.textContent = txt; f.style.opacity = 1; }, 200); }
+  function empezar() {
+    acabado = false; faseAhora = -1; t0 = performance.now();
+    $('#voz').innerHTML = '<p class="fase" aria-live="assertive"></p><div class="cuenta" aria-hidden="true"><i></i><i></i><i></i></div><button class="texto" id="saltar">Saltar la respiración</button>';
+    $('#saltar').onclick = nombrar;
+  }
+  function final() {
+    $('#voz').innerHTML = '<h1 class="sube">Ahora respiráis a la vez.</h1><p class="sube" style="animation-delay:.5s">No le has llamado. Se ha acercado porque había calma.</p><button class="boton sube" style="animation-delay:1.2s" id="sigue">Seguir</button>';
+    $('#sigue').onclick = nombrar;
+  }
+  function respirar() {
+    t0 = null; acabado = false; $('#nombra').hidden = true; $('#respira').hidden = false; $('#respira').classList.remove('fuera');
+    if (parar) parar();
+    parar = pintora($('#lz'), lectura, function (w, h) { return { x: w / 2, y: (h - 226) / 2 + 18, r: Math.min(w * 0.4, (h - 226) * 0.42, 250) }; });
+  }
+
+  /* ── Lo que sientes y cómo llega a tu peque ── */
+  var EM = [
+    { k: 'cansancio', t: 'Cansancio', c: '#8d9aa3', o: 0.03, h: 'Estás sin energía.',
+      m: 'Llevas el día entero tirando de todo. Que te falte paciencia ahora no habla mal de ti: habla de lo que llevas encima.',
+      e: 'Te pide otro cuento cuando ya habías apagado la luz.',
+      sin: ['Contestas seco: «He dicho que no, a dormir ya».', 'Nota la distancia, no el cansancio. Y llama otra vez para comprobar que sigues ahí.'],
+      con: ['Bajas la voz y le das la mano un momento.', 'Recibe lo que estaba pidiendo, que era tenerte cerca. Le cuesta menos soltarte.'],
+      p: 'Con poca energía, haz menos cosas, no las mismas más deprisa. Elige qué puede esperar a mañana.', q: '«Hoy estoy cansada de todo el día, no de ti.»', qn: '«Hoy tengo mucho cansancio del día, y no es por ti.»' },
+    { k: 'nopuedo', t: 'No puedo más', c: '#a35d4b', o: 0.16, h: 'Has llegado al límite.',
+      m: 'Nadie puede sostenerlo todo todo el tiempo. Ahora mismo no te toca decidir nada importante. Te toca bajar.',
+      e: 'Se niega a ponerse el pijama por cuarta vez.',
+      sin: ['Explotas por el pijama, aunque el pijama sea lo de menos.', 'Se asusta con tu grito y su cuerpo se pone en alerta. Así es más difícil que colabore.'],
+      con: ['Dices que necesitas un minuto, te apartas y vuelves.', 'Ve que un adulto puede estar al límite, parar y volver. Eso también se aprende.'],
+      p: 'Si hay otra persona adulta en casa, pídele el relevo con una frase. Si no la hay, deja a tu peque en un sitio seguro y respira un minuto.', q: '«Necesito un minuto para calmarme. Vuelvo enseguida.»',
+      a: 'Si te sientes así muchos días, no lo lleves en soledad. Cuéntaselo a alguien de confianza o a tu médico de cabecera.' },
+    { k: 'humor', t: 'Mal humor', c: '#c0694f', o: 0.12, h: 'Algo te tiene en tensión.',
+      m: 'El mal humor suele ser la punta de otra cosa: prisa, ruido, algo que no has podido decir. No hace falta saber cuál para bajar un poco.',
+      e: 'Tira el vaso de agua en la cena.',
+      sin: ['Se te escapa un «¡siempre igual!».', 'Se queda con el tono, no con el agua. Aprende que un fallo te enfada con él.'],
+      con: ['Respiras, le das un trapo y lo recogéis.', 'Aprende que las cosas se caen y se arreglan. Y que tú sigues de su lado.'],
+      p: 'Antes de contestar, suelta el aire una vez, largo. Esa pausa es la diferencia entre reaccionar y responder.', q: '«Se ha caído. Vamos a recogerlo.»' },
+    { k: 'culpa', t: 'Culpa, porque he gritado', c: '#9a6f8a', o: 0.07, h: 'Te pesa cómo has reaccionado.',
+      m: 'Que te pese quiere decir que te importa. La culpa sirve si te lleva a reparar. Si solo te castiga, te deja con menos paciencia para la próxima.',
+      e: 'Le has gritado y ahora está en silencio, mirando al suelo.',
+      sin: ['Haces como si nada, o se lo compensas con algo.', 'Se queda a solas con el susto y puede pensar que la culpa es suya.'],
+      con: ['Te agachas a su altura y le pides perdón, sin «pero».', 'Entiende que tu grito no era por quién es. Y aprende cómo se pide perdón.'],
+      p: 'Reparar no te quita autoridad. El límite puede seguir siendo el mismo; lo que cambias es la forma.', q: '«Te he gritado y no estuvo bien. No era culpa tuya.»' },
+    { k: 'maldia', t: 'He tenido un mal día', c: '#7f8b7a', o: 0.05, h: 'El día no ha salido como querías.',
+      m: 'Ya has pasado lo peor. No tienes que arreglarlo esta noche ni llegar con buena cara. Basta con llegar.',
+      e: 'Entras en casa y viene corriendo a enseñarte un dibujo.',
+      sin: ['Dices «muy bonito» sin mirar.', 'Nota que no estás. Insiste, sube el volumen o se porta peor para encontrarte.'],
+      con: ['Dejas las cosas en el suelo y le miras dos minutos enteros.', 'Se queda tranquilo porque ya te ha encontrado. Después te da más espacio.'],
+      p: 'Dos minutos de atención completa al llegar valen más que una tarde a medias.', q: '«He tenido un día difícil. Enséñame tu dibujo, que me apetece verlo.»' },
+    { k: 'nada', t: 'Hoy no me sale nada', c: '#a08a5b', o: 0.09, h: 'Sientes que hoy no llegas.',
+      m: 'Hoy has hecho muchas cosas que nadie ha visto. Que no haya salido redondo no borra ninguna.',
+      e: 'Os vais de casa tarde y no quiere ponerse los zapatos.',
+      sin: ['Se los pones tú a tirones, pensando «ni esto».', 'Pelea contra la prisa. Los dos acabáis con la sensación de haberlo hecho mal.'],
+      con: ['Le das a elegir por qué pie empezáis.', 'Tiene algo suyo que decidir. Suele costarle menos seguir.'],
+      p: 'Escoge una sola cosa que quieras que salga bien hoy. El resto, que salga como salga.', q: '«¿Empezamos por este pie o por el otro?»' },
+    { k: 'trabajo', t: 'Tensión del trabajo', c: '#6f8796', o: 0.1, h: 'Tu cabeza sigue en el trabajo.',
+      m: 'Tu cuerpo ha llegado a casa, pero sigue preparado para la discusión. Es normal que cualquier ruido te parezca demasiado.',
+      e: 'Está cantando a gritos mientras intentas hacer la cena.',
+      sin: ['Le mandas callar con un tono que era para otra persona.', 'No sabe nada de tu trabajo. Solo sabe que cantar te ha enfadado.'],
+      con: ['Le cuentas que necesitas un rato de calma y le das una tarea.', 'Entiende qué necesitas y tiene un sitio a tu lado.'],
+      p: 'Antes de abrir la puerta de casa, tres respiraciones como las de ahora. Es tu frontera entre un sitio y otro.', q: '«Mi cabeza hace mucho ruido. ¿Me ayudas a hacer la cena en voz bajita?»' },
+    { k: 'pareja', t: 'He discutido con mi pareja', c: '#b07a6c', o: 0.13, h: 'La discusión sigue dentro de ti.',
+      m: 'Discutir con quien más quieres deja mucha tensión en el cuerpo. No tienes que resolverlo ahora para poder estar con tu peque.',
+      e: 'Se os acerca y pregunta: «¿Por qué estáis enfadados?».',
+      sin: ['Dices «no pasa nada» con la mandíbula apretada.', 'Ve una cosa y oye otra. Puede imaginar que ha sido por su culpa.'],
+      con: ['Le dices la verdad en pequeño y le abrazas.', 'Lo que ve encaja con lo que oye. Sabe que no es cosa suya.'],
+      p: 'Si os ha visto discutir, que os vea también arreglarlo. Eso le tranquiliza.', q: '«Hemos discutido y lo estamos arreglando. No tiene que ver contigo.»' },
+    { k: 'nose', t: 'Estoy mal y no sé por qué', c: '#8b8398', o: 0.08, h: 'Algo no va bien, y no tiene nombre.',
+      m: 'No necesitas una explicación para tener derecho a sentirte así. Mira lo básico: ¿has comido, has dormido, te duele algo?',
+      e: 'Te pregunta: «¿Estás triste?».',
+      sin: ['Cambias de tema y sonríes.', 'Aprende que de eso no se habla. Y probablemente siga pendiente de ti.'],
+      con: ['Le dices que tienes un día raro y que se pasa.', 'Aprende que las emociones se dicen, y que no le toca a él arreglarlas.'],
+      p: 'Ponle el nombre que más se acerque, aunque no sea exacto. Con eso basta para empezar.', q: '«Hoy tengo un día raro. Se me pasará, y tú no tienes que hacer nada.»' }
+  ];
+  function dibujo(e) { // cada emoción, la misma forma con su propio pulso
+    var d = ''; for (var i = 0; i <= 48; i++) { var a = i / 48 * Math.PI * 2, r = 12.5 * (1 + e.o * (Math.sin(5 * a) + 0.6 * Math.sin(9 * a + 1))); d += (i ? 'L' : 'M') + (17 + Math.cos(a) * r).toFixed(1) + ' ' + (17 + Math.sin(a) * r).toFixed(1); }
+    return '<svg viewBox="0 0 34 34" aria-hidden="true"><path d="' + d + 'Z" fill="' + e.c + '" fill-opacity=".85"/></svg>';
+  }
+  function foco() { window.scrollTo(0, 0); var h = $('#nombra h1'); h.tabIndex = -1; h.style.outline = 'none'; h.focus({ preventScroll: true }); }
+  function nombrar() {
+    acabado = true;
+    $('#respira').classList.add('fuera');
+    setTimeout(function () { $('#respira').hidden = true; if (parar) { parar(); parar = null; } }, 700);
+    lista();
+  }
+  function lista() {
+    if (parar && $('#respira').hidden) { parar(); parar = null; }
+    var n = $('#nombra'); n.hidden = false;
+    n.innerHTML = '<div class="pag sube"><h1>¿Qué es lo que más se parece a cómo estás?</h1><p class="sub">Ponerle nombre ya ayuda a que baje. Elige uno.</p><div class="em">' + EM.map(function (e) { return '<button type="button" data-k="' + e.k + '">' + dibujo(e) + '<span>' + esc(e.t) + '</span></button>'; }).join('') + '</div></div>';
+    n.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { resultado(EM.filter(function (e) { return e.k === b.dataset.k; })[0]); }; });
+    foco();
+  }
+  function resultado(e) {
+    var n = $('#nombra'), estado = 'sin';
+    n.innerHTML = '<div class="pag sube"><h1>' + esc(e.h) + '</h1><p class="msj">' + esc(e.m) + '</p>' +
+      '<section class="caso"><div class="arriba"><h2>Así le llega a tu peque</h2><p class="esc">' + esc(e.e) + '</p></div><div class="lienzo"><canvas id="lz2" aria-hidden="true"></canvas></div>' +
+      '<div class="par"><button type="button" data-e="sin" aria-pressed="true">Sin parar</button><button type="button" data-e="con" aria-pressed="false">Después de parar</button></div><div class="pasa" aria-live="polite"></div></section>' +
+      '<section class="prueba"><h2>Prueba esto hoy</h2><p>' + esc(e.p) + '</p><q>' + esc(e.qn || e.q) + '</q>' + (e.a ? '<p class="ayuda">' + esc(e.a) + '</p>' : '') + '</section>' +
+      CIERRE + '<div class="fin"><button class="texto" id="otra">Elegir otra emoción</button><button class="texto" id="mas">Respirar otra vez</button></div></div>';
+    function pon(x) {
+      estado = x; n.querySelectorAll('[data-e]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.e === x); });
+      $('.pasa').innerHTML = '<div class="sube"><b>Tú</b><p>' + esc(e[x][0]) + '</p></div><div class="sube" style="animation-delay:.15s"><b>Tu peque</b><p>' + esc(e[x][1]) + '</p></div>';
+    }
+    n.querySelectorAll('[data-e]').forEach(function (b) { b.onclick = function () { pon(b.dataset.e); }; });
+    pon('sin');
+    if (parar) parar();
+    parar = pintora($('#lz2'), function (t) { var s = estado === 'sin'; return { aire: s ? 0.55 + 0.07 * Math.sin(t * 2.8) : 0.72 + 0.12 * Math.sin(t * 0.9), nervio: s ? 0.95 : 0.03 }; }, function (w, h) { return { x: w / 2, y: h / 2, r: h * 0.5 }; });
+    activaCierre(); $('#otra').onclick = lista; $('#mas').onclick = respirar;
+    foco();
+  }
+
+  $('#voz').addEventListener('click', function (ev) { if (ev.target.id === 'empezar') empezar(); });
+  var INICIO = $('#voz').innerHTML, _r = respirar;
+  respirar = function () { $('#voz').innerHTML = INICIO; _r(); };
+  respirar();
+})();
+</script>
+</body>
+</html>

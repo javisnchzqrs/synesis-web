@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Viaje a tu infancia · Método Synesis</title>
+<meta name="theme-color" content="#25302b">
+<link rel="icon" href="https://app.metodosynesis.com/media/fotos/isotipo-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap">
+<link rel="stylesheet" href="../recurso.css?v=6">
+<style>.puntos{display:flex;gap:6px;margin:2px 0 14px}
+.puntos i{flex:1;height:5px;border-radius:3px;background:rgba(58,58,58,.13)}
+.puntos i.si{background:var(--salvia)}.puntos i.ya{background:var(--salvia-d)}
+.preg{font-size:clamp(23px,6.1vw,29px);line-height:1.2}
+.op b{font-weight:500}
+.frase small{display:block;font-weight:500;font-size:15px;color:var(--salvia-d);margin-bottom:4px}
+textarea{width:100%;margin-top:12px;padding:14px 16px;border:1.5px solid var(--linea);border-radius:16px;background:#fff;font-size:17px;line-height:1.45;resize:vertical}
+.capa{float:right;color:var(--suave);font-weight:500;font-size:16px;line-height:24px}
+.h{font-size:clamp(23px,6.3vw,30px)}
+body.final #hoja{padding-top:20px}
+.mazo{display:flex;gap:12px;margin:12px -20px 0;padding:0 20px 4px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;scrollbar-width:none;outline-offset:-3px}
+.mazo::-webkit-scrollbar{display:none}
+.tj{flex:0 0 calc(100% - 26px);scroll-snap-align:start;padding:22px 20px 20px;border-radius:24px;background:color-mix(in srgb,var(--c) 30%,#fffaf2);opacity:.6;transition:opacity .3s}
+.tj.ya{opacity:1}
+.tj h2{font-size:21px}
+.gr{margin-top:10px;font-size:17px;line-height:1.5}.enorme{margin-top:14px;font-size:27px;font-weight:600;line-height:1.24;letter-spacing:-.02em}
+.mas{margin-top:14px;font-size:15.5px;line-height:1.42;color:#54504b}
+.tj .lista li{border-color:rgba(58,58,58,.16);font-size:17px;padding:10px 0}
+.mandos{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+.mandos button{width:46px;height:46px;border:0;border-radius:50%;background:var(--antracita);color:var(--beige);display:grid;place-items:center;transition:opacity .2s}
+.mandos button:disabled{opacity:.22;cursor:default}.mandos svg{width:24px;height:24px}#si svg{transform:scaleX(-1)}
+.pts{font-weight:600;color:var(--suave)}
+@media (min-width:900px){.mazo{margin-inline:0;padding-inline:0;scroll-padding:0}}
+</style>
+<script type="module" src="../js/viaje.js?v=6"></script>
+</head>
+<body>
+<div id="escena"><canvas aria-hidden="true"></canvas><p id="rotulo" aria-live="polite"></p></div>
+<main id="hoja"></main>
+</body>
+</html>

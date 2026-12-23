@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>La carta que nadie te escribió · Método Synesis</title>
+<meta name="theme-color" content="#25302b">
+<link rel="icon" href="https://app.metodosynesis.com/media/fotos/isotipo-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap">
+<link rel="stylesheet" href="../recurso.css?v=6">
+<style>.puntos{display:flex;gap:6px;margin:2px 0 14px}
+.puntos i{flex:1;height:5px;border-radius:3px;background:rgba(58,58,58,.13)}
+.puntos i.si{background:var(--salvia)}.puntos i.ya{background:var(--salvia-d)}
+.preg{font-size:clamp(23px,6.1vw,29px);line-height:1.2}
+.papel{margin:-2px -4px 0;padding:30px 24px 34px;background:#fdf9f1;border-radius:6px;box-shadow:0 1px 2px rgba(58,58,58,.08),0 14px 34px -18px rgba(58,58,58,.35);font-size:18.5px;line-height:1.62}
+.papel p{margin-top:1.05em}
+.papel .fecha{margin:0;color:var(--suave);font-size:15.5px}
+.papel .para{margin-top:20px;font-size:28px}
+.papel .firma{color:var(--salvia-d);font-weight:500}.firma b{display:block;font-size:25px;letter-spacing:-.02em}
+.es{opacity:0;transform:translateY(8px);filter:blur(3px);transition:opacity 1s,transform 1s,filter 1s}
+.es.ve{opacity:1;transform:none;filter:none}
+</style>
+<script type="module" src="../js/carta.js?v=6"></script>
+</head>
+<body>
+<div id="escena"><canvas aria-hidden="true"></canvas><p id="rotulo" aria-live="polite"></p></div>
+<main id="hoja"></main>
+</body>
+</html>
