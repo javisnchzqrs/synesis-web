@@ -249,7 +249,7 @@ async function vistaFamilia(sb, id, pestana, extra) {
   const tel = telWa(f.lead.telefono);
   const cab = `<div class="fam-cab"><div><h1>${esc(f.lead.nombre)}</h1>
       <div class="datos"><span>${esc(f.lead.hijo || '')}</span><span>${r.semana ? `Semana ${r.semana} de 12` : 'Sin empezar'}</span><span>${r.hechas} de ${r.total} sesiones${r.total > 6 ? ` (${r.total - 6} extra)` : ''}</span>${r.proxima ? `<span>Próxima: S${r.proxima.n}, ${esc(fDiaHora.format(new Date(r.proxima.inicio)))}</span>` : ''}</div></div>
-      <div class="acciones">${tel ? `<a class="btn" href="https://wa.me/${tel}" target="_blank" rel="noopener">${ICO_WA}WhatsApp</a>` : ''}<button class="btn" id="cf-mas1">+1 sesión</button></div></div>`;
+      <div class="acciones">${tel ? `<a class="btn" href="https://wa.me/${tel}" target="_blank" rel="noopener">${ICO_WA}WhatsApp</a>` : ''}<button class="btn btn-principal" id="cf-reservar">Reservar sesión</button><button class="btn" id="cf-mas1">+1 sesión</button></div></div>`;
   const tabs = `<nav class="pestanas" aria-label="Secciones de la familia">${PESTANAS.map(([k, t]) => {
     const borr = k === 'plan' && f.planes.some((p) => p.estado === 'borrador');
     return `<a href="#/clientes/familia/${f.lead.id}/${k}" class="pestana ${k === pestana ? 'activa' : ''}">${t}${borr ? ' <span class="chip alerta">1</span>' : ''}</a>`;
@@ -580,6 +580,37 @@ export function enlazar(sb, ctx) {
     });
   };
   $('#cf-mas1') && ($('#cf-mas1').onclick = mas1);
+  // Reservar una sesión desde el panel (cuando la reserva Paloma y no la familia)
+  const reservar = () => {
+    const vivas = r.ss.filter((s) => s.estado !== 'cancelada' && s.estado !== 'no_asistio').length;
+    const n = Math.min(vivas + 1, r.total);
+    const cal = `https://cal.com/metodo-synesis/sesion-1-a-1?name=${encodeURIComponent(f.lead.nombre || '')}&email=${encodeURIComponent(f.lead.email || '')}`;
+    const hoy = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+    ctx.ventana(`<h2>Reservar la S${n} de ${esc(f.lead.nombre)}</h2>
+      <div class="sec"><h3 style="font-size:15px;margin:0 0 4px">Opción 1 · Desde Cal.com (recomendada)</h3>
+        <p style="margin:0 0 10px;color:var(--tinta-suave);font-size:14px">Se abre la agenda del programa con sus datos ya puestos. Cal.com crea el Meet, les manda la invitación y la sesión aparece aquí sola en un minuto.</p>
+        <a class="btn btn-principal" href="${esc(cal)}" target="_blank" rel="noopener">Abrir la agenda del programa</a></div>
+      <div class="sec" style="margin-top:18px"><h3 style="font-size:15px;margin:0 0 4px">Opción 2 · Ya la habéis acordado por otro lado</h3>
+        <p style="margin:0 0 10px;color:var(--tinta-suave);font-size:14px">Solo la apunta aquí, para que cuente, salga en su página y se enganchen la ficha y la grabación. No manda invitación.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+          <div class="campo"><label for="rs-dia">Día</label><input id="rs-dia" type="date" value="${hoy}"></div>
+          <div class="campo"><label for="rs-hora">Hora</label><input id="rs-hora" type="time" step="300"></div>
+          <div class="campo"><label for="rs-dur">Duración</label><select id="rs-dur"><option value="45">45 min</option><option value="60" selected>60 min</option><option value="75">75 min</option><option value="90">90 min</option></select></div></div>
+        <div class="campo"><label for="rs-url">Enlace de la videollamada (opcional)</label><input id="rs-url" type="url" placeholder="https://meet.google.com/…"></div></div>
+      <div class="pie-ventana"><button class="btn" data-cerrar>Cancelar</button><button class="btn btn-principal" id="rs-ok">Apuntar la sesión</button></div>`, (el, cerrar) => {
+      el.querySelector('#rs-ok').onclick = async () => {
+        const dia = el.querySelector('#rs-dia').value, hora = el.querySelector('#rs-hora').value;
+        if (!dia || !hora) return ctx.avisar('Pon el día y la hora');
+        const ini = new Date(`${dia}T${hora}`);
+        const fin = new Date(ini.getTime() + Number(el.querySelector('#rs-dur').value) * 6e4);
+        const url = el.querySelector('#rs-url').value.trim() || null;
+        const { error } = await sb.from('sesiones').insert({ lead_id: f.lead.id, tipo: 'incluida', estado: 'reservada', inicio: ini.toISOString(), fin: fin.toISOString(), url_reunion: url });
+        if (error) return ctx.fallo(error);
+        cerrar(); ctx.avisar(`S${n} apuntada: ${fDiaHora.format(ini)}`); ctx.repintar();
+      };
+    });
+  };
+  $('#cf-reservar') && ($('#cf-reservar').onclick = reservar);
   $('#cf-mas1b') && ($('#cf-mas1b').onclick = mas1);
   $$('[data-ficha]').forEach((b) => (b.onclick = () => {
     const fi = f.fichas.find((x) => x.sesion === Number(b.dataset.ficha));
