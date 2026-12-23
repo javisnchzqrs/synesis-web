@@ -1,4 +1,4 @@
-import { THREE, C, $, $$, esc, ATRAS, poner, rotulo, vibra, escena, suelo, malla, barro, acerca, mezcla, tope, suave, azar, CALMA } from './comun.js';
+import { THREE, C, $, $$, esc, ATRAS, poner, rotulo, vibra, escena, suelo, malla, barro, acerca, mezcla, tope, suave, azar, CALMA, cierre, activaCierre } from './comun.js';
 import CARTAS from './carta.json';
 import PREG from './preguntas.json';
 
@@ -77,7 +77,7 @@ async function abre(p) { fase = 'abre'; vibra([20, 40, 60]); D.sel = 0; $('#abre
 const FECHA = () => new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
 function carta(k) {
   const c = P[k]; meta = 1; escrito = Math.max(escrito, 0.99); fase = 'lee'; Object.assign(D, { dob: 0, dentro: 0, sob: 0, sol: 0, sel: 0, abre: 0 });
-  const h = poner('<article class="papel"><p class="fecha">' + FECHA() + '</p><h1 class="para">Querido/a,</h1>' + c.texto.map((t) => '<p>' + t.replace(/"([^"]*)"/g, '«$1»') + '</p>').join('') + '<p class="firma">Con cariño y sin juicio,<b>Paloma</b></p></article><button class="boton" id="pdf">Guardar mi carta</button><p class="sub" id="av" role="status" style="text-align:center"></p><div class="pie"><button class="texto" id="rep">Responder otra vez</button></div>', 'alta'); rotulo('');
+  const h = poner('<article class="papel"><p class="fecha">' + FECHA() + '</p><h1 class="para">Querido/a,</h1>' + c.texto.map((t) => '<p>' + t.replace(/"([^"]*)"/g, '«$1»') + '</p>').join('') + '<p class="firma">Con cariño y sin juicio,<b>Paloma</b></p></article><button class="boton" id="pdf">Guardar mi carta</button><p class="sub" id="av" role="status" style="text-align:center"></p>' + cierre('Lo que sientes también se trabaja', 'Ponerle palabras es el primer paso. El siguiente es saber qué hacer mañana, cuando vuelva a ocurrir.') + '<div class="pie"><button class="texto" id="rep">Responder otra vez</button></div>', 'alta'); activaCierre(h); rotulo('');
   const ps = $$('.papel p', h); if (!CALMA && 'IntersectionObserver' in window) { const o = new IntersectionObserver((e) => e.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('ve'); o.unobserve(x.target); } }), { threshold: 0.2, rootMargin: '0px 0px -7% 0px' }); ps.forEach((p) => { p.classList.add('es'); o.observe(p); }); }
   $('#pdf').onclick = () => guarda(c); $('#rep').onclick = inicio;
 }

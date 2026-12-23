@@ -76,3 +76,12 @@ body.fija{--alto:min(29svh,270px)}
 @media (min-width:900px){body.fija{--alto:0px}body.fija #hoja,body.viene #hoja{justify-content:flex-start}.tabs{position:sticky;top:20px;z-index:2;box-shadow:0 0 0 20px var(--beige)}}
 @keyframes aparece{from{opacity:0}}
 @media (max-width:420px){.tabs{margin-inline:-10px;gap:0}.tabs button{padding:4px;font-size:13.5px}}
+/* Biblioteca gratuita: cierre y lo que está en el acompañamiento */
+.cierre{margin-top:34px;padding:24px 20px 22px;border-radius:24px;background:var(--antracita);color:var(--beige)}
+.cierre p{margin-top:8px;color:rgba(243,237,228,.84)}
+.cierre .boton{background:var(--beige);color:var(--antracita);margin-top:18px}
+.boton.oferta{background:var(--terra);color:#2b1a14}.boton.oferta:hover{background:#d99a83}
+.cand{width:17px;height:17px;flex:none;vertical-align:-3px;opacity:.62}
+.llave{display:flex;align-items:center;gap:7px;font-weight:600;font-size:15.5px;color:var(--suave);margin-bottom:8px}
+.nota{text-align:center;color:var(--suave);font-size:15px;margin-top:10px}
+.puerta.con::after{display:none}

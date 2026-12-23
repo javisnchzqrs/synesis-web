@@ -13,7 +13,7 @@ export const suave = (x) => { x = tope(x); return x * x * (3 - 2 * x); };
 export const azar = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
 export function poner(html, clase) {
-  const h = $('#hoja'); h.innerHTML = '<div class="sube">' + html + '</div>'; document.body.className = clase || '';
+  const h = $('#hoja'); if (__MUESTRA__) avisa('cierre', { ve: false }); h.innerHTML = '<div class="sube">' + html + '</div>'; document.body.className = clase || '';
   scrollTo(0, 0); const t = $('h1', h); if (t) { t.tabIndex = -1; t.style.outline = 'none'; t.focus({ preventScroll: true }); }
   return h.firstChild;
 }
@@ -76,3 +76,24 @@ export function acordeon(caja, avisa) {
 }
 // Baja hasta un elemento dejando sitio a la escena fija y a las pestañas
 export function aVista(el) { const fija = innerWidth < 900 && document.body.classList.contains('fija'), t = document.querySelector('.tabs'), m = (fija ? document.querySelector('#escena').offsetHeight : 0) + (t ? t.offsetHeight + 28 : 14); scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + scrollY - m), behavior: CALMA ? 'auto' : 'smooth' }); }
+
+/* ── Modo muestra (biblioteca gratuita) ──
+   __MUESTRA__ lo fija build.js. La biblioteca pasa ?p=problema, s=o (lo siguiente es la propuesta), h=0 (7 años o más: sin ofertas) */
+export const MUESTRA = __MUESTRA__;
+const Q = new URLSearchParams(location.search), DENTRO = window.parent !== window;
+export const PROBLEMA = Q.get('p') || 'otro', OFRECE = Q.get('h') !== '0';
+const LLAMADA = 'https://app.metodosynesis.com/reserva/?utm_source=instagram&utm_medium=organic&utm_campaign=biblioteca';
+export function avisa(que, extra) { if (DENTRO) parent.postMessage(Object.assign({ synesis: que }, extra), location.origin); else if (que === 'seguir') location.href = '../index.html'; else if (que === 'hablar') location.href = LLAMADA; }
+export const CANDADO = '<svg class="cand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="En el acompañamiento"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+export function cierre(titulo, texto) {
+  if (!MUESTRA) return '';
+  return '<section class="cierre"><h2>' + titulo + '</h2><p>' + texto + '</p><button class="boton" data-cierre>' + (Q.get('s') === 's' || !OFRECE ? 'Seguir mi camino' : 'Ver qué haría Paloma') + '</button></section>';
+}
+export function activaCierre(h) {
+  const b = h.querySelector('[data-cierre]'); if (!b) return; b.onclick = () => avisa('seguir');
+  if ('IntersectionObserver' in window) { const o = new IntersectionObserver((e) => { if (!b.isConnected) { o.disconnect(); return; } avisa('cierre', { ve: e[0].isIntersecting }); }); o.observe(b); }
+}
+export function cerrado(titulo, texto, lista) { // pantalla de lo que está dentro del acompañamiento
+  return '<div class="cerrado"><p class="llave">' + CANDADO + 'Está en el acompañamiento</p><h1 class="h">' + titulo + '</h1><p class="sub">' + texto + '</p><ul class="lista">' + lista.map((x) => '<li>' + x + '</li>').join('') + '</ul><button class="boton oferta" data-hablar>Hablarlo con Paloma</button><p class="nota">Por videollamada, sin compromiso.</p></div>';
+}
+export const activaHablar = (h) => h.querySelectorAll('[data-hablar]').forEach((b) => { b.onclick = () => avisa('hablar'); });

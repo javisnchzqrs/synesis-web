@@ -1,4 +1,4 @@
-import { THREE, C, $, $$, poner, rotulo, vibra, escena, suelo, barro, malla, acerca, mezcla, tope, suave, CALMA, acordeon } from './comun.js';
+import { THREE, C, $, $$, poner, rotulo, vibra, escena, suelo, barro, malla, acerca, mezcla, tope, suave, CALMA, acordeon, MUESTRA, PROBLEMA, OFRECE, CANDADO, cierre, activaCierre, cerrado, activaHablar } from './comun.js';
 import { FRASES, SITUACIONES, HERRAMIENTAS, CAMBIOS } from './reloj.textos.js';
 
 /* ── Escena: dos relojes. El tuyo es firme. El suyo es blando y se derrite cuando le hablas en minutos ── */
@@ -51,28 +51,35 @@ const ver = (o) => { Object.assign(modo, { tiempo: null }, o); };
 const doble = (si) => { const r = $('#rotulo'); if (si) { r.className = 'dos'; r.innerHTML = '<span>Tu reloj</span><span>El suyo</span>'; r.style.opacity = 1; } else { r.className = ''; rotulo(''); } };
 
 /* ── Pantallas ── */
-let limpia = null; const TABS = [['sit', 'Situaciones'], ['dec', 'Qué decir'], ['tem', 'Temporizador'], ['ent', 'Por qué']];
-function ir(k) { if (limpia) { limpia(); limpia = null; } ({ ini: inicio, ent: entender, sit: situaciones, dec: decir, tem: temporizador })[k](); }
+const MIA = { no_obedece: 3, limites: 1, nervios: 4 }[PROBLEMA] || 0, CERR = MUESTRA ? ['dec', 'tem'] : [];
+let limpia = null; const TABS = [['sit', 'Situaciones'], ['dec', 'Qué decir'], ['tem', 'Temporizador'], ['ent', 'Por qué']].filter((t) => OFRECE || !CERR.includes(t[0]));
+function ir(k) { if (limpia) { limpia(); limpia = null; } ({ ini: inicio, ent: entender, sit: situaciones, dec: MUESTRA ? () => dentro('dec') : decir, tem: MUESTRA ? () => dentro('tem') : temporizador })[k](); }
 function pagina(k, html) {
-  const h = poner('<nav class="tabs" role="tablist" aria-label="Secciones">' + TABS.map((t) => '<button role="tab" data-ir="' + t[0] + '" aria-selected="' + (t[0] === k) + '">' + t[1] + '</button>').join('') + '</nav>' + html, 'fija');
+  const h = poner('<nav class="tabs" role="tablist" aria-label="Secciones">' + TABS.map((t) => '<button role="tab" data-ir="' + t[0] + '" aria-selected="' + (t[0] === k) + '">' + t[1] + (CERR.includes(t[0]) ? CANDADO : '') + '</button>').join('') + '</nav>' + html, 'fija');
   $$('[data-ir]', h).forEach((b) => { b.onclick = () => ir(b.dataset.ir); }); const n = $('.tabs', h), y = $('[aria-selected=true]', h); n.scrollLeft = y.offsetLeft - 40; return h;
+}
+function dentro(k) {
+  ver(k === 'tem' ? { solo: 1, quien: 'tuyo', tiempo: { total: 1, resta: () => 0.7 } } : { solo: 1, quien: 'suyo', blando: 0 }); doble(false);
+  const h = pagina(k, k === 'tem' ? cerrado('El temporizador que tu peque sí entiende', 'Ve cómo desaparece el rojo, sin saber leer la hora.', ['De 2 a 15 minutos, en tu móvil', 'Con aviso suave al terminar', 'Y qué decirle para que no acabe en pelea']) : cerrado('Qué decir en lugar de «cinco minutos»', 'Las palabras que su cerebro sí puede ver, para cada momento.', ['5 frases de todos los días, traducidas', '5 herramientas para avisar y cerrar sin guerra', 'Con ejemplos para usar tal cual'])); activaHablar(h);
 }
 function inicio() {
   ver({ solo: 0, blando: 0.35 }); doble(true); setTimeout(() => { if (modo.solo === 0) modo.blando = 0.85; }, 900);
-  const P = [['sit', 'Tengo una situación concreta', 'Parque, tele, «luego», juego o prisas'], ['dec', 'Quiero saber qué decirle', 'Frases que sí entiende y 5 herramientas'], ['tem', 'Necesito un temporizador ya', 'Un reloj de color para enseñárselo'], ['ent', 'Quiero entender por qué', 'Cómo vive el tiempo entre los 2 y los 6 años']];
-  const h = poner('<h1>Tu peque no mide el tiempo, lo siente</h1><p class="sub">Por eso «cinco minutos» no le dice nada. Aquí ves qué le llega cuando le avisas y qué puedes decirle para que lo entienda.</p><div class="opciones">' + P.map((p) => '<button class="op puerta" data-ir="' + p[0] + '"><span><b>' + p[1] + '</b><small>' + p[2] + '</small></span></button>').join('') + '</div>', 'alta');
+  const P = [MUESTRA ? ['sit', SITUACIONES[MIA].t, 'Abierta entera para ti'] : ['sit', 'Tengo una situación concreta', 'Parque, tele, «luego», juego o prisas'], ['dec', 'Quiero saber qué decirle', 'Frases que sí entiende y 5 herramientas'], ['tem', 'Necesito un temporizador ya', 'Un reloj de color para enseñárselo'], ['ent', 'Quiero entender por qué', 'Cómo vive el tiempo entre los 2 y los 6 años']].filter((p) => OFRECE || !CERR.includes(p[0])).sort((a, b) => CERR.includes(a[0]) - CERR.includes(b[0]));
+  const h = poner('<h1>Tu peque no mide el tiempo, lo siente</h1><p class="sub">Por eso «cinco minutos» no le dice nada. Aquí ves qué le llega cuando le avisas y qué puedes decirle para que lo entienda.</p><div class="opciones">' + P.map((p) => '<button class="op puerta' + (CERR.includes(p[0]) ? ' con' : MUESTRA && p[0] === 'sit' ? ' verde' : '') + '" data-ir="' + p[0] + '"><span><b>' + p[1] + '</b><small>' + p[2] + '</small></span>' + (CERR.includes(p[0]) ? CANDADO : '') + '</button>').join('') + '</div>', 'alta');
   $$('[data-ir]', h).forEach((b) => { b.onclick = () => ir(b.dataset.ir); });
 }
 function entender() {
   ver({ solo: 0, blando: 0.8 }); doble(true);
-  const h = pagina('ent', '<div class="par"><p>Preciso y medible. Puedes calcular cuánto falta.</p><p>Difuso y emocional. El tiempo se siente, no se mide.</p></div><h1 class="h">Dos cerebros, dos relojes</h1><p style="margin-top:10px">Tú sabes cuánto duran cinco minutos, entiendes «luego» y puedes esperar, porque tu cerebro racional anticipa, planifica y mide.</p><p style="margin-top:12px">Tu peque vive en el <b>aquí y el ahora</b>. El pasado y el futuro son ideas abstractas que su cerebro todavía no maneja bien. Solo existe lo que está viviendo ahora mismo.</p><div class="bloque"><h2>Tú dices… ¿y qué le llega?</h2><p class="sub" style="margin:4px 0 12px">Toca una frase y mira su reloj.</p><div id="ac">' + FRASES.map((f) => '<div class="ac"><button>' + f[0] + '</button><div><p class="frase">' + f[1] + '</p></div></div>').join('') + '</div></div><button class="boton" data-ir="dec">Qué decirle en su lugar</button>');
-  acordeon($('#ac'), (i) => { ver(i < 0 ? { solo: 0, blando: 0.8 } : { solo: 1, quien: 'suyo', blando: 1 }); doble(i < 0); if (i >= 0) rotulo('Así le llega'); }); $('.boton', h).onclick = () => ir('dec');
+  const h = pagina('ent', '<div class="par"><p>Preciso y medible. Puedes calcular cuánto falta.</p><p>Difuso y emocional. El tiempo se siente, no se mide.</p></div><h1 class="h">Dos cerebros, dos relojes</h1><p style="margin-top:10px">Tú sabes cuánto duran cinco minutos, entiendes «luego» y puedes esperar, porque tu cerebro racional anticipa, planifica y mide.</p><p style="margin-top:12px">Tu peque vive en el <b>aquí y el ahora</b>. El pasado y el futuro son ideas abstractas que su cerebro todavía no maneja bien. Solo existe lo que está viviendo ahora mismo.</p><div class="bloque"><h2>Tú dices… ¿y qué le llega?</h2><p class="sub" style="margin:4px 0 12px">Toca una frase y mira su reloj.</p><div id="ac">' + FRASES.map((f) => '<div class="ac"><button>' + f[0] + '</button><div><p class="frase">' + f[1] + '</p></div></div>').join('') + '</div></div>' + (MUESTRA ? '<button class="boton" data-ir="sit">Ver qué puedes hacer</button>' : '<button class="boton" data-ir="dec">Qué decirle en su lugar</button>'));
+  acordeon($('#ac'), (i) => { ver(i < 0 ? { solo: 0, blando: 0.8 } : { solo: 1, quien: 'suyo', blando: 1 }); doble(i < 0); if (i >= 0) rotulo('Así le llega'); }); $('.boton', h).onclick = () => ir(MUESTRA ? 'sit' : 'dec');
 }
 function situaciones() {
   ver({ solo: 1, quien: 'suyo', blando: 0.6 }); doble(false);
-  const h = pagina('sit', '<h1 class="h">¿Cuál os pasa?</h1><p class="sub">Abre la tuya: qué está viviendo tu peque y qué puedes hacer.</p><div id="ac" style="margin-top:16px">' + SITUACIONES.map((s) => '<div class="ac"><button>' + s.t + '</button><div><h3>Lo que suele pasar</h3><p>' + s.suele + '</p><h3>Lo que vive tu peque</h3><p>' + s.vive + '</p><div class="frase"><small>Cómo gestionarlo</small>' + s.haz + '</div></div></div>').join('') + '</div>');
+  const h = pagina('sit', '<h1 class="h">¿Cuál os pasa?</h1><p class="sub">Abre la tuya: qué está viviendo tu peque y qué puedes hacer.</p><div id="ac" style="margin-top:16px">' + (MUESTRA ? [SITUACIONES[MIA], ...SITUACIONES.filter((s, i) => OFRECE && i !== MIA)] : SITUACIONES).map((s) => (MUESTRA && s !== SITUACIONES[MIA]) ? '<button class="fila" data-c><span>' + s.t + '</span>' + CANDADO + '</button>' : '<div class="ac"><button>' + s.t + '</button><div><h3>Lo que suele pasar</h3><p>' + s.suele + '</p><h3>Lo que vive tu peque</h3><p>' + s.vive + '</p><div class="frase"><small>Cómo gestionarlo</small>' + s.haz + '</div></div></div>').join('') + '</div>' + cierre('Esta ya la tienes', OFRECE ? 'Las otras situaciones, las frases y el temporizador están en el acompañamiento. Ahí Paloma los ajusta a cómo son los días en tu casa.' : 'Pruébala hoy y mira qué cambia.')); activaCierre(h);
+  $$('[data-c]', h).forEach((b) => { b.onclick = () => { ver({ solo: 1, quien: 'suyo', blando: 0.6 }); if (limpia) limpia(); limpia = null; const k = pagina('sit', cerrado($('span', b).textContent, 'Está en el acompañamiento con Paloma. Tienes:', ['Lo que suele pasar', 'Lo que vive tu peque en ese momento', 'Qué hacer y qué decirle'])); activaHablar(k); }; });
   let act = null; const mira2 = () => { if (!act) return; const y = $('.frase', act).getBoundingClientRect().top, bien = y < innerHeight * 0.72; modo.blando = bien ? 0 : 1; rotulo(bien ? 'Con algo que puede ver' : 'Su reloj ahora'); };
   acordeon($('#ac'), (i) => { act = i < 0 ? null : $$('.ac', h)[i]; if (!act) { modo.blando = 0.6; rotulo(''); } else { modo.blando = 1; rotulo('Su reloj ahora'); } }); addEventListener('scroll', mira2, { passive: true }); limpia = () => removeEventListener('scroll', mira2);
+  if (MUESTRA) $('.ac>button', h).click();
 }
 function decir() {
   ver({ solo: 1, quien: 'suyo', blando: 0 }); doble(false); rotulo('Con algo que puede ver');
