@@ -690,6 +690,9 @@
     </div>
     <div class="form-group">
       <input type="email" class="form-input" id="modalEmail" placeholder="Tu email" autocomplete="email" required>
+      <p id="emailSugerencia" hidden style="margin:8px 2px 0;font-size:14px;line-height:1.5;color:#3A3A3A;">¿Quisiste decir <strong id="emailSugerido"></strong>?<br>
+        <button type="button" id="emailSi" style="margin:6px 8px 0 0;padding:6px 12px;border-radius:8px;border:none;background:#8FAF9A;color:#fff;font:inherit;font-weight:600;cursor:pointer;">Sí, corregir</button><button type="button" id="emailNo" style="margin-top:6px;padding:6px 12px;border-radius:8px;border:1px solid #d8d0c6;background:transparent;color:#3A3A3A;font:inherit;cursor:pointer;">No, está bien</button>
+      </p>
     </div>
     <div class="form-group">
       <input type="tel" class="form-input" id="modalTelefono" placeholder="Tu teléfono" autocomplete="tel" required>
@@ -785,10 +788,61 @@
     if (e.target === document.getElementById('modalOverlay')) closeModal();
   }
 
-  async function enviarFormulario() {
+
+  /* ── EMAIL MAL ESCRITO: se sugiere la corrección (gmal.com, hotmail.con, gmail.comxx…). No bloquea: puede seguir con el suyo ── */
+  const DOMINIOS_EMAIL = ['gmail.com', 'hotmail.com', 'hotmail.es', 'outlook.com', 'outlook.es', 'yahoo.es', 'yahoo.com', 'icloud.com', 'live.com', 'me.com', 'msn.com', 'telefonica.net', 'movistar.es'];
+  function distancia(a, b) {
+    const d = []; for (let i = 0; i <= a.length; i++) d[i] = [i];
+    for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[a.length][b.length];
+  }
+  function sugerirEmail(email) {
+    const at = email.lastIndexOf('@');
+    if (at < 1) return '';
+    const usuario = email.slice(0, at), dom = email.slice(at + 1).toLowerCase();
+    if (!dom || DOMINIOS_EMAIL.indexOf(dom) >= 0) return '';
+    for (let i = 0; i < DOMINIOS_EMAIL.length; i++) {
+      const k = DOMINIOS_EMAIL[i];
+      if (dom.indexOf(k) === 0) return usuario + '@' + k; // gmail.com con letras de más al final
+    }
+    let mejor = '', min = 9;
+    DOMINIOS_EMAIL.forEach(function (k) {
+      const dist = distancia(dom, k);
+      const mismaTerminacion = dom.split('.').pop() === k.split('.').pop();
+      const vale = dist === 1 || (dist === 2 && mismaTerminacion && k.length >= 9);
+      if (vale && dist < min) { min = dist; mejor = k; }
+    });
+    return mejor ? usuario + '@' + mejor : '';
+  }
+  let emailRevisado = '';
+  (function () {
+    const input = document.getElementById('modalEmail');
+    const caja = document.getElementById('emailSugerencia');
+    if (!input || !caja) return;
+    input.addEventListener('input', function () { caja.hidden = true; emailRevisado = ''; });
+    document.getElementById('emailSi').addEventListener('click', function () {
+      input.value = document.getElementById('emailSugerido').textContent;
+      emailRevisado = input.value.trim(); caja.hidden = true; enviarFormulario(true);
+    });
+    document.getElementById('emailNo').addEventListener('click', function () {
+      emailRevisado = input.value.trim(); caja.hidden = true; enviarFormulario(true);
+    });
+  })();
+  function avisoEmail(email) {
+    if (email === emailRevisado) return false;
+    const sug = sugerirEmail(email);
+    if (!sug) return false;
+    document.getElementById('emailSugerido').textContent = sug;
+    document.getElementById('emailSugerencia').hidden = false;
+    return true;
+  }
+
+  async function enviarFormulario(revisado) {
     const btn = document.getElementById('btnSubmit');
     if (btn.disabled) return;
-    medir('intenta');
+    if (!revisado) medir('intenta');
 
     const nombre = document.getElementById('modalNombre').value.trim();
     const emailInput = document.getElementById('modalEmail');
@@ -807,6 +861,7 @@
       return;
     }
     if (!emailInput.reportValidity()) { medir('error', 'email'); return; }
+    if (avisoEmail(email)) { medir('error', 'email_sugerido'); return; }
 
     const textoOriginal = btn.textContent;
     btn.disabled = true;
